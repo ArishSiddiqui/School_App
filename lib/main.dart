@@ -45,7 +45,7 @@ class _MyAppState extends State<MyApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeConst.appTheme,
       navigatorKey: navigatorKey,
-      initialRoute: AppPages.verifyOtp,
+      initialRoute: AppPages.login,
       onGenerateRoute: AppRoutes.generateRoute,
     );
   }

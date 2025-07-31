@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
@@ -60,26 +61,42 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                         ),
                       ),
                       const SizedBox(height: 24.0),
-                      CustomOtpField(controller: otpController),
+                      CustomOtpField(
+                        controller: otpController,
+                        onChanged: (value) =>
+                            notifier.udateCanVerify(value.length == 4),
+                      ),
                       const SizedBox(height: 20.0),
                       CustomButton(
-                        disable: state.status == ApiStatus.loading,
+                        disable:
+                            state.status == ApiStatus.loading ||
+                            !state.canVerify,
                         name: 'Verify OTP',
-                        onTap: () {},
+                        onTap: notifier.goToResetPassword,
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 35.0),
                         child: RichText(
                           text: TextSpan(
                             children: [
-                              const TextSpan(
-                                text: 'Didn\'t receive OTP? ',
-                                style: TextStyle(color: ColorsConst.textGrey2),
+                              TextSpan(
+                                text: state.showTimer
+                                    ? "Resend OTP in "
+                                    : 'Didn\'t receive OTP? ',
+                                style: const TextStyle(
+                                  color: ColorsConst.textGrey2,
+                                ),
                               ),
                               TextSpan(
-                                text: 'Click to resend',
+                                text: state.showTimer
+                                    ? "${state.seconds < 10 ? "0${state.seconds}" : state.seconds} sec"
+                                    : 'Click to resend',
                                 recognizer: TapGestureRecognizer()
-                                  ..onTap = () {},
+                                  ..onTap = state.showTimer
+                                      ? null
+                                      : () {
+                                          notifier.startTimer();
+                                        },
                                 style: const TextStyle(
                                   color: ColorsConst.primary,
                                   fontWeight: FontWeight.w600,
@@ -90,7 +107,7 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                         ),
                       ),
                       TextButton.icon(
-                        onPressed: () {},
+                        onPressed: () => Head.offAll(AppPages.login),
                         icon: const Icon(
                           Icons.arrow_back_rounded,
                           size: 20.0,

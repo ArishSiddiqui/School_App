@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
-import '../../../../core/extensions/custom_extensions.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../presentor/set_password_riverpod.dart';
@@ -15,7 +15,7 @@ class SetPasswordPage extends ConsumerStatefulWidget {
 }
 
 class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
-  final GlobalKey<FormState> forgotPasswordKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _resetKey = GlobalKey<FormState>();
   final TextEditingController passwordController1 = TextEditingController();
   final TextEditingController passwordController2 = TextEditingController();
 
@@ -34,7 +34,7 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
             height: screenHeight,
             padding: const EdgeInsets.all(16.0),
             child: Form(
-              key: forgotPasswordKey,
+              key: _resetKey,
               child: Consumer(
                 builder: (context, ref, _) {
                   final state = ref.watch(setPasswordProvider);
@@ -55,14 +55,16 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                       CustomTextField(
                         controller: passwordController1,
                         label: 'Password',
+                        onChanged: (val) =>
+                            notifier.updateIsCorrectPassword(val.length >= 8),
                         validator: (val) {
-                          if (val == null) {
-                            return 'Please enter Mobile Number';
+                          if (val == null || val.isEmpty) {
+                            return 'Please enter new password';
                           }
-                          if (val.isValidMobileNum()) {
-                            return null;
+                          if (val.length < 8) {
+                            return 'Password Must be at least 8 characters';
                           }
-                          return 'Please enter valid Email or Mobile Number';
+                          return null;
                         },
                       ),
                       const SizedBox(height: 16.0),
@@ -70,13 +72,13 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                         controller: passwordController2,
                         label: 'Confirm Password',
                         validator: (val) {
-                          if (val == null) {
-                            return 'Please enter Mobile Number';
+                          if (val == null || val.isEmpty) {
+                            return 'Please enter new password';
                           }
-                          if (val.isValidMobileNum()) {
-                            return null;
+                          if (val != passwordController1.text) {
+                            return 'Password does not match';
                           }
-                          return 'Please enter valid Email or Mobile Number';
+                          return null;
                         },
                       ),
                       Padding(
@@ -86,7 +88,9 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                             Icon(
                               Icons.check_circle_rounded,
                               size: 22.0,
-                              color: ColorsConst.iconGrey,
+                              color: state.isCorrectPassword
+                                  ? ColorsConst.coolGreen
+                                  : ColorsConst.iconGrey,
                             ),
                             const SizedBox(width: 8.0),
                             const Expanded(
@@ -101,11 +105,15 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                       CustomButton(
                         disable: state.status == ApiStatus.loading,
                         name: 'Reset password',
-                        onTap: () {},
+                        onTap: () {
+                          if (_resetKey.currentState?.validate() ?? false) {
+                            notifier.resetPassword();
+                          }
+                        },
                       ),
                       const SizedBox(height: 35.0),
                       TextButton.icon(
-                        onPressed: () {},
+                        onPressed: () => Head.offAll(AppPages.login),
                         icon: const Icon(
                           Icons.arrow_back_rounded,
                           size: 20.0,

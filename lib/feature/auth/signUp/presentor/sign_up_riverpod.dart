@@ -6,11 +6,7 @@ import 'sign_up_state.dart';
 class SignUpStateNotifier extends StateNotifier<SignUpState> {
   SignUpStateNotifier() : super(const SignUpState());
 
-  void updateAccepted(bool? value) {
-    state = state.copywith(
-      isAccepted: value,
-    );
-  }
+  void signUp() {}
 }
 
 final signUpProvider = StateNotifierProvider<SignUpStateNotifier, SignUpState>(

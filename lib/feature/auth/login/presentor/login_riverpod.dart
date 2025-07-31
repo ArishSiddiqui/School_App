@@ -10,11 +10,8 @@ class LoginStateNotifier extends StateNotifier<LoginState> {
   final AppLocalPrefs appLocalPrefs;
   LoginStateNotifier({required this.appLocalPrefs}) : super(const LoginState());
 
-  void checkLoggedIn() {
-    final bool? isLoggedIn = appLocalPrefs.getIsLoggedIn;
-    if (isLoggedIn != null && isLoggedIn) {
-      Head.to(AppPages.home);
-    }
+  void updateRememberMe(bool? val) {
+    state = state.copywith(rememberMe: val);
   }
 
   Future<void> login({required String cred, required String password}) async {

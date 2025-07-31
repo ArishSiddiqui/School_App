@@ -24,9 +24,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(loginProvider.notifier).checkLoggedIn();
-    });
   }
 
   @override
@@ -40,7 +37,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             key: loginKey,
             child: Consumer(
               builder: (context, ref, _) {
-                final login = ref.watch(loginProvider);
+                final state = ref.watch(loginProvider);
+                final notifier = ref.read(loginProvider.notifier);
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -66,14 +64,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       controller: credController,
                       label: 'Mobile number',
                       hint: "Enter your mobile number",
+                      keyboardType: TextInputType.phone,
                       validator: (val) {
                         if (val == null) {
                           return 'Please enter Mobile Number';
                         }
-                        if (val.isValidMobileNum()) {
-                          return null;
+                        if (!val.isValidMobileNum()) {
+                          return 'Please enter valid mobile number';
                         }
-                        return 'Please enter valid Email or Mobile Number';
+                        return null;
                       },
                     ),
                     const SizedBox(height: 16.0),
@@ -81,8 +80,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       controller: passwordController,
                       label: 'Password',
                       validator: (val) {
-                        if (val == null) {
-                          return 'Please enter Password';
+                        if (val == null || val.isEmpty) {
+                          return 'Please enter password';
+                        }
+                        if (val.length < 8) {
+                          return 'Please enter valid password';
                         }
                         return null;
                       },
@@ -102,8 +104,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(4.0),
                             ),
-                            value: false,
-                            onChanged: (value) {},
+                            value: state.rememberMe,
+                            onChanged: notifier.updateRememberMe,
                           ),
                           const Expanded(
                             child: Text(
@@ -121,10 +123,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   text: 'Forgot password',
                                   recognizer: TapGestureRecognizer()
                                     ..onTap = () {
-                                      Head.to(
-                                        AppPages.signUp,
-                                        arguments: 'XYZ',
-                                      );
+                                      Head.to(AppPages.forgotPassword);
                                     },
                                   style: const TextStyle(
                                     color: ColorsConst.primary,
@@ -138,7 +137,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                     ),
                     CustomButton(
-                      disable: login.status == ApiStatus.loading,
+                      disable: state.status == ApiStatus.loading,
                       name: 'Sign in',
                       onTap: () {
                         if (loginKey.currentState!.validate()) {
@@ -162,7 +161,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             text: 'Sign up',
                             recognizer: TapGestureRecognizer()
                               ..onTap = () {
-                                Head.to(AppPages.signUp, arguments: 'XYZ');
+                                Head.to(AppPages.signUp);
                               },
                             style: const TextStyle(
                               color: ColorsConst.primary,

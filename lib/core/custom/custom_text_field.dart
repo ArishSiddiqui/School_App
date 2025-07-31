@@ -8,12 +8,14 @@ class CustomTextField extends StatefulWidget {
   final void Function(String)? onChanged;
   final String? Function(String?)? validator;
   final TextEditingController? controller;
+  final TextInputType? keyboardType;
   const CustomTextField({
     required this.label,
     this.hint,
     this.onChanged,
     this.validator,
     this.controller,
+    this.keyboardType,
     super.key,
   });
 
@@ -55,6 +57,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
           validator: widget.validator,
           onChanged: widget.onChanged,
           style: const TextStyle(color: ColorsConst.textBlack),
+          keyboardType: widget.keyboardType,
           decoration: InputDecoration(
             isCollapsed: true,
             contentPadding: const EdgeInsets.symmetric(
