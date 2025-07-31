@@ -5,13 +5,13 @@ import '../../../../core/error/exceptions.dart';
 import 'model/character_model.dart';
 import 'package:dio/dio.dart';
 
-abstract class VerfiyOtpDataSource {
+abstract class LanguageDataSource {
   Future<List<CharacterModel>> fetchCharacters();
 }
 
-class VerfiyOtpDataSourceImpl implements VerfiyOtpDataSource {
+class LanguageDataSourceImpl implements LanguageDataSource {
   final DioClient dioClient;
-  VerfiyOtpDataSourceImpl({required this.dioClient});
+  LanguageDataSourceImpl({required this.dioClient});
 
   @override
   Future<List<CharacterModel>> fetchCharacters() async {

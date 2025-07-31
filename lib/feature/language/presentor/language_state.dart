@@ -2,25 +2,25 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/const/app_const.dart';
 
-class VerfiyOtpState extends Equatable {
+class LanguageState extends Equatable {
   final bool canVerify;
   final bool showTimer;
   final ApiStatus status;
   final int seconds;
-  const VerfiyOtpState({
+  const LanguageState({
     this.canVerify = false,
     this.showTimer = false,
     this.status = ApiStatus.initial,
     this.seconds = 60,
   });
 
-  VerfiyOtpState copywith({
+  LanguageState copywith({
     bool? canVerify,
     bool? showTimer,
     ApiStatus? status,
     int? seconds,
   }) {
-    return VerfiyOtpState(
+    return LanguageState(
       canVerify: canVerify ?? this.canVerify,
       showTimer: showTimer ?? this.showTimer,
       status: status ?? this.status,

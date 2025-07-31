@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../injection_container.dart';
-import 'verify_otp_state.dart';
+import 'language_state.dart';
 
-class VerfiyOtpStateNotifier extends StateNotifier<VerfiyOtpState> {
-  VerfiyOtpStateNotifier() : super(const VerfiyOtpState());
+class LanguageStateNotifier extends StateNotifier<LanguageState> {
+  LanguageStateNotifier() : super(const LanguageState());
 
   Timer? _timer;
 
@@ -35,7 +35,7 @@ class VerfiyOtpStateNotifier extends StateNotifier<VerfiyOtpState> {
   }
 }
 
-final verfiyOtpProvider =
-    StateNotifierProvider<VerfiyOtpStateNotifier, VerfiyOtpState>(
-      (ref) => sl<VerfiyOtpStateNotifier>(),
+final languageProvider =
+    StateNotifierProvider<LanguageStateNotifier, LanguageState>(
+      (ref) => sl<LanguageStateNotifier>(),
     );
