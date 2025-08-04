@@ -8,7 +8,7 @@ class ForgotPasswordStateNotifier extends StateNotifier<ForgotPasswordState> {
   ForgotPasswordStateNotifier() : super(const ForgotPasswordState());
 
   void goToOtp(String mobileNo) {
-    Head.to(AppPages.verifyOtp);
+    Head.to(AppPages.verifyOtp, arguments: mobileNo);
   }
 }
 

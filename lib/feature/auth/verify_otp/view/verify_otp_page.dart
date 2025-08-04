@@ -9,7 +9,8 @@ import '../../../../core/custom/custom.dart';
 import '../presentor/verify_otp_riverpod.dart';
 
 class VerifyOtpPage extends ConsumerStatefulWidget {
-  const VerifyOtpPage({super.key});
+  final String mobileNo;
+  const VerifyOtpPage({required this.mobileNo, super.key});
 
   @override
   ConsumerState<VerifyOtpPage> createState() => _VerifyOtpPageState();
@@ -52,10 +53,10 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                         ),
                       ),
                       const SizedBox(height: 12.0),
-                      const Text(
-                        'A verification code has been sent to\n9632580741.',
+                      Text(
+                        'A verification code has been sent to\n${widget.mobileNo}.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 16.0,
                           color: ColorsConst.textGrey2,
                         ),

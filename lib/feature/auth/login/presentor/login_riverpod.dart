@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../config/local_storage/app_local_prefs.dart';
 // import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/utils/custom_utils.dart';
@@ -9,10 +8,8 @@ import 'login_repository.dart';
 import 'login_state.dart';
 
 class LoginStateNotifier extends StateNotifier<LoginState> {
-  final AppLocalPrefs appLocalPrefs;
   final LoginRepository repository;
-  LoginStateNotifier({required this.appLocalPrefs, required this.repository})
-    : super(const LoginState());
+  LoginStateNotifier({required this.repository}) : super(const LoginState());
 
   void updateRememberMe(bool? val) {
     state = state.copywith(rememberMe: val);

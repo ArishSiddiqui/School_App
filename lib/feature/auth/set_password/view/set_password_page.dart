@@ -63,7 +63,7 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                             return 'Please enter new password';
                           }
                           if (val.length < 8) {
-                            return 'Password Must be at least 8 characters';
+                            return 'Password must be at least 8 characters';
                           }
                           return null;
                         },

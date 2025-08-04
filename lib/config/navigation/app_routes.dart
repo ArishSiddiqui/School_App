@@ -38,7 +38,8 @@ class AppRoutes {
       ),
       AppPages.verifyOtp => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => const VerifyOtpPage(),
+        builder: (BuildContext context) =>
+            VerifyOtpPage(mobileNo: settings.arguments as String),
       ),
       AppPages.home => MaterialPageRoute(
         settings: settings,

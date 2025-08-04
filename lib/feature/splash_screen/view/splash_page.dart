@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/const/color_const.dart';
+import '../../../config/multi_language/multi_language.dart';
 import '../presentor/splash_riverpod.dart';
 
 class SplashPage extends ConsumerStatefulWidget {
@@ -16,6 +17,10 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final langCode = ref.read(splashProvider.notifier).getStoredLanguage();
+      if (langCode != null) {
+        ref.read(localeProvider.notifier).state = Locale(langCode);
+      }
       ref.read(splashProvider.notifier).goToNextPage();
     });
   }
