@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../../core/const/app_const.dart';
 
 class AppPages {
-  static const String home = '/';
+  static const String splash = '/';
+  static const String home = '/home';
   static const String login = '/login';
   static const String signUp = '/signUp';
   static const String forgotPassword = '/forgotPassword';
   static const String setPassword = '/setPassword';
   static const String verifyOtp = '/verifyOtp';
-  static const String detail = '/detail';
+  static const String language = '/language';
 }
 
 class Head {

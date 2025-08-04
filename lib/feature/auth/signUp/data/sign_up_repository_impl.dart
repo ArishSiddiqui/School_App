@@ -3,18 +3,19 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failure.dart';
-import '../presentor/language_repository.dart';
-import 'language_data_source.dart';
-import 'model/character_model.dart';
+import '../presentor/sign_up_repository.dart';
+import 'sign_up_data_source.dart';
 
-class LanguageRepositoryImpl implements LanguageRepository {
-  final LanguageDataSource dataSource;
-  const LanguageRepositoryImpl({required this.dataSource});
+class SignUpRepositoryImpl implements SignUpRepository {
+  final SignUpDataSource dataSource;
+  const SignUpRepositoryImpl({required this.dataSource});
   @override
-  Future<Either<Failure, List<CharacterModel>>> getCharacters() async {
+  Future<Either<Failure, Map<String, dynamic>>> signUp(
+    Map<String, dynamic> signUpData,
+  ) async {
     try {
-      final characters = await dataSource.fetchCharacters();
-      return Right(characters);
+      final response = await dataSource.signUp(signUpData);
+      return Right(response);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } on DioException catch (e) {
@@ -24,7 +25,9 @@ class LanguageRepositoryImpl implements LanguageRepository {
           ServerFailure('Connection timed out. Please try again.'),
         );
       }
-      return Left(ServerFailure(e.message));
+      final message =
+          e.response?.data['message'] ?? e.message ?? 'Sign up failed';
+      return Left(ServerFailure(message));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }

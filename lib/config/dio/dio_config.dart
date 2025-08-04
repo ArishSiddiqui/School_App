@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../core/const/app_const.dart';
 import '../../core/custom/custom.dart';
 
 class DioClient {
@@ -11,6 +12,7 @@ class DioClient {
   DioClient() {
     _dio = Dio(
       BaseOptions(
+        baseUrl: AppConst.baseUrl,
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 10),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/const/app_const.dart';
@@ -64,6 +65,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       controller: credController,
                       label: 'Mobile number',
                       hint: "Enter your mobile number",
+                      inputFormatter: [
+                        LengthLimitingTextInputFormatter(10),
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
                       keyboardType: TextInputType.phone,
                       validator: (val) {
                         if (val == null) {
@@ -79,6 +84,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     CustomTextField(
                       controller: passwordController,
                       label: 'Password',
+                      isPasswordField: true,
                       validator: (val) {
                         if (val == null || val.isEmpty) {
                           return 'Please enter password';

@@ -1,12 +1,11 @@
+import 'dart:convert';
+
 import '../../../../config/dio/dio_config.dart';
-import '../../../../core/const/app_const.dart';
-import '../../../../core/custom/custom.dart';
 import '../../../../core/error/exceptions.dart';
-import 'model/character_model.dart';
 import 'package:dio/dio.dart';
 
 abstract class LoginDataSource {
-  Future<List<CharacterModel>> fetchCharacters();
+  Future<Map<String, dynamic>> login(Map<String, dynamic> loginData);
 }
 
 class LoginDataSourceImpl implements LoginDataSource {
@@ -14,21 +13,21 @@ class LoginDataSourceImpl implements LoginDataSource {
   LoginDataSourceImpl({required this.dioClient});
 
   @override
-  Future<List<CharacterModel>> fetchCharacters() async {
-    List<CharacterModel> allCharacters = <CharacterModel>[];
+  Future<Map<String, dynamic>> login(Map<String, dynamic> loginData) async {
+    var data = json.encode(loginData);
     final response = await dioClient.dio.request(
-      '$baseUrl/characters',
-      options: Options(method: 'GET'),
+      'MobileApp/LoginUser',
+      options: Options(method: 'POST'),
+      data: data,
     );
     if (response.statusCode == 200) {
-      CustomLogger.pP(response.data);
-      for (var d in response.data['characters']) {
-        final CharacterModel character = CharacterModel.fromJson(d);
-        allCharacters.add(character);
+      if (response.data["status"] == 200) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(response.data["message"] ?? "Failed to log in");
       }
-      return allCharacters;
     } else {
-      throw const ServerException('Failed to get all Characters');
+      throw const ServerException('Failed to Log In');
     }
   }
 }

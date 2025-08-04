@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 // Declare variables that can globally used through out the App.
 
@@ -13,35 +17,41 @@ double? screenHeight;
 double? pendingScreenHeight;
 double? screenWidth;
 
-const String baseUrl = 'https://dattebayo-api.onrender.com';
-
-const Map<String, dynamic> apiHeader = {
-  "username": "",
-  "password": "",
-};
-
 class AppConst {
   AppConst._();
 
   static late final String _baseUrl;
-  static late final String _imgBaseUrl;
+  static late final String _deviceID;
+  // static late final String _imgBaseUrl;
 
-  /// Getter for baseUrl of Application
+  //! Getter of Application
   static String get baseUrl => _baseUrl;
-  static String get imgBaseUrl => _imgBaseUrl;
+  static String get deviceID => _deviceID;
+  // static String get imgBaseUrl => _imgBaseUrl;
 
   static Future<void> init() async {
-    // await dotenv.load(fileName: ".env");
-    // final envBaseUrl = dotenv.env['BASE_URL'];
+    await dotenv.load(fileName: ".env");
+    final deviceInfo = DeviceInfoPlugin();
+    if (Platform.isAndroid) {
+      final androidInfo = await deviceInfo.androidInfo;
+      _deviceID = androidInfo.version.sdkInt < 29
+          ? androidInfo.fingerprint
+          : androidInfo.id;
+    } else if (Platform.isIOS) {
+      final iosInfo = await deviceInfo.iosInfo;
+      _deviceID = iosInfo.identifierForVendor ?? "";
+    }
+    final envBaseUrl = dotenv.env['BASE_URL'];
     // final envImgBaseUrl = dotenv.env['IMG_BASE_URL'];
 
-    // if (envBaseUrl == null || envBaseUrl.isEmpty) {
-    //   throw Exception("BASE_URL is not defined in .env file");
-    // } else if (envImgBaseUrl == null || envImgBaseUrl.isEmpty) {
+    if (envBaseUrl == null || envBaseUrl.isEmpty) {
+      throw Exception("BASE_URL is not defined in .env file");
+    }
+    // else if (envImgBaseUrl == null || envImgBaseUrl.isEmpty) {
     //   throw Exception("IMG_BASE_URL is not defined in .env file");
     // }
 
-    // _baseUrl = envBaseUrl;
+    _baseUrl = envBaseUrl;
     // _imgBaseUrl = envImgBaseUrl;
   }
 }

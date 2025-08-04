@@ -55,6 +55,7 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                       CustomTextField(
                         controller: passwordController1,
                         label: 'Password',
+                        isPasswordField: true,
                         onChanged: (val) =>
                             notifier.updateIsCorrectPassword(val.length >= 8),
                         validator: (val) {
@@ -71,6 +72,7 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                       CustomTextField(
                         controller: passwordController2,
                         label: 'Confirm Password',
+                        isPasswordField: true,
                         validator: (val) {
                           if (val == null || val.isEmpty) {
                             return 'Please enter new password';

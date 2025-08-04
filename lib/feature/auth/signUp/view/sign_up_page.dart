@@ -92,6 +92,7 @@ class _SignUpPageState extends State<SignUpPage> {
                     CustomTextField(
                       controller: passwordController,
                       label: 'Password',
+                      isPasswordField: true,
                       hint: "Create a password",
                       validator: (val) {
                         if (val == null || val.isEmpty) {
@@ -118,7 +119,12 @@ class _SignUpPageState extends State<SignUpPage> {
                         name: 'Get started',
                         onTap: () {
                           if (_signUpKey.currentState?.validate() ?? false) {
-                            notifier.signUp();
+                            notifier.signUp(
+                              firstName: firstNameController.text,
+                              lastName: lastNameController.text,
+                              mobileNumber: mobileNoController.text,
+                              password: passwordController.text,
+                            );
                           }
                         },
                       ),

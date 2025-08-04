@@ -1,12 +1,40 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/const/app_const.dart';
+import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
+import 'sign_up_repository.dart';
 import 'sign_up_state.dart';
 
 class SignUpStateNotifier extends StateNotifier<SignUpState> {
-  SignUpStateNotifier() : super(const SignUpState());
+  final SignUpRepository repository;
+  SignUpStateNotifier({required this.repository}) : super(const SignUpState());
 
-  void signUp() {}
+  Future<void> signUp({
+    required String firstName,
+    required String lastName,
+    required String mobileNumber,
+    required String password,
+  }) async {
+    state = state.copywith(status: ApiStatus.loading);
+    final signUpData = {
+      "firstName": firstName,
+      "lastName": lastName,
+      "phone": mobileNumber,
+      "password": password,
+      "uid": AppConst.deviceID,
+    };
+    final result = await repository.signUp(signUpData);
+    result.fold(
+      (failure) {
+        state = state.copywith(status: ApiStatus.error);
+        showCustomSnackBar(message: failure.message ?? 'An error occurred');
+      },
+      (apiData) {
+        state = state.copywith(status: ApiStatus.success);
+      },
+    );
+  }
 }
 
 final signUpProvider = StateNotifierProvider<SignUpStateNotifier, SignUpState>(
