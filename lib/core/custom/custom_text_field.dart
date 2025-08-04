@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../const/color_const.dart';
 
@@ -8,12 +9,18 @@ class CustomTextField extends StatefulWidget {
   final void Function(String)? onChanged;
   final String? Function(String?)? validator;
   final TextEditingController? controller;
+  final TextInputType? keyboardType;
+  final bool isPasswordField;
+  final List<TextInputFormatter>? inputFormatter;
   const CustomTextField({
     required this.label,
     this.hint,
     this.onChanged,
     this.validator,
     this.controller,
+    this.keyboardType,
+    this.isPasswordField = false,
+    this.inputFormatter,
     super.key,
   });
 
@@ -22,6 +29,22 @@ class CustomTextField extends StatefulWidget {
 }
 
 class _CustomTextFieldState extends State<CustomTextField> {
+  late FocusNode _focusNode;
+  bool hasFocus = false;
+  late bool obscureText;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = FocusNode();
+    obscureText = widget.isPasswordField;
+    _focusNode.addListener(() {
+      setState(() {
+        hasFocus = _focusNode.hasFocus;
+      });
+    });
+  }
+
   final OutlineInputBorder borderDeco = OutlineInputBorder(
     borderRadius: BorderRadius.circular(8.0),
     borderSide: const BorderSide(color: ColorsConst.borderGrey, width: 1.0),
@@ -51,12 +74,31 @@ class _CustomTextFieldState extends State<CustomTextField> {
         ),
         const SizedBox(height: 7.0),
         TextFormField(
+          focusNode: _focusNode,
           controller: widget.controller,
           validator: widget.validator,
           onChanged: widget.onChanged,
+          obscureText: obscureText,
+          inputFormatters: widget.inputFormatter,
           style: const TextStyle(color: ColorsConst.textBlack),
+          keyboardType: widget.keyboardType,
           decoration: InputDecoration(
             isCollapsed: true,
+            suffixIcon: widget.isPasswordField
+                ? GestureDetector(
+                    onTap: () => setState(() {
+                      obscureText = !obscureText;
+                    }),
+                    child: Icon(
+                      obscureText
+                          ? Icons.visibility_rounded
+                          : Icons.visibility_off_rounded,
+                      color: hasFocus
+                          ? ColorsConst.primary
+                          : ColorsConst.iconGrey,
+                    ),
+                  )
+                : null,
             contentPadding: const EdgeInsets.symmetric(
               vertical: 11.0,
               horizontal: 15.0,

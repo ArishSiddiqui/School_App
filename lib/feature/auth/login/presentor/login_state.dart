@@ -3,26 +3,17 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/const/app_const.dart';
 
 class LoginState extends Equatable {
-  final bool loading;
+  final bool rememberMe;
   final ApiStatus status;
-  const LoginState({
-    this.loading = false,
-    this.status = ApiStatus.initial,
-  });
+  const LoginState({this.rememberMe = true, this.status = ApiStatus.initial});
 
-  LoginState copywith({
-    bool? loading,
-    ApiStatus? status,
-  }) {
+  LoginState copywith({bool? rememberMe, ApiStatus? status}) {
     return LoginState(
-      loading: loading ?? this.loading,
+      rememberMe: rememberMe ?? this.rememberMe,
       status: status ?? this.status,
     );
   }
 
   @override
-  List<Object?> get props => [
-        loading,
-        status,
-      ];
+  List<Object?> get props => [rememberMe, status];
 }

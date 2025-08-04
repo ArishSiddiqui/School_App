@@ -5,16 +5,17 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failure.dart';
 import '../presentor/login_repository.dart';
 import 'login_data_source.dart';
-import 'model/character_model.dart';
 
 class LoginRepositoryImpl implements LoginRepository {
   final LoginDataSource dataSource;
   const LoginRepositoryImpl({required this.dataSource});
   @override
-  Future<Either<Failure, List<CharacterModel>>> getCharacters() async {
+  Future<Either<Failure, Map<String, dynamic>>> login(
+    Map<String, dynamic> loginData,
+  ) async {
     try {
-      final characters = await dataSource.fetchCharacters();
-      return Right(characters);
+      final response = await dataSource.login(loginData);
+      return Right(response);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } on DioException catch (e) {
@@ -24,7 +25,9 @@ class LoginRepositoryImpl implements LoginRepository {
           ServerFailure('Connection timed out. Please try again.'),
         );
       }
-      return Left(ServerFailure(e.message));
+      final message =
+          e.response?.data['message'] ?? e.message ?? 'Login failed';
+      return Left(ServerFailure(message));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }

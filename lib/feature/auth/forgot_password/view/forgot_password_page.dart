@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/extensions/custom_extensions.dart';
 import '../../../../core/const/color_const.dart';
@@ -36,7 +37,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
               key: forgotPasswordKey,
               child: Consumer(
                 builder: (context, ref, _) {
-                  final login = ref.watch(forgotPasswordProvider);
+                  final state = ref.watch(forgotPasswordProvider);
+                  final notifier = ref.read(forgotPasswordProvider.notifier);
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -62,25 +64,31 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                         controller: mobileNoController,
                         label: 'Mobile number',
                         hint: "Enter your mobile number",
+                        keyboardType: TextInputType.phone,
                         validator: (val) {
-                          if (val == null) {
+                          if (val == null || val.isEmpty) {
                             return 'Please enter Mobile Number';
                           }
-                          if (val.isValidMobileNum()) {
-                            return null;
+                          if (!val.isValidMobileNum()) {
+                            return 'Please enter valid Mobile Number';
                           }
-                          return 'Please enter valid Email or Mobile Number';
+                          return null;
                         },
                       ),
                       const SizedBox(height: 20.0),
                       CustomButton(
-                        disable: login.status == ApiStatus.loading,
+                        disable: state.status == ApiStatus.loading,
                         name: 'Reset password',
-                        onTap: () {},
+                        onTap: () {
+                          if (forgotPasswordKey.currentState?.validate() ??
+                              false) {
+                            notifier.goToOtp(mobileNoController.text);
+                          }
+                        },
                       ),
                       const SizedBox(height: 35.0),
                       TextButton.icon(
-                        onPressed: () {},
+                        onPressed: () => Head.offAll(AppPages.login),
                         icon: const Icon(
                           Icons.arrow_back_rounded,
                           size: 20.0,

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'config/multi_language/multi_language.dart';
 import 'config/navigation/navigator.dart';
 import 'core/const/app_const.dart';
 import 'core/const/theme_const.dart';
 import 'core/custom/custom.dart';
-import 'core/networkChecker/network_checker.dart';
 import 'injection_container.dart' as di;
 
 void main() async {
@@ -18,22 +19,13 @@ void main() async {
   runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
 
-class _MyAppState extends State<MyApp> {
-  @override
-  initState() {
-    super.initState();
-    verifyConnection();
-  }
-
-  @override
-  Widget build(BuildContext context) {
     final mQ = MediaQuery.of(context);
     screenHeight = mQ.size.height;
     screenWidth = mQ.size.width;
@@ -41,11 +33,18 @@ class _MyAppState extends State<MyApp> {
         mQ.size.height - (mQ.viewPadding.top + kBottomNavigationBarHeight);
     return MaterialApp(
       title: 'Flutter Demo',
+      locale: locale,
+      supportedLocales: supportedLocales,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       scaffoldMessengerKey: messangerKey,
       debugShowCheckedModeBanner: false,
       theme: ThemeConst.appTheme,
       navigatorKey: navigatorKey,
-      initialRoute: AppPages.verifyOtp,
+      // initialRoute: AppPages.login,
       onGenerateRoute: AppRoutes.generateRoute,
     );
   }

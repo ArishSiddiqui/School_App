@@ -1,32 +1,40 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/local_storage/app_local_prefs.dart';
-import '../../../../config/navigation/navigator.dart';
+// import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
+import 'login_repository.dart';
 import 'login_state.dart';
 
 class LoginStateNotifier extends StateNotifier<LoginState> {
   final AppLocalPrefs appLocalPrefs;
-  LoginStateNotifier({required this.appLocalPrefs}) : super(const LoginState());
+  final LoginRepository repository;
+  LoginStateNotifier({required this.appLocalPrefs, required this.repository})
+    : super(const LoginState());
 
-  void checkLoggedIn() {
-    final bool? isLoggedIn = appLocalPrefs.getIsLoggedIn;
-    if (isLoggedIn != null && isLoggedIn) {
-      Head.to(AppPages.home);
-    }
+  void updateRememberMe(bool? val) {
+    state = state.copywith(rememberMe: val);
   }
 
   Future<void> login({required String cred, required String password}) async {
     state = state.copywith(status: ApiStatus.loading);
-    appLocalPrefs.storeGmail = cred;
-    appLocalPrefs.storePassword = password;
-    final DateTime loggedInAt = DateTime.now();
-    appLocalPrefs.storeLoggedInTime = loggedInAt.toIso8601String();
-    appLocalPrefs.storeIsLoggedIn = true;
-    await Future.delayed(const Duration(seconds: 3));
-    Head.to(AppPages.home);
-    state = state.copywith(status: ApiStatus.success);
+    final loginData = {
+      "loginid": cred,
+      "password": password,
+      "uid": AppConst.deviceID,
+    };
+    final result = await repository.login(loginData);
+    result.fold(
+      (failure) {
+        state = state.copywith(status: ApiStatus.error);
+        showCustomSnackBar(message: failure.message ?? 'An error occurred');
+      },
+      (apiData) {
+        state = state.copywith(status: ApiStatus.success);
+      },
+    );
   }
 }
 

@@ -1,5 +1,4 @@
 import '../../../../config/dio/dio_config.dart';
-import '../../../../core/const/app_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../../../../core/error/exceptions.dart';
 import 'model/character_model.dart';
@@ -17,7 +16,7 @@ class VerfiyOtpDataSourceImpl implements VerfiyOtpDataSource {
   Future<List<CharacterModel>> fetchCharacters() async {
     List<CharacterModel> allCharacters = <CharacterModel>[];
     final response = await dioClient.dio.request(
-      '$baseUrl/characters',
+      'characters',
       options: Options(method: 'GET'),
     );
     if (response.statusCode == 200) {

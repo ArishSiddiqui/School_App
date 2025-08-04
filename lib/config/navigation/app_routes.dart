@@ -7,11 +7,17 @@ import '../../feature/auth/forgot_password/view/forgot_password_page.dart';
 import '../../feature/auth/login/view/login_page.dart';
 import '../../feature/auth/signUp/view/sign_up_page.dart';
 import '../../feature/home/view/home_page.dart';
+import '../../feature/language/view/language_page.dart';
+import '../../feature/splash_screen/view/splash_page.dart';
 import 'app_navigation.dart';
 
 class AppRoutes {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     return switch (settings.name) {
+      AppPages.splash => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const SplashPage(),
+      ),
       AppPages.login => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => const LoginPage(),
@@ -37,6 +43,10 @@ class AppRoutes {
       AppPages.home => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => const HomePage(),
+      ),
+      AppPages.language => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const LanguagePage(),
       ),
       _ => MaterialPageRoute(
         settings: settings,

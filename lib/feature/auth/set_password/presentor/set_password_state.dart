@@ -3,20 +3,20 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/const/app_const.dart';
 
 class SetPasswordState extends Equatable {
-  final bool loading;
+  final bool isCorrectPassword;
   final ApiStatus status;
   const SetPasswordState({
-    this.loading = false,
+    this.isCorrectPassword = false,
     this.status = ApiStatus.initial,
   });
 
-  SetPasswordState copywith({bool? loading, ApiStatus? status}) {
+  SetPasswordState copywith({bool? isCorrectPassword, ApiStatus? status}) {
     return SetPasswordState(
-      loading: loading ?? this.loading,
+      isCorrectPassword: isCorrectPassword ?? this.isCorrectPassword,
       status: status ?? this.status,
     );
   }
 
   @override
-  List<Object?> get props => [loading, status];
+  List<Object?> get props => [isCorrectPassword, status];
 }
