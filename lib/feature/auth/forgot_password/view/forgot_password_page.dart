@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
@@ -65,6 +66,10 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                         label: 'Mobile number',
                         hint: "Enter your mobile number",
                         keyboardType: TextInputType.phone,
+                        inputFormatter: [
+                          LengthLimitingTextInputFormatter(10),
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         validator: (val) {
                           if (val == null || val.isEmpty) {
                             return 'Please enter Mobile Number';
@@ -88,7 +93,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                       ),
                       const SizedBox(height: 35.0),
                       TextButton.icon(
-                        onPressed: () => Head.offAll(AppPages.login),
+                        onPressed: state.status == ApiStatus.loading
+                            ? null
+                            : () => Head.offAll(AppPages.login),
                         icon: const Icon(
                           Icons.arrow_back_rounded,
                           size: 20.0,

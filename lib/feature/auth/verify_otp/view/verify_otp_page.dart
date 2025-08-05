@@ -10,7 +10,12 @@ import '../presentor/verify_otp_riverpod.dart';
 
 class VerifyOtpPage extends ConsumerStatefulWidget {
   final String mobileNo;
-  const VerifyOtpPage({required this.mobileNo, super.key});
+  final String userID;
+  const VerifyOtpPage({
+    required this.mobileNo,
+    required this.userID,
+    super.key,
+  });
 
   @override
   ConsumerState<VerifyOtpPage> createState() => _VerifyOtpPageState();
@@ -64,8 +69,10 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                       const SizedBox(height: 24.0),
                       CustomOtpField(
                         controller: otpController,
-                        onChanged: (value) =>
-                            notifier.udateCanVerify(value.length == 4),
+                        onChanged: (value) {
+                          notifier.udateCanVerify(value.length == 4);
+                          print("---OTP: ${otpController.text}");
+                        },
                       ),
                       const SizedBox(height: 20.0),
                       CustomButton(
@@ -73,7 +80,10 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                             state.status == ApiStatus.loading ||
                             !state.canVerify,
                         name: 'Verify OTP',
-                        onTap: notifier.goToResetPassword,
+                        onTap: () => notifier.goToResetPassword(
+                          otp: otpController.text,
+                          userId: widget.userID,
+                        ),
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 35.0),

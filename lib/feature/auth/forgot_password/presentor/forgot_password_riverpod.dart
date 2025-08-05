@@ -1,14 +1,35 @@
+import 'package:can_image/core/const/app_const.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
+import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
+import 'forgot_password_repository.dart';
 import 'forgot_password_state.dart';
 
 class ForgotPasswordStateNotifier extends StateNotifier<ForgotPasswordState> {
-  ForgotPasswordStateNotifier() : super(const ForgotPasswordState());
+  final ForgotPasswordRepository repository;
+  ForgotPasswordStateNotifier({required this.repository})
+    : super(const ForgotPasswordState());
 
-  void goToOtp(String mobileNo) {
-    Head.to(AppPages.verifyOtp, arguments: mobileNo);
+  Future<void> goToOtp(String mobileNo) async {
+    state = state.copywith(status: ApiStatus.loading);
+    final forgotData = {"mobileNo": mobileNo};
+    final result = await repository.getOtp(forgotData);
+    result.fold(
+      (failure) {
+        state = state.copywith(status: ApiStatus.error);
+        showCustomSnackBar(message: failure.message ?? 'An error occurred');
+      },
+      (apiData) {
+        state = state.copywith(status: ApiStatus.success);
+        final VerifyOtpPageData arguments = VerifyOtpPageData(
+          mobileNo: mobileNo,
+          userID: apiData["data"]["userid"].toString(),
+        );
+        Head.to(AppPages.verifyOtp, arguments: arguments);
+      },
+    );
   }
 }
 

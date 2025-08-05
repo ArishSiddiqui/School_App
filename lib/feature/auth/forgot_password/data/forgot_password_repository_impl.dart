@@ -4,17 +4,18 @@ import 'package:dio/dio.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failure.dart';
 import '../presentor/forgot_password_repository.dart';
-import 'forgot_password_source.dart';
-import 'model/character_model.dart';
+import 'forgot_password_data_source.dart';
 
 class ForgotPasswordRepositoryImpl implements ForgotPasswordRepository {
   final ForgotPasswordDataSource dataSource;
   const ForgotPasswordRepositoryImpl({required this.dataSource});
   @override
-  Future<Either<Failure, List<CharacterModel>>> getCharacters() async {
+  Future<Either<Failure, Map<String, dynamic>>> getOtp(
+    Map<String, dynamic> forgotData,
+  ) async {
     try {
-      final characters = await dataSource.fetchCharacters();
-      return Right(characters);
+      final data = await dataSource.getOtp(forgotData);
+      return Right(data);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } on DioException catch (e) {

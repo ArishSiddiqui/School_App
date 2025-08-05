@@ -34,12 +34,15 @@ class AppRoutes {
       ),
       AppPages.setPassword => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => const SetPasswordPage(),
+        builder: (BuildContext context) =>
+            SetPasswordPage(userId: settings.arguments as String),
       ),
       AppPages.verifyOtp => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) =>
-            VerifyOtpPage(mobileNo: settings.arguments as String),
+        builder: (BuildContext context) {
+          final data = settings.arguments as VerifyOtpPageData;
+          return VerifyOtpPage(mobileNo: data.mobileNo, userID: data.userID);
+        },
       ),
       AppPages.home => MaterialPageRoute(
         settings: settings,
@@ -55,4 +58,10 @@ class AppRoutes {
       ),
     };
   }
+}
+
+class VerifyOtpPageData {
+  final String mobileNo;
+  final String userID;
+  const VerifyOtpPageData({required this.mobileNo, required this.userID});
 }

@@ -8,7 +8,8 @@ import '../../../../core/custom/custom.dart';
 import '../presentor/set_password_riverpod.dart';
 
 class SetPasswordPage extends ConsumerStatefulWidget {
-  const SetPasswordPage({super.key});
+  final String userId;
+  const SetPasswordPage({required this.userId, super.key});
 
   @override
   ConsumerState<SetPasswordPage> createState() => _SetPasswordPageState();
@@ -109,7 +110,10 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                         name: 'Reset password',
                         onTap: () {
                           if (_resetKey.currentState?.validate() ?? false) {
-                            notifier.resetPassword();
+                            notifier.resetPassword(
+                              password: passwordController1.text,
+                              userId: widget.userId,
+                            );
                           }
                         },
                       ),

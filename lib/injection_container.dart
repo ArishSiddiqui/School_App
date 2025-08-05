@@ -4,7 +4,7 @@ import 'config/dio/dio_config.dart';
 import 'config/local_storage/app_local_prefs.dart';
 import 'core/const/app_const.dart';
 import 'feature/auth/forgot_password/data/forgot_password_repository_impl.dart';
-import 'feature/auth/forgot_password/data/forgot_password_source.dart';
+import 'feature/auth/forgot_password/data/forgot_password_data_source.dart';
 import 'feature/auth/forgot_password/presentor/forgot_password_repository.dart';
 import 'feature/auth/forgot_password/presentor/forgot_password_riverpod.dart';
 import 'feature/auth/login/data/login_data_source.dart';
@@ -38,9 +38,9 @@ Future<void> init() async {
   sl.registerFactory(() => LoginStateNotifier(repository: sl()));
 
   sl.registerFactory(() => SignUpStateNotifier(repository: sl()));
-  sl.registerFactory(() => ForgotPasswordStateNotifier());
-  sl.registerFactory(() => SetPasswordStateNotifier());
-  sl.registerFactory(() => VerfiyOtpStateNotifier());
+  sl.registerFactory(() => ForgotPasswordStateNotifier(repository: sl()));
+  sl.registerFactory(() => SetPasswordStateNotifier(repository: sl()));
+  sl.registerFactory(() => VerfiyOtpStateNotifier(repository: sl()));
   sl.registerFactory(
     () => SplashStateNotifier(userDBPref: sl(instanceName: userBox)),
   );
