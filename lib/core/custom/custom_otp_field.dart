@@ -61,17 +61,6 @@ class _CustomOtpFieldState extends State<CustomOtpField> {
         }
       });
     }
-    widget.controller?.addListener(() {
-      for (int i = 0; i < widget.otpLength; i++) {
-        try {
-          final String otpValue = widget.controller!.text[i];
-          // controllers[i].text = widget.controller!.text[i];
-          _onCustomOtpFieldChanged(otpValue, i);
-        } on RangeError catch (_) {
-          controllers[i].text = "";
-        }
-      }
-    });
   }
 
   @override
@@ -191,6 +180,7 @@ class _CustomOtpFieldState extends State<CustomOtpField> {
                   for (TextEditingController x in controllers) {
                     data += x.text;
                   }
+                  widget.controller?.text = data;
                   if (widget.onChanged != null) {
                     widget.onChanged!(data);
                   }
