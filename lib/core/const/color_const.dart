@@ -33,4 +33,7 @@ class ColorsConst {
 
   /// #A4A7AE
   static const Color iconGrey = Color(0xffA4A7AE);
+
+  /// #D5D7DA
+  static const Color bgGrey = Color(0xffF3F4F6);
 }

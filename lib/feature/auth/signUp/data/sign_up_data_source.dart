@@ -6,6 +6,9 @@ import 'package:dio/dio.dart';
 
 abstract class SignUpDataSource {
   Future<Map<String, dynamic>> signUp(Map<String, dynamic> signUpData);
+  Future<Map<String, dynamic>> updateSignUp(
+    Map<String, dynamic> updateSignUpData,
+  );
 }
 
 class SignUpDataSourceImpl implements SignUpDataSource {
@@ -28,6 +31,29 @@ class SignUpDataSourceImpl implements SignUpDataSource {
       }
     } else {
       throw const ServerException('Failed to Signup');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> updateSignUp(
+    Map<String, dynamic> updateSignUpData,
+  ) async {
+    var data = json.encode(updateSignUpData);
+    final response = await dioClient.dio.request(
+      'MobileApp/UpdatePasterUid',
+      options: Options(method: 'POST'),
+      data: data,
+    );
+    if (response.statusCode == 200) {
+      if (response.data["status"] == 200) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(
+          response.data["message"] ?? "Failed to update sign up",
+        );
+      }
+    } else {
+      throw const ServerException('Failed to update Signup');
     }
   }
 }
