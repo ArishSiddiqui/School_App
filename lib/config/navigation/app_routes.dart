@@ -8,6 +8,7 @@ import '../../feature/auth/login/view/login_page.dart';
 import '../../feature/auth/signUp/view/sign_up_page.dart';
 import '../../feature/home/view/home_page.dart';
 import '../../feature/language/view/language_page.dart';
+import '../../feature/pre-recce/project/view/project_page.dart';
 import '../../feature/splash_screen/view/splash_page.dart';
 import 'app_navigation.dart';
 
@@ -51,6 +52,10 @@ class AppRoutes {
       AppPages.language => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => const LanguagePage(),
+      ),
+      AppPages.preRecceProject => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const ProjectPage(),
       ),
       _ => MaterialPageRoute(
         settings: settings,

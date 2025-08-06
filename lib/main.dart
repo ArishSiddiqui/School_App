@@ -10,6 +10,8 @@ import 'core/const/theme_const.dart';
 import 'core/custom/custom.dart';
 import 'injection_container.dart' as di;
 
+
+
 void main() async {
   ErrorWidget.builder = (FlutterErrorDetails details) {
     return CustomErrorWidget(details: details);
