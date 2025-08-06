@@ -6,3 +6,4 @@ export 'custom_loader.dart';
 export 'custom_no_page_widget.dart';
 export 'custom_error_widget.dart';
 export 'custom_otp_field.dart';
+export 'custom_app_bar.dart';

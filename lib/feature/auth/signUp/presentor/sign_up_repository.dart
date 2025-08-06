@@ -5,4 +5,7 @@ abstract class SignUpRepository {
   Future<Either<Failure, Map<String, dynamic>>> signUp(
     Map<String, dynamic> signUpData,
   );
+  Future<Either<Failure, Map<String, dynamic>>> updateSignUp(
+    Map<String, dynamic> updateSignUpData,
+  );
 }

@@ -1,6 +1,7 @@
 import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
@@ -77,6 +78,10 @@ class _SignUpPageState extends State<SignUpPage> {
                       controller: mobileNoController,
                       label: 'Mobile number',
                       hint: "Enter your mobile number",
+                      inputFormatter: [
+                        LengthLimitingTextInputFormatter(10),
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
                       keyboardType: TextInputType.phone,
                       validator: (val) {
                         if (val == null || val.isEmpty) {

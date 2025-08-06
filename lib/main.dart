@@ -34,7 +34,7 @@ class MyApp extends ConsumerWidget {
     screenHeight = mQ.size.height;
     screenWidth = mQ.size.width;
     pendingScreenHeight =
-        mQ.size.height - (mQ.viewPadding.top + kBottomNavigationBarHeight);
+        mQ.size.height - (mQ.viewPadding.top + mQ.viewPadding.bottom);
     return MaterialApp(
       title: 'Flutter Demo',
       locale: locale,
