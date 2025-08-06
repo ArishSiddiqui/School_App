@@ -71,7 +71,6 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                         controller: otpController,
                         onChanged: (value) {
                           notifier.udateCanVerify(value.length == 4);
-                          print("---OTP: ${otpController.text}");
                         },
                       ),
                       const SizedBox(height: 20.0),
