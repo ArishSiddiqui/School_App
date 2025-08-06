@@ -1,10 +1,10 @@
 import 'package:get_it/get_it.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config/dio/dio_config.dart';
 import 'config/local_storage/app_local_prefs.dart';
+import 'core/const/app_const.dart';
 import 'feature/auth/forgot_password/data/forgot_password_repository_impl.dart';
-import 'feature/auth/forgot_password/data/forgot_password_source.dart';
+import 'feature/auth/forgot_password/data/forgot_password_data_source.dart';
 import 'feature/auth/forgot_password/presentor/forgot_password_repository.dart';
 import 'feature/auth/forgot_password/presentor/forgot_password_riverpod.dart';
 import 'feature/auth/login/data/login_data_source.dart';
@@ -35,16 +35,18 @@ final sl = GetIt.instance;
 Future<void> init() async {
   // State Management
   /// Always use registerFactory for any state management registration.
-  sl.registerFactory(
-    () => LoginStateNotifier(appLocalPrefs: sl(), repository: sl()),
-  );
+  sl.registerFactory(() => LoginStateNotifier(repository: sl()));
 
   sl.registerFactory(() => SignUpStateNotifier(repository: sl()));
-  sl.registerFactory(() => ForgotPasswordStateNotifier());
-  sl.registerFactory(() => SetPasswordStateNotifier());
-  sl.registerFactory(() => VerfiyOtpStateNotifier());
-  sl.registerFactory(() => SplashStateNotifier());
-  sl.registerFactory(() => LanguageStateNotifier());
+  sl.registerFactory(() => ForgotPasswordStateNotifier(repository: sl()));
+  sl.registerFactory(() => SetPasswordStateNotifier(repository: sl()));
+  sl.registerFactory(() => VerfiyOtpStateNotifier(repository: sl()));
+  sl.registerFactory(
+    () => SplashStateNotifier(userDBPref: sl(instanceName: userBox)),
+  );
+  sl.registerFactory(
+    () => LanguageStateNotifier(userDBPref: sl(instanceName: userBox)),
+  );
 
   sl.registerFactory(() => HomeStateNotifier(repository: sl()));
 
@@ -94,12 +96,10 @@ Future<void> init() async {
   );
 
   // Config
-  sl.registerLazySingleton(() => AppLocalPrefs(sP: sl()));
+  final userDB = AppLocalPrefs(userBox);
+  await userDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(() => userDB, instanceName: userBox);
 
   // Internal
   sl.registerLazySingleton(() => DioClient());
-
-  // External
-  final sharedPrefs = await SharedPreferences.getInstance();
-  sl.registerLazySingleton(() => sharedPrefs);
 }

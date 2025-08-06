@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 
 class LanguageState extends Equatable {
-  final String selectedLangugae;
-  const LanguageState({this.selectedLangugae = ""});
+  final Map<String, dynamic> selectedLangugae;
+  const LanguageState({this.selectedLangugae = const {}});
 
-  LanguageState copywith({String? selectedLangugae}) {
+  LanguageState copywith({Map<String, dynamic>? selectedLangugae}) {
     return LanguageState(
       selectedLangugae: selectedLangugae ?? this.selectedLangugae,
     );

@@ -1,27 +1,43 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive/hive.dart';
 
 class AppLocalPrefs {
-  final SharedPreferences sP;
-  const AppLocalPrefs({
-    required this.sP,
-  });
+  final String boxName;
+  late Box box;
 
-  // Keys
-  final String gmail = 'gmail';
-  final String password = 'password';
-  final String loggedInAt = 'loggedInAt';
-  final String isLoggedIn = 'isLoggedIn';
+  AppLocalPrefs(this.boxName);
 
-  // Methods
-  String? get getGmail => sP.getString(gmail);
-  set storeGmail(String value) => sP.setString(gmail, value);
+  /// Initialize the box
+  Future<void> init() async {
+    if (!Hive.isBoxOpen(boxName)) {
+      box = await Hive.openBox(boxName);
+    } else {
+      box = Hive.box(boxName);
+    }
+  }
 
-  String? get getPassword => sP.getString(password);
-  set storePassword(String value) => sP.setString(password, value);
+  /// Create or Update by ID
+  Future<void> createOrUpdate(String id, Map<String, dynamic> data) async {
+    await box.put(id, data);
+  }
 
-  String? get getLoggedInTime => sP.getString(loggedInAt);
-  set storeLoggedInTime(String value) => sP.setString(loggedInAt, value);
+  /// Read by ID
+  Map<String, dynamic>? read(String id) {
+    final data = box.get(id);
+    return data != null ? Map<String, dynamic>.from(data) : null;
+  }
 
-  bool? get getIsLoggedIn => sP.getBool(isLoggedIn);
-  set storeIsLoggedIn(bool value) => sP.setBool(isLoggedIn, value);
+  /// Read all records
+  Map<dynamic, dynamic> readAll() {
+    return box.toMap();
+  }
+
+  /// Delete by ID
+  Future<void> delete(String id) async {
+    await box.delete(id);
+  }
+
+  /// Delete all records
+  Future<void> deleteAll() async {
+    await box.clear();
+  }
 }

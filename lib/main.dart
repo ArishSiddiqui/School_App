@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive/hive.dart';
+import 'package:path_provider/path_provider.dart';
 import 'config/multi_language/multi_language.dart';
 import 'config/navigation/navigator.dart';
 import 'core/const/app_const.dart';
@@ -14,6 +16,8 @@ void main() async {
   };
 
   WidgetsFlutterBinding.ensureInitialized();
+  final dir = await getApplicationDocumentsDirectory();
+  Hive.init(dir.path);
   await AppConst.init();
   await di.init();
   runApp(const ProviderScope(child: MyApp()));

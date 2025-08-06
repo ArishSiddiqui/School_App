@@ -14,7 +14,7 @@ class LanguagePage extends ConsumerStatefulWidget {
 }
 
 class _LanguagePageState extends ConsumerState<LanguagePage> {
-  final availableLanguages = [
+  final availableLanguages = <Map<String, dynamic>>[
     {"name": "English", "locale": const Locale('en')},
     {"name": "हिन्दी", "locale": const Locale('hi')}, // Hindi
     {"name": "मराठी", "locale": const Locale('mr')}, // Marathi
@@ -51,13 +51,11 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
                       itemCount: availableLanguages.length,
                       itemBuilder: (context, index) {
                         final bool isSelected =
-                            state.selectedLangugae ==
+                            state.selectedLangugae["name"].toString() ==
                             availableLanguages[index]["name"].toString();
                         return ListTile(
                           onTap: () {
-                            notifier.selectLangugae(
-                              availableLanguages[index]["name"].toString(),
-                            );
+                            notifier.selectLangugae(availableLanguages[index]);
                             ref.read(localeProvider.notifier).state =
                                 availableLanguages[index]["locale"] as Locale;
                           },
@@ -91,7 +89,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
                   CustomButton(
                     disable: state.selectedLangugae.isEmpty,
                     name: "Continue",
-                    onTap: () {},
+                    onTap: notifier.onContinueTap,
                   ),
                 ],
               ),

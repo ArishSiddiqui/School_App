@@ -17,6 +17,9 @@ double? screenHeight;
 double? pendingScreenHeight;
 double? screenWidth;
 
+const String userBox = "userBox";
+const String userLanguage = "userLanguage";
+
 class AppConst {
   AppConst._();
 

@@ -1,11 +1,9 @@
 import '../../../../config/dio/dio_config.dart';
-import '../../../../core/custom/custom.dart';
 import '../../../../core/error/exceptions.dart';
-import 'model/character_model.dart';
 import 'package:dio/dio.dart';
 
 abstract class VerfiyOtpDataSource {
-  Future<List<CharacterModel>> fetchCharacters();
+  Future<Map<String, dynamic>> verifyOtp(String otp);
 }
 
 class VerfiyOtpDataSourceImpl implements VerfiyOtpDataSource {
@@ -13,21 +11,21 @@ class VerfiyOtpDataSourceImpl implements VerfiyOtpDataSource {
   VerfiyOtpDataSourceImpl({required this.dioClient});
 
   @override
-  Future<List<CharacterModel>> fetchCharacters() async {
-    List<CharacterModel> allCharacters = <CharacterModel>[];
+  Future<Map<String, dynamic>> verifyOtp(String otp) async {
     final response = await dioClient.dio.request(
-      'characters',
-      options: Options(method: 'GET'),
+      'MobileApp/VerifyPasterOtp/$otp',
+      options: Options(method: 'POST'),
     );
     if (response.statusCode == 200) {
-      CustomLogger.pP(response.data);
-      for (var d in response.data['characters']) {
-        final CharacterModel character = CharacterModel.fromJson(d);
-        allCharacters.add(character);
+      if (response.data["status"] == 200) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(
+          response.data["message"] ?? "Failed to verify Otp",
+        );
       }
-      return allCharacters;
     } else {
-      throw const ServerException('Failed to get all Characters');
+      throw const ServerException('Failed to Verify OTP');
     }
   }
 }

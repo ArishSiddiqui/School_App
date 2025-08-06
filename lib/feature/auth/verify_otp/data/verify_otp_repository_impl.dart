@@ -5,16 +5,15 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failure.dart';
 import '../presentor/verify_otp_repository.dart';
 import 'verify_otp_data_source.dart';
-import 'model/character_model.dart';
 
 class VerfiyOtpRepositoryImpl implements VerfiyOtpRepository {
   final VerfiyOtpDataSource dataSource;
   const VerfiyOtpRepositoryImpl({required this.dataSource});
   @override
-  Future<Either<Failure, List<CharacterModel>>> getCharacters() async {
+  Future<Either<Failure, Map<String, dynamic>>> verifyOtp(String otp) async {
     try {
-      final characters = await dataSource.fetchCharacters();
-      return Right(characters);
+      final data = await dataSource.verifyOtp(otp);
+      return Right(data);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } on DioException catch (e) {
