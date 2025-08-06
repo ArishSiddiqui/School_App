@@ -11,6 +11,7 @@ class AppPages {
   static const String setPassword = '/setPassword';
   static const String verifyOtp = '/verifyOtp';
   static const String language = '/language';
+  static const String preRecceProject = '/preRecceProject';
 }
 
 class Head {
