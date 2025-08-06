@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -25,13 +26,28 @@ class SignUpStateNotifier extends StateNotifier<SignUpState> {
       "uid": AppConst.deviceID,
     };
     final result = await repository.signUp(signUpData);
-    result.fold(
+    await result.fold(
       (failure) {
         state = state.copywith(status: ApiStatus.error);
         showCustomSnackBar(message: failure.message ?? 'An error occurred');
       },
-      (apiData) {
-        state = state.copywith(status: ApiStatus.success);
+      (apiData) async {
+        final updateSignUpData = {
+          "id": apiData["data"]?["id"] ?? "",
+          "uid": AppConst.deviceID,
+        };
+        final updateResult = await repository.updateSignUp(updateSignUpData);
+        updateResult.fold(
+          (failure) {
+            state = state.copywith(status: ApiStatus.error);
+            showCustomSnackBar(message: failure.message ?? 'An error occurred');
+          },
+          (apiData) {
+            state = state.copywith(status: ApiStatus.success);
+            showCustomSnackBar(message: 'Registration successful!');
+            Head.offAll(AppPages.login);
+          },
+        );
       },
     );
   }

@@ -1,23 +1,10 @@
+import 'package:can_image/config/navigation/navigator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/const/color_const.dart';
-import '../../../../core/custom/custom.dart';
-import '../../../../core/networkChecker/internet_builder.dart';
-import '../../../core/const/app_const.dart';
-import '../../../core/utils/custom_utils.dart';
-import '../presentor/home_riverpod.dart';
-import 'widgets/character_card.dart';
-
-const List<String> tabs = [
-  'Action',
-  'Crime',
-  'Sports',
-  'Comedy',
-  'Suspense',
-  'Supernatural',
-  'Adventure',
-];
+import '../../../core/custom/custom.dart';
+// import '../presentor/home_riverpod.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -30,99 +17,89 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   void initState() {
     super.initState();
-    // initialize();
   }
 
-  Future<void> initialize() async {
-    await ref.read(homeProvider.notifier).getAllCharacters();
-  }
+  final List<Map<String, dynamic>> services = [
+    {
+      "name": "Pre-Recce",
+      "icon": Icons.aspect_ratio_rounded,
+      "pageName": AppPages.home,
+    },
+    {
+      "name": "Execution",
+      "icon": Icons.imagesearch_roller_rounded,
+      "pageName": AppPages.home,
+    },
+    {
+      "name": "Post-Recce",
+      "icon": Icons.handyman_rounded,
+      "pageName": AppPages.home,
+    },
+    {
+      "name": "Others",
+      "icon": Icons.home_repair_service_rounded,
+      "pageName": AppPages.home,
+    },
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final homeData = ref.watch(homeProvider);
-    ref.listen(homeProvider, (previous, next) {
-      if (next.status == ApiStatus.error) {
-        showCustomSnackBar(message: next.errorMessage);
-      }
-    });
+    // final homeData = ref.watch(homeProvider);
     return Scaffold(
+      appBar: CustomAppBar(
+        actions: [
+          IconButton(onPressed: () {}, icon: const Icon(Icons.menu_rounded)),
+        ],
+      ),
       body: SafeArea(
-        child: InternetBuilder(
-          noInternetWidget: const CustomNoInternetWidget(),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 15.0),
-                child: SizedBox(
-                  height: 40.0,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                    scrollDirection: Axis.horizontal,
-                    shrinkWrap: true,
-                    itemCount: tabs.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(width: 15.0),
-                    itemBuilder: (context, index) {
-                      return GestureDetector(
-                        onTap: () => ref
-                            .read(homeProvider.notifier)
-                            .updateActiveTab(index),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              tabs[index],
-                              style: const TextStyle(
-                                fontSize: 13.0,
-                                color: ColorsConst.white,
-                              ),
-                            ),
-                            const SizedBox(height: 5.0),
-                            Visibility(
-                              visible: homeData.activeTab == index,
-                              child: Container(
-                                color: ColorsConst.primary,
-                                height: 2.0,
-                                width: 30.0,
-                              ),
-                            ),
-                          ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 20.0, horizontal: 16.0),
+              child: Text(
+                "Hi, User Name",
+                style: TextStyle(
+                  fontSize: 20.0,
+                  color: ColorsConst.textBlack,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            Expanded(
+              child: GridView.builder(
+                itemCount: services.length,
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  childAspectRatio: 1.4,
+                  crossAxisSpacing: 12.0,
+                  mainAxisSpacing: 12.0,
+                ),
+                itemBuilder: (context, index) => Container(
+                  decoration: BoxDecoration(
+                    color: ColorsConst.bgGrey,
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(services[index]["icon"], color: ColorsConst.primary),
+                      const SizedBox(height: 8.0),
+                      Text(
+                        services[index]["name"],
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: ColorsConst.textGrey2,
                         ),
-                      );
-                    },
+                      ),
+                    ],
                   ),
                 ),
               ),
-              Expanded(
-                child: Consumer(
-                  builder: (context, ref, _) {
-                    final getCharacters = ref.watch(getCharactersProvider);
-                    return getCharacters.when(
-                      data: (data) {
-                        return ListView.separated(
-                          separatorBuilder: (context, index) =>
-                              const SizedBox(height: 20.0),
-                          padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                          itemCount: homeData.allCharacters?.length ?? 0,
-                          itemBuilder: (context, index) => CharacterCard(
-                            character: homeData.allCharacters![index],
-                          ),
-                        );
-                      },
-                      error: (error, stackTrace) => const Center(
-                        child: Text(
-                          'Error',
-                          style: TextStyle(color: ColorsConst.white),
-                        ),
-                      ),
-                      loading: () => const CustomLoader(),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
