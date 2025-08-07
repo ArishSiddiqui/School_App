@@ -1,11 +1,10 @@
-import 'dart:convert';
-
 import '../../../../config/dio/dio_config.dart';
 import '../../../../core/error/exceptions.dart';
 import 'package:dio/dio.dart';
 
 abstract class ProjectDataSource {
-  Future<Map<String, dynamic>> login(Map<String, dynamic> loginData);
+  Future<Map<String, dynamic>> getProjects(String userId);
+  Future<Map<String, dynamic>> getPlans(String userId);
 }
 
 class ProjectDataSourceImpl implements ProjectDataSource {
@@ -13,21 +12,40 @@ class ProjectDataSourceImpl implements ProjectDataSource {
   ProjectDataSourceImpl({required this.dioClient});
 
   @override
-  Future<Map<String, dynamic>> login(Map<String, dynamic> loginData) async {
-    var data = json.encode(loginData);
+  Future<Map<String, dynamic>> getProjects(String userId) async {
     final response = await dioClient.dio.request(
-      'MobileApp/LoginUser',
+      'MobileApp/GetPasterProjectDetails?Id=$userId',
       options: Options(method: 'POST'),
-      data: data,
     );
     if (response.statusCode == 200) {
       if (response.data["status"] == 200) {
         return response.data as Map<String, dynamic>;
       } else {
-        throw ServerException(response.data["message"] ?? "Failed to log in");
+        throw ServerException(
+          response.data["message"] ?? "Failed to get projects",
+        );
       }
     } else {
-      throw const ServerException('Failed to Log In');
+      throw const ServerException('Failed to get Projects');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> getPlans(String userId) async {
+    final response = await dioClient.dio.request(
+      'MobileApp/GetPasterPlanDetails?Id=$userId',
+      options: Options(method: 'POST'),
+    );
+    if (response.statusCode == 200) {
+      if (response.data["status"] == 200) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(
+          response.data["message"] ?? "Failed to get plans",
+        );
+      }
+    } else {
+      throw const ServerException('Failed to get Plans');
     }
   }
 }

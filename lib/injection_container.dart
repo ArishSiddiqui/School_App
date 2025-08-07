@@ -28,6 +28,11 @@ import 'feature/home/data/home_repository_impl.dart';
 import 'feature/home/presentor/home_repository.dart';
 import 'feature/home/presentor/home_riverpod.dart';
 import 'feature/language/presentor/language_riverpod.dart';
+import 'feature/pre-recce/project/data/project_data_source.dart';
+import 'feature/pre-recce/project/data/project_local_data_source.dart';
+import 'feature/pre-recce/project/data/project_repository_impl.dart';
+import 'feature/pre-recce/project/presentor/project_repository.dart';
+import 'feature/pre-recce/project/presentor/project_riverpod.dart';
 import 'feature/splash_screen/presentor/splash_riverpod.dart';
 
 final sl = GetIt.instance;
@@ -41,6 +46,7 @@ Future<void> init() async {
   sl.registerFactory(() => ForgotPasswordStateNotifier(repository: sl()));
   sl.registerFactory(() => SetPasswordStateNotifier(repository: sl()));
   sl.registerFactory(() => VerfiyOtpStateNotifier(repository: sl()));
+  sl.registerFactory(() => ProjectStateNotifier(repository: sl()));
   sl.registerFactory(
     () => SplashStateNotifier(userDBPref: sl(instanceName: userBox)),
   );
@@ -75,6 +81,10 @@ Future<void> init() async {
     () => LoginRepositoryImpl(dataSource: sl()),
   );
 
+  sl.registerLazySingleton<ProjectRepository>(
+    () => ProjectRepositoryImpl(dataSource: sl(), localDataSource: sl()),
+  );
+
   // Data Source
   sl.registerLazySingleton<SignUpDataSource>(
     () => SignUpDataSourceImpl(dioClient: sl()),
@@ -94,11 +104,35 @@ Future<void> init() async {
   sl.registerLazySingleton<VerfiyOtpDataSource>(
     () => VerfiyOtpDataSourceImpl(dioClient: sl()),
   );
+  sl.registerLazySingleton<ProjectDataSource>(
+    () => ProjectDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton<ProjectLocalDataSource>(
+    () => ProjectLocalDataSourceImpl(
+      planDBPref: sl(instanceName: preReccePlanBox),
+      projectDBPref: sl(instanceName: preRecceProjectBox),
+    ),
+  );
 
   // Config
+  //! User DB
   final userDB = AppLocalPrefs(userBox);
   await userDB.init();
   sl.registerLazySingleton<AppLocalPrefs>(() => userDB, instanceName: userBox);
+  //! Pre Recce Prjoect DB
+  final preRecceProjectDB = AppLocalPrefs(preRecceProjectBox);
+  await preRecceProjectDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => preRecceProjectDB,
+    instanceName: preRecceProjectBox,
+  );
+  //! Pre Recce Plan DB
+  final preReccePlanDB = AppLocalPrefs(preReccePlanBox);
+  await preReccePlanDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => preReccePlanDB,
+    instanceName: preReccePlanBox,
+  );
 
   // Internal
   sl.registerLazySingleton(() => DioClient());

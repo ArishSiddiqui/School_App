@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/const/color_const.dart';
 import '../../../core/custom/custom.dart';
+import 'widgets/widgets.dart';
 // import '../presentor/home_riverpod.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -23,22 +24,22 @@ class _HomePageState extends ConsumerState<HomePage> {
     {
       "name": "Pre-Recce",
       "icon": Icons.aspect_ratio_rounded,
-      "pageName": AppPages.home,
+      "pageName": AppPages.preRecceProject,
     },
     {
       "name": "Execution",
       "icon": Icons.imagesearch_roller_rounded,
-      "pageName": AppPages.home,
+      // "pageName": AppPages.home,
     },
     {
       "name": "Post-Recce",
       "icon": Icons.handyman_rounded,
-      "pageName": AppPages.home,
+      // "pageName": AppPages.home,
     },
     {
       "name": "Others",
       "icon": Icons.home_repair_service_rounded,
-      "pageName": AppPages.home,
+      // "pageName": AppPages.home,
     },
   ];
 
@@ -76,26 +77,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                   crossAxisSpacing: 12.0,
                   mainAxisSpacing: 12.0,
                 ),
-                itemBuilder: (context, index) => Container(
-                  decoration: BoxDecoration(
-                    color: ColorsConst.bgGrey,
-                    borderRadius: BorderRadius.circular(10.0),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(services[index]["icon"], color: ColorsConst.primary),
-                      const SizedBox(height: 8.0),
-                      Text(
-                        services[index]["name"],
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: ColorsConst.textGrey2,
-                        ),
-                      ),
-                    ],
-                  ),
+                itemBuilder: (context, index) => DashBoardCard(
+                  name: services[index]["name"],
+                  icon: services[index]["icon"],
+                  pageName: services[index]["pageName"],
                 ),
               ),
             ),
