@@ -18,7 +18,10 @@ double? pendingScreenHeight;
 double? screenWidth;
 
 const String userBox = "userBox";
+const String preRecceProjectBox = "preRecceProjectBox";
+const String preReccePlanBox = "preReccePlanBox";
 const String userLanguage = "userLanguage";
+const String tempUserID = "12";
 
 class AppConst {
   AppConst._();

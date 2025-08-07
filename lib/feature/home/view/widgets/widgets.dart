@@ -1,1 +1,1 @@
-export 'character_card.dart';
+export 'dash_board_card.dart';

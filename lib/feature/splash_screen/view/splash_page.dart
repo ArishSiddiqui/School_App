@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/const/color_const.dart';
 import '../../../config/multi_language/multi_language.dart';
+import '../../../core/const/app_const.dart';
+import '../../../core/const/asset_const.dart';
 import '../presentor/splash_riverpod.dart';
 
 class SplashPage extends ConsumerStatefulWidget {
@@ -27,20 +28,17 @@ class _SplashPageState extends ConsumerState<SplashPage> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: SizedBox(
         width: double.infinity,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              'Splash Screen',
-              style: TextStyle(
-                fontSize: 24.0,
-                fontWeight: FontWeight.w600,
-                color: ColorsConst.black,
-              ),
+            Image.asset(
+              AssetImages.canImageLogo,
+              width: screenWidth! * 0.65,
+              fit: BoxFit.fitWidth,
             ),
           ],
         ),
