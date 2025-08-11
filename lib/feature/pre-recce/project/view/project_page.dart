@@ -28,11 +28,17 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
     final state = ref.watch(projectProvider);
     final notifier = ref.read(projectProvider.notifier);
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => notifier.loadProjectsandPlans(isRefreshing: true),
-        backgroundColor: ColorsConst.primary,
-        child: const Icon(Icons.refresh_rounded, color: ColorsConst.white),
-      ),
+      floatingActionButton: state.status == ApiStatus.loading
+          ? null
+          : FloatingActionButton(
+              onPressed: () =>
+                  notifier.loadProjectsandPlans(isRefreshing: true),
+              backgroundColor: ColorsConst.primary,
+              child: const Icon(
+                Icons.refresh_rounded,
+                color: ColorsConst.white,
+              ),
+            ),
       appBar: const CustomAppBar(showBackButton: true),
       body: SafeArea(
         child: state.status == ApiStatus.loading
@@ -43,7 +49,10 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
                 padding: const EdgeInsets.symmetric(vertical: 16.0),
                 itemCount: state.projects.length,
                 itemBuilder: (context, index) => ListTile(
-                  onTap: () {},
+                  onTap: () => notifier.goToPlanPage(
+                    projectID: state.projects[index]["planId"],
+                    projectName: state.projects[index]["projectName"],
+                  ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),
                   title: Text(state.projects[index]["projectName"]),
                 ),

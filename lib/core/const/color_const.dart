@@ -22,6 +22,9 @@ class ColorsConst {
   /// #D5D7DA
   static const Color borderGrey = Color(0xffD5D7DA);
 
+  /// #181D27
+  static const Color textDarkBlack = Color(0xff181D27);
+
   /// #414651
   static const Color textBlack = Color(0xff414651);
 

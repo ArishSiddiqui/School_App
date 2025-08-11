@@ -60,7 +60,7 @@ class ProjectLocalDataSourceImpl implements ProjectLocalDataSource {
     required String id,
     required Map<String, dynamic> plan,
   }) async {
-    final data = projectDBPref.read(id);
+    final data = planDBPref.read(id);
     if (data == null || data.isEmpty) {
       await planDBPref.createOrUpdate(id, plan);
     }
