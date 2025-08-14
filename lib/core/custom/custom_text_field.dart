@@ -12,6 +12,8 @@ class CustomTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final bool isPasswordField;
   final List<TextInputFormatter>? inputFormatter;
+  final int? minLines;
+  final int? maxLines;
   const CustomTextField({
     required this.label,
     this.hint,
@@ -21,6 +23,8 @@ class CustomTextField extends StatefulWidget {
     this.keyboardType,
     this.isPasswordField = false,
     this.inputFormatter,
+    this.minLines = 1,
+    this.maxLines = 1,
     super.key,
   });
 
@@ -74,6 +78,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
         ),
         const SizedBox(height: 7.0),
         TextFormField(
+          minLines: widget.minLines,
+          maxLines: widget.maxLines,
           focusNode: _focusNode,
           controller: widget.controller,
           validator: widget.validator,

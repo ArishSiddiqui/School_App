@@ -1,15 +1,17 @@
-import 'package:can_image/feature/auth/set_password/view/set_password_page.dart';
-import 'package:can_image/feature/auth/verify_otp/view/verify_otp_page.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/custom/custom.dart';
 import '../../feature/auth/forgot_password/view/forgot_password_page.dart';
 import '../../feature/auth/login/view/login_page.dart';
+import '../../feature/auth/set_password/view/set_password_page.dart';
 import '../../feature/auth/signUp/view/sign_up_page.dart';
+import '../../feature/auth/verify_otp/view/verify_otp_page.dart';
 import '../../feature/home/view/home_page.dart';
 import '../../feature/language/view/language_page.dart';
 import '../../feature/pre-recce/plan/view/plan_page.dart';
 import '../../feature/pre-recce/project/view/project_page.dart';
+import '../../feature/pre-recce/wall/view/add_object_page.dart';
+import '../../feature/pre-recce/wall/view/wall_page.dart';
 import '../../feature/splash_screen/view/splash_page.dart';
 import 'app_navigation.dart';
 
@@ -57,6 +59,14 @@ class AppRoutes {
       AppPages.preRecceProject => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => const ProjectPage(),
+      ),
+      AppPages.preRecceWall => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const WallPage(),
+      ),
+      AppPages.addWallObject => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const AddObjectPage(),
       ),
       AppPages.preReccePlan => MaterialPageRoute(
         settings: settings,

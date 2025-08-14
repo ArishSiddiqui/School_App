@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:can_image/config/navigation/navigator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/const/color_const.dart';
+import '../../../core/appChecker/app_checker.dart';
+// import '../../../core/const/app_const.dart';
 import '../../../core/custom/custom.dart';
 import 'widgets/widgets.dart';
 // import '../presentor/home_riverpod.dart';
@@ -15,9 +19,51 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
+  StreamSubscription<List<AppChecks>>? _subscription;
+  bool showingPopUp = false;
+
+  @override
+  void dispose() {
+    super.dispose();
+    _subscription?.cancel();
+  }
+
   @override
   void initState() {
     super.initState();
+    // _subscription = DeviceChecksService.startMonitoring().listen((
+    //   validationList,
+    // ) async {
+    // if (showingPopUp) {
+    //   showingPopUp = false;
+    //   Head.back();
+    // }
+    // if (validationList.isNotEmpty) {
+    //   await showDialog(
+    //     context: navigatorKey.currentContext ?? context,
+    //     barrierDismissible: false,
+    //     builder: (context) {
+    //       showingPopUp = true;
+    //       return AlertDialog(
+    //         backgroundColor: ColorsConst.white,
+    //         shape: RoundedRectangleBorder(
+    //           borderRadius: BorderRadiusGeometry.circular(12.0),
+    //           side: const BorderSide(color: ColorsConst.borderGrey),
+    //         ),
+    //         contentPadding: const EdgeInsets.all(16.0),
+    //         content: ValidationErrorDialog(
+    //           errors: validationList,
+    //           onOkTap: () {
+    //             showingPopUp = false;
+    //             Head.back();
+    //           },
+    //         ),
+    //       );
+    //     },
+    //   );
+    //   showingPopUp = false;
+    // }
+    // });
   }
 
   final List<Map<String, dynamic>> services = [
@@ -29,7 +75,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     {
       "name": "Execution",
       "icon": Icons.imagesearch_roller_rounded,
-      // "pageName": AppPages.home,
+      "pageName": AppPages.preRecceWall,
     },
     {
       "name": "Post-Recce",
