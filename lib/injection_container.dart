@@ -37,6 +37,10 @@ import 'feature/pre-recce/project/data/project_local_data_source.dart';
 import 'feature/pre-recce/project/data/project_repository_impl.dart';
 import 'feature/pre-recce/project/presentor/project_repository.dart';
 import 'feature/pre-recce/project/presentor/project_riverpod.dart';
+import 'feature/pre-recce/wall/data/wall_local_data_source.dart';
+import 'feature/pre-recce/wall/data/wall_repository_impl.dart';
+import 'feature/pre-recce/wall/presentor/wall_repository.dart';
+import 'feature/pre-recce/wall/presentor/wall_riverpod.dart';
 import 'feature/splash_screen/presentor/splash_riverpod.dart';
 
 final sl = GetIt.instance;
@@ -52,6 +56,7 @@ Future<void> init() async {
   sl.registerFactory(() => VerfiyOtpStateNotifier(repository: sl()));
   sl.registerFactory(() => ProjectStateNotifier(repository: sl()));
   sl.registerFactory(() => PlanStateNotifier(repository: sl()));
+  sl.registerFactory(() => WallStateNotifier(repository: sl()));
   sl.registerFactory(
     () => SplashStateNotifier(userDBPref: sl(instanceName: userBox)),
   );
@@ -94,6 +99,10 @@ Future<void> init() async {
     () => PlanRepositoryImpl(localDataSource: sl()),
   );
 
+  sl.registerLazySingleton<WallRepository>(
+    () => WallRepositoryImpl(localDataSource: sl()),
+  );
+
   // Data Source
   sl.registerLazySingleton<SignUpDataSource>(
     () => SignUpDataSourceImpl(dioClient: sl()),
@@ -126,6 +135,12 @@ Future<void> init() async {
     () =>
         PlanLocalDataSourceImpl(planDBPref: sl(instanceName: preReccePlanBox)),
   );
+  sl.registerLazySingleton<WallLocalDataSource>(
+    () => WallLocalDataSourceImpl(
+      wallDBPref: sl(instanceName: preRecceWallBox),
+      objectDBPref: sl(instanceName: preRecceObjectBox),
+    ),
+  );
 
   // Config
   //! User DB
@@ -145,6 +160,27 @@ Future<void> init() async {
   sl.registerLazySingleton<AppLocalPrefs>(
     () => preReccePlanDB,
     instanceName: preReccePlanBox,
+  );
+  //! Pre Recce Room DB
+  final preRecceRoomDB = AppLocalPrefs(preRecceRoomBox);
+  await preRecceRoomDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => preRecceRoomDB,
+    instanceName: preRecceRoomBox,
+  );
+  //! Pre Recce Wall DB
+  final preRecceWallDB = AppLocalPrefs(preRecceWallBox);
+  await preRecceWallDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => preRecceWallDB,
+    instanceName: preRecceWallBox,
+  );
+  //! Pre Recce Object DB
+  final preRecceOjectDB = AppLocalPrefs(preRecceObjectBox);
+  await preRecceOjectDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => preRecceOjectDB,
+    instanceName: preRecceObjectBox,
   );
 
   // Internal

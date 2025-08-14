@@ -20,6 +20,9 @@ double? screenWidth;
 const String userBox = "userBox";
 const String preRecceProjectBox = "preRecceProjectBox";
 const String preReccePlanBox = "preReccePlanBox";
+const String preRecceWallBox = "preRecceWallBox";
+const String preRecceRoomBox = "preRecceRoomBox";
+const String preRecceObjectBox = "preRecceObjectBox";
 const String userLanguage = "userLanguage";
 const String tempUserID = "12";
 
