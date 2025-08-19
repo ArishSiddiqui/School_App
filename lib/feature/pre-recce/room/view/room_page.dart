@@ -4,57 +4,77 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
-import '../presentor/project_riverpod.dart';
+import '../presentor/room_riverpod.dart';
+import 'widgets/widgets.dart';
 
-class ProjectPage extends ConsumerStatefulWidget {
-  const ProjectPage({super.key});
+class RoomPage extends ConsumerStatefulWidget {
+  final int schoolID;
+  final String schoolName;
+  const RoomPage({required this.schoolID, required this.schoolName, super.key});
 
   @override
-  ConsumerState<ProjectPage> createState() => _ProjectPageState();
+  ConsumerState<RoomPage> createState() => _RoomPageState();
 }
 
-class _ProjectPageState extends ConsumerState<ProjectPage> {
+class _RoomPageState extends ConsumerState<RoomPage> {
   @override
   initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) async =>
-          await ref.read(projectProvider.notifier).loadProjectsandPlans(),
+      (_) =>
+          ref.read(roomProvider.notifier).getRoomsBySchoolID(widget.schoolID),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(projectProvider);
-    final notifier = ref.read(projectProvider.notifier);
+    final state = ref.watch(roomProvider);
+    final notifier = ref.read(roomProvider.notifier);
     return Scaffold(
-      floatingActionButton: state.status == ApiStatus.loading
-          ? null
-          : FloatingActionButton(
-              onPressed: () =>
-                  notifier.loadProjectsandPlans(isRefreshing: true),
-              backgroundColor: ColorsConst.primary,
-              child: const Icon(
-                Icons.refresh_rounded,
-                color: ColorsConst.white,
-              ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => showModalBottomSheet(
+          backgroundColor: ColorsConst.white,
+          isScrollControlled: true,
+          constraints: BoxConstraints(maxHeight: screenHeight! * 0.8),
+          isDismissible: false,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadiusGeometry.circular(24.0),
+          ),
+          context: context,
+          builder: (context) => Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
             ),
+            child: AddRoomForm(schoolID: widget.schoolID),
+          ),
+        ),
+        backgroundColor: ColorsConst.primary,
+        foregroundColor: ColorsConst.white,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          "Add Room",
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
       appBar: const CustomAppBar(showBackButton: true),
       body: SafeArea(
         child: state.status == ApiStatus.loading
             ? const CustomLoader()
-            : state.projects.isEmpty
-            ? const CustomNoDataWidget(heading: "No projects found")
+            : state.rooms.isEmpty
+            ? const CustomNoDataWidget(
+                heading: "No rooms found.",
+                message: "Please add a room to continue.",
+              )
             : ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 16.0),
-                itemCount: state.projects.length,
+                itemCount: state.rooms.length,
                 itemBuilder: (context, index) => ListTile(
-                  onTap: () => notifier.goToPlanPage(
-                    projectID: state.projects[index]["planId"],
-                    projectName: state.projects[index]["projectName"],
-                  ),
+                  // onTap: () => notifier.goToPlanPage(
+                  //   projectID: state.rooms[index]["planId"],
+                  //   projectName: state.rooms[index]["projectName"],
+                  // ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  title: Text(state.projects[index]["projectName"]),
+                  title: Text(state.rooms[index]["roomname"]),
                 ),
                 separatorBuilder: (_, __) =>
                     const Divider(height: 0.0, color: ColorsConst.borderGrey),

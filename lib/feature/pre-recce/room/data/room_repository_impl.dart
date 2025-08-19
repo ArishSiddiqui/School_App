@@ -1,79 +1,71 @@
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
+// import 'package:dio/dio.dart';
 
-import '../../../../core/error/exceptions.dart';
+// import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failure.dart';
-import '../presentor/project_repository.dart';
-import 'project_data_source.dart';
-import 'project_local_data_source.dart';
+// import 'room_data_source.dart';
+import '../presentor/room_repository.dart';
+import 'room_local_data_source.dart';
 
-class ProjectRepositoryImpl implements ProjectRepository {
-  final ProjectDataSource dataSource;
-  final ProjectLocalDataSource localDataSource;
-  const ProjectRepositoryImpl({
-    required this.dataSource,
+class RoomRepositoryImpl implements RoomRepository {
+  // final RoomDataSource dataSource;
+  final RoomLocalDataSource localDataSource;
+  const RoomRepositoryImpl({
+    // required this.dataSource,
     required this.localDataSource,
   });
-  @override
-  Future<Either<Failure, Map<String, dynamic>>> getProjects(
-    String userId,
-  ) async {
-    try {
-      final response = await dataSource.getProjects(userId);
-      return Right(response);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.receiveTimeout) {
-        return const Left(
-          ServerFailure('Connection timed out. Please try again.'),
-        );
-      }
-      final message =
-          e.response?.data['message'] ?? e.message ?? 'Login failed';
-      return Left(ServerFailure(message));
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
+  // @override
+  // Future<Either<Failure, Map<String, dynamic>>> getProjects(
+  //   String userId,
+  // ) async {
+  //   try {
+  //     final response = await dataSource.getProjects(userId);
+  //     return Right(response);
+  //   } on ServerException catch (e) {
+  //     return Left(ServerFailure(e.message));
+  //   } on DioException catch (e) {
+  //     if (e.type == DioExceptionType.connectionTimeout ||
+  //         e.type == DioExceptionType.receiveTimeout) {
+  //       return const Left(
+  //         ServerFailure('Connection timed out. Please try again.'),
+  //       );
+  //     }
+  //     final message =
+  //         e.response?.data['message'] ?? e.message ?? 'Login failed';
+  //     return Left(ServerFailure(message));
+  //   } catch (e) {
+  //     return Left(ServerFailure(e.toString()));
+  //   }
+  // }
+
+  // @override
+  // Future<Either<Failure, Map<String, dynamic>>> getPlans(String userId) async {
+  //   try {
+  //     final response = await dataSource.getPlans(userId);
+  //     return Right(response);
+  //   } on ServerException catch (e) {
+  //     return Left(ServerFailure(e.message));
+  //   } on DioException catch (e) {
+  //     if (e.type == DioExceptionType.connectionTimeout ||
+  //         e.type == DioExceptionType.receiveTimeout) {
+  //       return const Left(
+  //         ServerFailure('Connection timed out. Please try again.'),
+  //       );
+  //     }
+  //     final message =
+  //         e.response?.data['message'] ?? e.message ?? 'Login failed';
+  //     return Left(ServerFailure(message));
+  //   } catch (e) {
+  //     return Left(ServerFailure(e.toString()));
+  //   }
+  // }
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> getPlans(String userId) async {
+  Either<Failure, List<Map<String, dynamic>>> getLocalRoomsBySchoolId(
+    int schoolID,
+  ) {
     try {
-      final response = await dataSource.getPlans(userId);
-      return Right(response);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.receiveTimeout) {
-        return const Left(
-          ServerFailure('Connection timed out. Please try again.'),
-        );
-      }
-      final message =
-          e.response?.data['message'] ?? e.message ?? 'Login failed';
-      return Left(ServerFailure(message));
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
-
-  @override
-  Either<Failure, List<Map<String, dynamic>>> getLocalProjects() {
-    try {
-      final response = localDataSource.getProjects();
-      return Right(response);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
-
-  @override
-  Either<Failure, List<Map<String, dynamic>>> getLocalPlans() {
-    try {
-      final response = localDataSource.getPlans();
+      final response = localDataSource.getRoomsBySchoolID(schoolID);
       return Right(response);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
@@ -81,12 +73,9 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }
 
   @override
-  Future<Either<Failure, void>> storeProjectLocally({
-    required String id,
-    required Map<String, dynamic> project,
-  }) async {
+  Future<Either<Failure, void>> deleteLocalRoom(String id) async {
     try {
-      await localDataSource.storeProject(id: id, project: project);
+      await localDataSource.deleteRoom(id);
       return const Right(null);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
@@ -94,12 +83,12 @@ class ProjectRepositoryImpl implements ProjectRepository {
   }
 
   @override
-  Future<Either<Failure, void>> storePlanLocally({
+  Future<Either<Failure, void>> storeRoomLocally({
     required String id,
-    required Map<String, dynamic> plan,
+    required Map<String, dynamic> room,
   }) async {
     try {
-      await localDataSource.storePlan(id: id, plan: plan);
+      await localDataSource.storeRoom(id: id, room: room);
       return const Right(null);
     } catch (e) {
       return Left(ServerFailure(e.toString()));

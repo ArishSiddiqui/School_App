@@ -1,68 +1,46 @@
 import '../../../../config/local_storage/app_local_prefs.dart';
 
-abstract class ProjectLocalDataSource {
-  List<Map<String, dynamic>> getProjects();
-  List<Map<String, dynamic>> getPlans();
-  Future<void> storeProject({
+abstract class RoomLocalDataSource {
+  List<Map<String, dynamic>> getRoomsBySchoolID(int shoolID);
+  Future<void> deleteRoom(String id);
+  Future<void> storeRoom({
     required String id,
-    required Map<String, dynamic> project,
-  });
-  Future<void> storePlan({
-    required String id,
-    required Map<String, dynamic> plan,
+    required Map<String, dynamic> room,
   });
 }
 
-class ProjectLocalDataSourceImpl implements ProjectLocalDataSource {
-  final AppLocalPrefs projectDBPref;
-  final AppLocalPrefs planDBPref;
-  ProjectLocalDataSourceImpl({
-    required this.projectDBPref,
-    required this.planDBPref,
-  });
+class RoomLocalDataSourceImpl implements RoomLocalDataSource {
+  final AppLocalPrefs roomDBPref;
+  RoomLocalDataSourceImpl({required this.roomDBPref});
   @override
-  List<Map<String, dynamic>> getPlans() {
-    List<Map<String, dynamic>> allPlans = [];
-    final data = planDBPref.readAll();
+  List<Map<String, dynamic>> getRoomsBySchoolID(int schoolID) {
+    List<Map<String, dynamic>> allRooms = [];
+    final data = roomDBPref.readAll();
     if (data.isNotEmpty) {
-      allPlans = data.entries.map((e) {
+      allRooms = data.entries.map((e) {
         return Map<String, dynamic>.from(e.value);
       }).toList();
     }
-    return allPlans;
+    final List<Map<String, dynamic>> allRoomsBySchoolID = allRooms
+        .where((r) => r["schoolID"] == schoolID)
+        .toList();
+    return allRoomsBySchoolID;
   }
 
   @override
-  List<Map<String, dynamic>> getProjects() {
-    List<Map<String, dynamic>> allProjects = [];
-    final data = projectDBPref.readAll();
-    if (data.isNotEmpty) {
-      allProjects = data.entries.map((e) {
-        return Map<String, dynamic>.from(e.value);
-      }).toList();
-    }
-    return allProjects;
+  Future<void> deleteRoom(String id) async {
+    await roomDBPref.delete(id);
   }
 
   @override
-  Future<void> storeProject({
+  Future<void> storeRoom({
     required String id,
-    required Map<String, dynamic> project,
+    required Map<String, dynamic> room,
   }) async {
-    final data = projectDBPref.read(id);
-    if (data == null || data.isEmpty) {
-      await projectDBPref.createOrUpdate(id, project);
-    }
-  }
+    // final data = roomDBPref.read(id);
+    // if (data == null || data.isEmpty) {
 
-  @override
-  Future<void> storePlan({
-    required String id,
-    required Map<String, dynamic> plan,
-  }) async {
-    final data = planDBPref.read(id);
-    if (data == null || data.isEmpty) {
-      await planDBPref.createOrUpdate(id, plan);
-    }
+    // }
+    await roomDBPref.createOrUpdate(id, room);
   }
 }

@@ -2,14 +2,14 @@ import '../../../../config/dio/dio_config.dart';
 import '../../../../core/error/exceptions.dart';
 import 'package:dio/dio.dart';
 
-abstract class ProjectDataSource {
+abstract class RoomDataSource {
   Future<Map<String, dynamic>> getProjects(String userId);
   Future<Map<String, dynamic>> getPlans(String userId);
 }
 
-class ProjectDataSourceImpl implements ProjectDataSource {
+class RoomDataSourceImpl implements RoomDataSource {
   final DioClient dioClient;
-  ProjectDataSourceImpl({required this.dioClient});
+  RoomDataSourceImpl({required this.dioClient});
 
   @override
   Future<Map<String, dynamic>> getProjects(String userId) async {

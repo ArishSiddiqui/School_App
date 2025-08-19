@@ -19,7 +19,7 @@ class PlanTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GestureDetector(
       onTap: onTileTap,
       child: Container(
         color: ColorsConst.bgGrey,

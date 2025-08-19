@@ -2,28 +2,18 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/const/app_const.dart';
 
-class ProjectState extends Equatable {
+class RoomState extends Equatable {
   final ApiStatus status;
-  final List<Map<String, dynamic>> projects;
-  final List<Map<String, dynamic>> plans;
-  const ProjectState({
+  final List<Map<String, dynamic>> rooms;
+  const RoomState({
     this.status = ApiStatus.initial,
-    this.projects = const <Map<String, dynamic>>[],
-    this.plans = const <Map<String, dynamic>>[],
+    this.rooms = const <Map<String, dynamic>>[],
   });
 
-  ProjectState copywith({
-    List<Map<String, dynamic>>? projects,
-    List<Map<String, dynamic>>? plans,
-    ApiStatus? status,
-  }) {
-    return ProjectState(
-      status: status ?? this.status,
-      projects: projects ?? this.projects,
-      plans: plans ?? this.plans,
-    );
+  RoomState copywith({List<Map<String, dynamic>>? rooms, ApiStatus? status}) {
+    return RoomState(status: status ?? this.status, rooms: rooms ?? this.rooms);
   }
 
   @override
-  List<Object?> get props => [status, projects, plans];
+  List<Object?> get props => [status, rooms];
 }

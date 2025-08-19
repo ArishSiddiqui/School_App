@@ -10,6 +10,7 @@ import '../../feature/home/view/home_page.dart';
 import '../../feature/language/view/language_page.dart';
 import '../../feature/pre-recce/plan/view/plan_page.dart';
 import '../../feature/pre-recce/project/view/project_page.dart';
+import '../../feature/pre-recce/room/view/room_page.dart';
 import '../../feature/pre-recce/wall/view/add_object_page.dart';
 import '../../feature/pre-recce/wall/view/wall_page.dart';
 import '../../feature/splash_screen/view/splash_page.dart';
@@ -79,6 +80,17 @@ class AppRoutes {
           );
         },
       ),
+      AppPages.preRecceRoom => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final PreRecceRoomPageData data =
+              settings.arguments as PreRecceRoomPageData;
+          return RoomPage(
+            schoolID: data.schoolID,
+            schoolName: data.schoolName,
+          );
+        },
+      ),
       _ => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => const CustomNoPageWidget(),
@@ -99,5 +111,13 @@ class PreReccePlanPageData {
   const PreReccePlanPageData({
     required this.projectID,
     required this.projectName,
+  });
+}
+class PreRecceRoomPageData {
+  final int schoolID;
+  final String schoolName;
+  const PreRecceRoomPageData({
+    required this.schoolID,
+    required this.schoolName,
   });
 }

@@ -37,6 +37,11 @@ import 'feature/pre-recce/project/data/project_local_data_source.dart';
 import 'feature/pre-recce/project/data/project_repository_impl.dart';
 import 'feature/pre-recce/project/presentor/project_repository.dart';
 import 'feature/pre-recce/project/presentor/project_riverpod.dart';
+import 'feature/pre-recce/room/data/room_data_source.dart';
+import 'feature/pre-recce/room/data/room_local_data_source.dart';
+import 'feature/pre-recce/room/data/room_repository_impl.dart';
+import 'feature/pre-recce/room/presentor/room_repository.dart';
+import 'feature/pre-recce/room/presentor/room_riverpod.dart';
 import 'feature/pre-recce/wall/data/wall_local_data_source.dart';
 import 'feature/pre-recce/wall/data/wall_repository_impl.dart';
 import 'feature/pre-recce/wall/presentor/wall_repository.dart';
@@ -56,6 +61,7 @@ Future<void> init() async {
   sl.registerFactory(() => VerfiyOtpStateNotifier(repository: sl()));
   sl.registerFactory(() => ProjectStateNotifier(repository: sl()));
   sl.registerFactory(() => PlanStateNotifier(repository: sl()));
+  sl.registerFactory(() => RoomStateNotifier(repository: sl()));
   sl.registerFactory(() => WallStateNotifier(repository: sl()));
   sl.registerFactory(
     () => SplashStateNotifier(userDBPref: sl(instanceName: userBox)),
@@ -95,6 +101,13 @@ Future<void> init() async {
     () => ProjectRepositoryImpl(dataSource: sl(), localDataSource: sl()),
   );
 
+  sl.registerLazySingleton<RoomRepository>(
+    () => RoomRepositoryImpl(
+      // dataSource: sl(),
+      localDataSource: sl(),
+    ),
+  );
+
   sl.registerLazySingleton<PlanRepository>(
     () => PlanRepositoryImpl(localDataSource: sl()),
   );
@@ -129,6 +142,14 @@ Future<void> init() async {
     () => ProjectLocalDataSourceImpl(
       planDBPref: sl(instanceName: preReccePlanBox),
       projectDBPref: sl(instanceName: preRecceProjectBox),
+    ),
+  );
+  sl.registerLazySingleton<RoomDataSource>(
+    () => RoomDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton<RoomLocalDataSource>(
+    () => RoomLocalDataSourceImpl(
+      roomDBPref: sl(instanceName: preRecceRoomBox),
     ),
   );
   sl.registerLazySingleton<PlanLocalDataSource>(

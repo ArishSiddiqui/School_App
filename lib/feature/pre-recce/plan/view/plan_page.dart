@@ -34,7 +34,7 @@ class PlanPageState extends ConsumerState<PlanPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(planProvider);
-    // final notifier = ref.read(planProvider.notifier);
+    final notifier = ref.read(planProvider.notifier);
     return Scaffold(
       appBar: const CustomAppBar(showBackButton: true),
       body: SafeArea(
@@ -62,6 +62,10 @@ class PlanPageState extends ConsumerState<PlanPage> {
                         plannedSqft: state.plans[index]["plannedSqft"],
                         preRecceSqft: state.plans[index]["preRecceSqft"],
                         onIconButtonTap: () {},
+                        onTileTap: () => notifier.goToRoomPage(
+                          schoolID: state.plans[index]["schoolId"],
+                          schoolName: state.plans[index]["schoolName"],
+                        ),
                       ),
                       separatorBuilder: (_, __) => const Divider(
                         height: 0.0,
