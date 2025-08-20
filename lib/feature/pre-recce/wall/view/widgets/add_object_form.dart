@@ -1,7 +1,7 @@
-import 'package:can_image/core/const/app_const.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../config/navigation/navigator.dart';
+import '../../../../../core/const/app_const.dart';
 import '../../../../../core/const/color_const.dart';
 import '../../../../../core/custom/custom.dart';
 import 'widgets.dart';

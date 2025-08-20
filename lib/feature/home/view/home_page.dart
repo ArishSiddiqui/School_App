@@ -75,7 +75,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     {
       "name": "Execution",
       "icon": Icons.imagesearch_roller_rounded,
-      "pageName": AppPages.preRecceWall,
+      // "pageName": ,
     },
     {
       "name": "Post-Recce",

@@ -11,15 +11,21 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
   final RoomRepository repository;
   RoomStateNotifier({required this.repository}) : super(const RoomState());
 
-  void goToPlanPage({
-    required int projectID,
-    required String projectName,
+  void goToRoomDetailPage({required Map<String, dynamic> roomData}) async {
+    Head.to(AppPages.preRecceRoomDetail, arguments: roomData);
+  }
+
+  void goToWallPage({
+    required Map<String, dynamic> roomData,
+    required String wallName,
+    Map<String, dynamic>? wallData,
   }) async {
     Head.to(
-      AppPages.preReccePlan,
-      arguments: PreReccePlanPageData(
-        projectID: projectID,
-        projectName: projectName,
+      AppPages.preRecceWall,
+      arguments: PreRecceWallPageData(
+        roomData: roomData,
+        wallName: wallName,
+        wallData: wallData,
       ),
     );
   }
@@ -55,21 +61,26 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
   Future<void> storeRoom({
     required String id,
     required Map<String, dynamic> room,
+    bool isUpdating = false,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
     final storeResult = await repository.storeRoomLocally(id: id, room: room);
-    storeResult.fold((failure) {
-      showCustomSnackBar(
-        message: failure.message ?? 'Failed to store room with ID : $id',
-      );
-      state = state.copywith(status: ApiStatus.error);
-    }, (_) {
-      state = state.copywith(status: ApiStatus.success);
-      Head.back();
-      showCustomSnackBar(
-        message: "Room has been added successfully.",
-      );
-    });
+    storeResult.fold(
+      (failure) {
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to store room with ID : $id',
+        );
+        state = state.copywith(status: ApiStatus.error);
+      },
+      (_) {
+        state = state.copywith(status: ApiStatus.success);
+        Head.back();
+        showCustomSnackBar(
+          message:
+              "Room has been ${isUpdating ? "updated" : "added"} successfully.",
+        );
+      },
+    );
   }
 }
 

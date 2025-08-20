@@ -14,6 +14,7 @@ class AppPages {
   static const String preRecceProject = '/preRecceProject';
   static const String preReccePlan = '/preReccePlan';
   static const String preRecceRoom = '/preRecceRoom';
+  static const String preRecceRoomDetail = '/preRecceRoomDetail';
   static const String preRecceWall = '/preRecceWall';
   static const String addWallObject = '/addWallObject';
 }

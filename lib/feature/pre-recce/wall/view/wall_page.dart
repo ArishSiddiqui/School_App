@@ -8,7 +8,15 @@ import '../presentor/wall_riverpod.dart';
 import 'widgets/widgets.dart';
 
 class WallPage extends ConsumerStatefulWidget {
-  const WallPage({super.key});
+  final Map<String, dynamic> roomData;
+  final String wallName;
+  final Map<String, dynamic>? wallData;
+  const WallPage({
+    required this.roomData,
+    required this.wallName,
+    this.wallData,
+    super.key,
+  });
 
   @override
   ConsumerState<WallPage> createState() => WallPageState();
@@ -30,8 +38,6 @@ class WallPageState extends ConsumerState<WallPage> {
 
   @override
   Widget build(BuildContext context) {
-    final String wallName = "Front";
-    final String className = "Class room - 10 B";
     final state = ref.watch(wallProvider);
     final notifier = ref.read(wallProvider.notifier);
     return Scaffold(
@@ -71,7 +77,7 @@ class WallPageState extends ConsumerState<WallPage> {
                   padding: const EdgeInsets.all(16.0),
                   children: [
                     Text(
-                      wallName,
+                      widget.wallName,
                       style: const TextStyle(
                         fontSize: 20.0,
                         color: ColorsConst.textDarkBlack,
@@ -80,7 +86,7 @@ class WallPageState extends ConsumerState<WallPage> {
                     ),
                     const SizedBox(height: 8.0),
                     Text(
-                      className,
+                      "${widget.roomData["roomtype"]} - ${widget.roomData["roomname"]}",
                       style: const TextStyle(
                         fontSize: 16.0,
                         color: ColorsConst.textBlack,

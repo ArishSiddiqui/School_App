@@ -10,6 +10,7 @@ import '../../feature/home/view/home_page.dart';
 import '../../feature/language/view/language_page.dart';
 import '../../feature/pre-recce/plan/view/plan_page.dart';
 import '../../feature/pre-recce/project/view/project_page.dart';
+import '../../feature/pre-recce/room/view/room_detail_page.dart';
 import '../../feature/pre-recce/room/view/room_page.dart';
 import '../../feature/pre-recce/wall/view/add_object_page.dart';
 import '../../feature/pre-recce/wall/view/wall_page.dart';
@@ -63,7 +64,14 @@ class AppRoutes {
       ),
       AppPages.preRecceWall => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => const WallPage(),
+        builder: (BuildContext context) {
+          final PreRecceWallPageData data = settings.arguments as PreRecceWallPageData;
+          return WallPage(
+            roomData: data.roomData,
+            wallName: data.wallName,
+            wallData: data.wallData,
+          );
+        },
       ),
       AppPages.addWallObject => MaterialPageRoute(
         settings: settings,
@@ -85,9 +93,14 @@ class AppRoutes {
         builder: (BuildContext context) {
           final PreRecceRoomPageData data =
               settings.arguments as PreRecceRoomPageData;
-          return RoomPage(
-            schoolID: data.schoolID,
-            schoolName: data.schoolName,
+          return RoomPage(schoolID: data.schoolID, schoolName: data.schoolName);
+        },
+      ),
+      AppPages.preRecceRoomDetail => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          return RoomDetailPage(
+            roomData: settings.arguments as Map<String, dynamic>,
           );
         },
       ),
@@ -113,11 +126,23 @@ class PreReccePlanPageData {
     required this.projectName,
   });
 }
+
 class PreRecceRoomPageData {
   final int schoolID;
   final String schoolName;
   const PreRecceRoomPageData({
     required this.schoolID,
     required this.schoolName,
+  });
+}
+
+class PreRecceWallPageData {
+  final Map<String, dynamic> roomData;
+  final Map<String, dynamic>? wallData;
+  final String wallName;
+  const PreRecceWallPageData({
+    required this.roomData,
+    required this.wallName,
+    this.wallData,
   });
 }

@@ -23,7 +23,7 @@ class _AddRoomFormState extends State<AddRoomForm> {
   final ValueNotifier<String?> _roomTypeNotifier = ValueNotifier<String?>(null);
   final TextEditingController floorController = TextEditingController();
   final TextEditingController roomNameController = TextEditingController();
-  final TextEditingController wallNumberController = TextEditingController();
+  final TextEditingController wallNumberController = TextEditingController(text: "4");
   final List<String> roomsType = [
     "Classroom",
     "Staff Room",
@@ -76,7 +76,11 @@ class _AddRoomFormState extends State<AddRoomForm> {
                           onPressed: () async {
                             if (_formKey.currentState?.validate() ?? false) {
                               final String roomID =
-                                  "RM_${DateTime.now().toUniqueID()}";
+                                  widget.room != null &&
+                                      widget.room?["mobileroomcode"] != null &&
+                                      widget.room?["mobileroomcode"].isNotEmpty
+                                  ? widget.room!["mobileroomcode"]
+                                  : "RM_${DateTime.now().toUniqueID()}";
                               final Map<String, dynamic> roomData = {
                                 "mobileroomcode": roomID,
                                 "floor": int.parse(floorController.text),
@@ -91,13 +95,17 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                 "uploadedAt": null,
                                 "serverUrl": null,
                               };
-                              await notifier.storeRoom(id: roomID, room: roomData);
+                              await notifier.storeRoom(
+                                id: roomID,
+                                room: roomData,
+                                isUpdating: widget.room != null
+                              );
                               notifier.getRoomsBySchoolID(widget.schoolID);
                             }
                           },
-                          child: const Text(
-                            "Save",
-                            style: TextStyle(fontWeight: FontWeight.w600),
+                          child: Text(
+                            widget.room != null ? "Update" : "Save",
+                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
                         IconButton(
@@ -179,6 +187,8 @@ class _AddRoomFormState extends State<AddRoomForm> {
                             validator: (val) {
                               if (val == null || val.isEmpty) {
                                 return "Required";
+                              } else if(int.parse(val) <= 0) {
+                                return "Number should be greater then 0";
                               }
                               return null;
                             },
