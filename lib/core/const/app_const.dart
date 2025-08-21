@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:path_provider/path_provider.dart';
 
 // Declare variables that can globally used through out the App.
 
@@ -31,36 +32,58 @@ class AppConst {
 
   static late final String _baseUrl;
   static late final String _deviceID;
+  static late final String _appStoragePath;
   // static late final String _imgBaseUrl;
 
   //! Getter of Application
   static String get baseUrl => _baseUrl;
   static String get deviceID => _deviceID;
+  static String get appStoragePath => _appStoragePath;
   // static String get imgBaseUrl => _imgBaseUrl;
 
   static Future<void> init() async {
     await dotenv.load(fileName: ".env");
     final deviceInfo = DeviceInfoPlugin();
+    String? appPath;
     if (Platform.isAndroid) {
       final androidInfo = await deviceInfo.androidInfo;
       _deviceID = androidInfo.version.sdkInt < 29
           ? androidInfo.fingerprint
           : androidInfo.id;
+      final dir = await getExternalStorageDirectory();
+      if (dir != null) {
+        String tempAppPath = "";
+        final List<String> paths = dir.path.split("/");
+        for (String p in paths) {
+          if (p.isNotEmpty) {
+            tempAppPath += "/$p";
+          }
+          if (p == "0") {
+            break;
+          }
+        }
+        appPath = "$tempAppPath/CanImage";
+      }
     } else if (Platform.isIOS) {
       final iosInfo = await deviceInfo.iosInfo;
       _deviceID = iosInfo.identifierForVendor ?? "";
+      final dir = await getLibraryDirectory();
+      appPath = "${dir.path}/CanImage";
     }
     final envBaseUrl = dotenv.env['BASE_URL'];
     // final envImgBaseUrl = dotenv.env['IMG_BASE_URL'];
 
     if (envBaseUrl == null || envBaseUrl.isEmpty) {
       throw Exception("BASE_URL is not defined in .env file");
+    } else if (appPath == null || appPath.isEmpty) {
+      throw Exception("Unable to locate the app storage directory.");
     }
     // else if (envImgBaseUrl == null || envImgBaseUrl.isEmpty) {
     //   throw Exception("IMG_BASE_URL is not defined in .env file");
     // }
 
     _baseUrl = envBaseUrl;
+    _appStoragePath = appPath;
     // _imgBaseUrl = envImgBaseUrl;
   }
 }

@@ -1,0 +1,127 @@
+import 'dart:io';
+
+import 'package:can_image/core/extensions/custom_extensions.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+import '../const/app_const.dart';
+import '../custom/custom.dart';
+import '../utils/custom_utils.dart';
+
+class ImageVideoPicker {
+  final ImagePicker _imagePicker = ImagePicker();
+  // Check for the Storage permission is given or not.
+  Future<bool> _requestStoragePermission() async {
+    final deviceInfo = DeviceInfoPlugin();
+    final androidInfo = await deviceInfo.androidInfo;
+    final int androidSdk = androidInfo.version.sdkInt;
+    final bool isPermissionGranted = androidSdk < 33
+        ? await Permission.storage.isGranted
+        : await Permission.manageExternalStorage.isGranted;
+    if (isPermissionGranted) {
+      return true;
+    } else {
+      var status = androidSdk < 33
+          ? await Permission.storage.request()
+          : await Permission.manageExternalStorage.request();
+      return status.isGranted;
+    }
+  }
+
+  Future<File?> _compressImage(File file, String targetPath) async {
+    final dir = await getTemporaryDirectory();
+    final String ext = file.path.split(".").last;
+    final targetPath =
+        "${dir.path}/compressed_${DateTime.now().millisecondsSinceEpoch}.$ext";
+
+    XFile? result = await FlutterImageCompress.compressAndGetFile(
+      file.absolute.path,
+      targetPath,
+      quality: 75,
+    );
+
+    CustomLogger.p(file.lengthSync(), message: "Old Size");
+    CustomLogger.p(await result?.length(), message: "New Size");
+    if (result != null) {
+      await file.delete();
+      return File(result.path);
+    }
+    return null;
+  }
+
+  // Call this function before attempting to write to external storage
+  Future<String?> _saveFile({
+    required File sourceFile,
+    bool isVideo = false,
+    bool deleteSource = true,
+  }) async {
+    final File? compressedFile = await _compressImage(
+      sourceFile,
+      sourceFile.path,
+    );
+    if (compressedFile == null) {
+      return null;
+    }
+    final String customPath =
+        "${AppConst.appStoragePath}/${isVideo ? "Videos" : "Images"}";
+    final Directory customDir = Directory(customPath);
+    // Create folder if it doesn't exist
+    if (!await customDir.exists()) {
+      await customDir.create(recursive: true);
+    }
+
+    // Define new file path
+    final String fileName =
+        "CI_${isVideo ? "Vid" : "Img"}_${DateTime.now().toUniqueID()}";
+    final String extension = compressedFile.path.split(".").last;
+    final newPath = '${customDir.path}/$fileName.$extension';
+
+    // Copy file
+    final newFile = await compressedFile.copy(newPath);
+    // Delete source file
+    if (deleteSource) {
+      await compressedFile.delete();
+    }
+    return newFile.path;
+  }
+
+  Future<String?> pickAndSaveImage() async {
+    if (await _requestStoragePermission()) {
+      final XFile? image = await _imagePicker.pickImage(
+        source: ImageSource.camera,
+      );
+      String? newPath;
+      if (image != null) {
+        CustomLogger.p(image.path, message: "Image Path");
+        newPath = await _saveFile(sourceFile: File(image.path));
+        CustomLogger.p(newPath, message: "Image New Path");
+      }
+      return newPath;
+    } else {
+      showCustomSnackBar(message: 'Please allow permission to capture images.');
+      return null;
+    }
+  }
+
+  Future<String?> pickAndSaveVideo({bool isLargeVideo = false}) async {
+    if (await _requestStoragePermission()) {
+      final XFile? video = await _imagePicker.pickVideo(
+        source: ImageSource.camera,
+        maxDuration: isLargeVideo ? null : const Duration(seconds: 30),
+      );
+      String? newPath;
+      if (video != null) {
+        CustomLogger.p(video.path, message: "Video Path");
+        newPath = await _saveFile(sourceFile: File(video.path), isVideo: true);
+        CustomLogger.p(newPath, message: "Video New Path");
+      }
+      return newPath;
+    } else {
+      showCustomSnackBar(message: 'Please allow permission to record videos.');
+      return null;
+    }
+  }
+}

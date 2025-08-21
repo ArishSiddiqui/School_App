@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'config/dio/dio_config.dart';
 import 'config/local_storage/app_local_prefs.dart';
 import 'core/const/app_const.dart';
+import 'core/image_video_picker/image_video_picker.dart';
 import 'feature/auth/forgot_password/data/forgot_password_repository_impl.dart';
 import 'feature/auth/forgot_password/data/forgot_password_data_source.dart';
 import 'feature/auth/forgot_password/presentor/forgot_password_repository.dart';
@@ -61,7 +62,7 @@ Future<void> init() async {
   sl.registerFactory(() => VerfiyOtpStateNotifier(repository: sl()));
   sl.registerFactory(() => ProjectStateNotifier(repository: sl()));
   sl.registerFactory(() => PlanStateNotifier(repository: sl()));
-  sl.registerFactory(() => RoomStateNotifier(repository: sl()));
+  sl.registerFactory(() => RoomStateNotifier(repository: sl(), picker: sl()));
   sl.registerFactory(() => WallStateNotifier(repository: sl()));
   sl.registerFactory(
     () => SplashStateNotifier(userDBPref: sl(instanceName: userBox)),
@@ -206,4 +207,5 @@ Future<void> init() async {
 
   // Internal
   sl.registerLazySingleton(() => DioClient());
+  sl.registerLazySingleton<ImageVideoPicker>(() => ImageVideoPicker());
 }

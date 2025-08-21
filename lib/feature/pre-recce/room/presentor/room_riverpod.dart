@@ -1,7 +1,9 @@
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
 import 'room_repository.dart';
@@ -9,7 +11,9 @@ import 'room_state.dart';
 
 class RoomStateNotifier extends StateNotifier<RoomState> {
   final RoomRepository repository;
-  RoomStateNotifier({required this.repository}) : super(const RoomState());
+  final ImageVideoPicker picker;
+  RoomStateNotifier({required this.repository, required this.picker})
+    : super(const RoomState());
 
   void goToRoomDetailPage({required Map<String, dynamic> roomData}) async {
     Head.to(AppPages.preRecceRoomDetail, arguments: roomData);
@@ -28,6 +32,16 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         wallData: wallData,
       ),
     );
+  }
+
+  Future<void> pickVideo() async {
+    try {
+      await picker.pickAndSaveImage();
+    } on CompressError catch (e) {
+      showCustomSnackBar(message: e.message.toString());
+    } catch (e) {
+      showCustomSnackBar(message: e.toString());
+    }
   }
 
   void getRoomsBySchoolID(int schoolID) {

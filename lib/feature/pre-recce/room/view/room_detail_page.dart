@@ -42,7 +42,7 @@ class RoomDetailPage extends StatelessWidget {
                       AspectRatio(
                         aspectRatio: 16 / 9,
                         child: GestureDetector(
-                          onTap: () {},
+                          onTap: () => notifier.pickVideo(),
                           child: Container(
                             margin: const EdgeInsets.symmetric(vertical: 16.0),
                             width: double.infinity,

@@ -19,6 +19,7 @@ void main() async {
   final dir = await getApplicationDocumentsDirectory();
   Hive.init(dir.path);
   await AppConst.init();
+  CustomLogger.p(AppConst.appStoragePath);
   await di.init();
   runApp(const ProviderScope(child: MyApp()));
 }
