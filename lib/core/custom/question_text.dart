@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/const/color_const.dart';
+import '../const/color_const.dart';
 
 class QuestionText extends StatelessWidget {
   final String text;

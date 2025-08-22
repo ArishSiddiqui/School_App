@@ -37,7 +37,7 @@ class MyApp extends StatelessWidget {
       builder: (context, ref, _) {
         final locale = ref.watch(localeProvider);
         return MaterialApp(
-          title: 'Flutter Demo',
+          title: 'Can Image',
           locale: locale,
           supportedLocales: supportedLocales,
           localizationsDelegates: const [

@@ -1,0 +1,32 @@
+{
+    "roomID": "",
+    "wallDirection": "",
+    "wallCondition": "",
+    "wallExecution": "",
+    "wallDXFFile": {
+        "filePath": "",
+        "uploadedAt": "",
+        "serverUrl": ""
+    },
+    "wallMeasurementphoto": {
+        "imagePath": "",
+        "uploadedAt": "",
+        "serverUrl": ""
+    },
+    "wallVideo": {
+        "videoPath": "",
+        "uploadedAt": "",
+        "serverUrl": ""
+    },
+    "wallPhoto": [
+        {
+            "imagePath": "",
+            "uploadedAt": "",
+            "serverUrl": ""
+        }
+    ],
+    "wallHeight": 0.0,
+    "wallWidth": 0.0,
+    "wallAreaSqft": 0.0,
+    "mobilewallcode": ""
+}

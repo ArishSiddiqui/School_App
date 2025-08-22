@@ -56,6 +56,7 @@ class _CustomDropDownFormFieldState extends State<CustomDropDownFormField> {
         DropdownButtonFormField<String>(
           value: widget.value,
           validator: widget.validator,
+          isDense: true,
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
             color: ColorsConst.iconGrey,
@@ -67,6 +68,11 @@ class _CustomDropDownFormFieldState extends State<CustomDropDownFormField> {
                   style: const TextStyle(color: ColorsConst.textGrey),
                 ),
           decoration: InputDecoration(
+            isCollapsed: true,
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 11.0,
+              horizontal: 15.0,
+            ),
             border: borderDeco,
             enabledBorder: borderDeco,
             disabledBorder: borderDeco,

@@ -1,0 +1,96 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/const/app_const.dart';
+import '../../../../core/const/color_const.dart';
+import '../../../../core/custom/custom.dart';
+import '../presentor/room_riverpod.dart';
+import 'widgets/widgets.dart';
+
+class RoomPage extends ConsumerStatefulWidget {
+  final int schoolID;
+  final String schoolName;
+  const RoomPage({required this.schoolID, required this.schoolName, super.key});
+
+  @override
+  ConsumerState<RoomPage> createState() => _RoomPageState();
+}
+
+class _RoomPageState extends ConsumerState<RoomPage> {
+  @override
+  initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) =>
+          ref.read(roomProvider.notifier).getRoomsBySchoolID(widget.schoolID),
+    );
+  }
+
+  Future<T?> showAddRoomBottomSheet<T>({Map<String, dynamic>? room}) {
+    return showModalBottomSheet(
+      backgroundColor: ColorsConst.white,
+      isScrollControlled: true,
+      constraints: BoxConstraints(maxHeight: screenHeight! * 0.8),
+      isDismissible: false,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadiusGeometry.circular(24.0),
+      ),
+      context: context,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: AddRoomForm(schoolID: widget.schoolID, room: room),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(roomProvider);
+    final notifier = ref.read(roomProvider.notifier);
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: showAddRoomBottomSheet,
+        backgroundColor: ColorsConst.primary,
+        foregroundColor: ColorsConst.white,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          "Add Room",
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      appBar: const CustomAppBar(showBackButton: true),
+      body: SafeArea(
+        child: state.status == ApiStatus.loading
+            ? const CustomLoader()
+            : state.rooms.isEmpty
+            ? const CustomNoDataWidget(
+                heading: "No rooms found.",
+                message: "Please add a room to continue.",
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                itemCount: state.rooms.length,
+                itemBuilder: (context, index) => RoomTile(
+                  name:
+                      "${state.rooms[index]["roomtype"]} - ${state.rooms[index]["roomname"]}",
+                  onTileTap: () =>
+                      notifier.goToRoomDetailPage(roomData: state.rooms[index]),
+                  onDeleteTap: () async {
+                    await notifier.deleteRoom(
+                      state.rooms[index]["mobileroomcode"],
+                    );
+                    notifier.getRoomsBySchoolID(widget.schoolID);
+                  },
+                  onEditTap: () =>
+                      showAddRoomBottomSheet(room: state.rooms[index]),
+                  onUploadTap: () {},
+                ),
+                separatorBuilder: (_, __) =>
+                    const Divider(height: 0.0, color: ColorsConst.borderGrey),
+              ),
+      ),
+    );
+  }
+}

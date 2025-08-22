@@ -10,7 +10,7 @@ const List<String> months = [
   'Sep',
   'Oct',
   'Nov',
-  'Dec'
+  'Dec',
 ];
 
 extension DateExtension on DateTime {
@@ -21,6 +21,11 @@ extension DateExtension on DateTime {
     String year = this.year.toString();
 
     return "$day$suffix $month $year";
+  }
+
+  /// Get Date as {Day-Month-Year_hour_min_sec}
+  String toUniqueID() {
+    return "$day-$month-${year}_${hour}_${minute}_$second";
   }
 
   String _getDaySuffix(int day) {
