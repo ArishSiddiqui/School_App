@@ -1,5 +1,5 @@
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:video_compress/video_compress.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
@@ -34,13 +34,27 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     );
   }
 
-  Future<void> pickVideo() async {
+  Future<void> pickVideo(Map<String, dynamic> roomData) async {
+    state = state.copywith(uploadingVideo: true);
     try {
-      await picker.pickAndSaveImage();
-    } on CompressError catch (e) {
-      showCustomSnackBar(message: e.message.toString());
+      VideoCompress.compressProgress$.subscribe((progress) {
+        state = state.copywith(compressionProgress: progress);
+        // debugPrint('Compression Progress: $progress%');
+      });
+      final videoPath = await picker.pickAndSaveVideo();
+      if (videoPath != null) {
+        final List<String> vPaths = videoPath.split(",");
+        final String id = roomData["mobileroomcode"];
+        roomData["roomvideo"] = vPaths[0];
+        roomData["roomvideoThumbnail"] = vPaths[1];
+        final Map<String, dynamic> room = roomData;
+        await storeRoom(id: id, room: room);
+        getRoomsBySchoolID(room["schoolID"]);
+      }
     } catch (e) {
       showCustomSnackBar(message: e.toString());
+    } finally {
+      state = state.copywith(uploadingVideo: false);
     }
   }
 

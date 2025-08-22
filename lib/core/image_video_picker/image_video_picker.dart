@@ -6,6 +6,7 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:video_compress/video_compress.dart';
 
 import '../const/app_const.dart';
 import '../custom/custom.dart';
@@ -52,19 +53,36 @@ class ImageVideoPicker {
     return null;
   }
 
+  Future<File?> _compressVideo(File file) async {
+    CustomLogger.p(file.lengthSync(), message: "Old Size");
+
+    final MediaInfo? info = await VideoCompress.compressVideo(
+      file.path,
+      quality: VideoQuality.MediumQuality,
+      deleteOrigin: true,
+      includeAudio: true,
+    );
+
+    CustomLogger.p(info?.filesize, message: "New Size");
+    if (info != null && info.path != null) {
+      return File(info.path!);
+    }
+    return null;
+  }
+
   // Call this function before attempting to write to external storage
   Future<String?> _saveFile({
     required File sourceFile,
     bool isVideo = false,
     bool deleteSource = true,
   }) async {
-    final File? compressedFile = await _compressImage(
-      sourceFile,
-      sourceFile.path,
-    );
+    final File? compressedFile = isVideo
+        ? await _compressVideo(sourceFile)
+        : await _compressImage(sourceFile, sourceFile.path);
     if (compressedFile == null) {
       return null;
     }
+    File? newThumbFile;
     final String customPath =
         "${AppConst.appStoragePath}/${isVideo ? "Videos" : "Images"}";
     final Directory customDir = Directory(customPath);
@@ -79,13 +97,36 @@ class ImageVideoPicker {
     final String extension = compressedFile.path.split(".").last;
     final newPath = '${customDir.path}/$fileName.$extension';
 
+    if (isVideo) {
+      final File tempThumb = await VideoCompress.getFileThumbnail(
+        compressedFile.path,
+        quality: 50,
+        position: -1,
+      );
+
+      final Directory thumbCustomDir = Directory("$customPath/.thumbnail");
+      // Create folder if it doesn't exist
+      if (!await thumbCustomDir.exists()) {
+        await thumbCustomDir.create(recursive: true);
+      }
+
+      final String thumbFileName = "${fileName}_thumb";
+      final String thumbExtension = tempThumb.path.split(".").last;
+      final newThumbPath =
+          '${thumbCustomDir.path}/$thumbFileName.$thumbExtension';
+
+      newThumbFile = await tempThumb.copy(newThumbPath);
+    }
+
     // Copy file
     final newFile = await compressedFile.copy(newPath);
     // Delete source file
     if (deleteSource) {
       await compressedFile.delete();
     }
-    return newFile.path;
+    return isVideo && newThumbFile != null
+        ? "${newFile.path},${newThumbFile.path}"
+        : newFile.path;
   }
 
   Future<String?> pickAndSaveImage() async {
