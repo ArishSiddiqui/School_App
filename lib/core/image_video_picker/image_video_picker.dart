@@ -70,6 +70,34 @@ class ImageVideoPicker {
     return null;
   }
 
+  // Call this function to generate Video Thumbnail
+  Future<File?> generateVideoThumbnail({
+    required File videoFile,
+    String? fileName,
+  }) async {
+    File? newThumbFile;
+    final File tempThumb = await VideoCompress.getFileThumbnail(
+      videoFile.path,
+      quality: 50,
+      position: -1,
+    );
+    final String customPath = "${AppConst.appStoragePath}/Videos/.thumbnail";
+    final Directory thumbCustomDir = Directory(customPath);
+    // Create folder if it doesn't exist
+    if (!await thumbCustomDir.exists()) {
+      await thumbCustomDir.create(recursive: true);
+    }
+    final String tFileName = fileName ?? videoFile.path.split("/").last;
+    final String thumbFileName = "${tFileName}_thumb";
+    final String thumbExtension = tempThumb.path.split(".").last;
+    final newThumbPath =
+        '${thumbCustomDir.path}/$thumbFileName.$thumbExtension';
+
+    newThumbFile = await tempThumb.copy(newThumbPath);
+    await tempThumb.delete();
+    return newThumbFile;
+  }
+
   // Call this function before attempting to write to external storage
   Future<String?> _saveFile({
     required File sourceFile,
@@ -98,24 +126,10 @@ class ImageVideoPicker {
     final newPath = '${customDir.path}/$fileName.$extension';
 
     if (isVideo) {
-      final File tempThumb = await VideoCompress.getFileThumbnail(
-        compressedFile.path,
-        quality: 50,
-        position: -1,
+      newThumbFile = await generateVideoThumbnail(
+        videoFile: compressedFile,
+        fileName: fileName,
       );
-
-      final Directory thumbCustomDir = Directory("$customPath/.thumbnail");
-      // Create folder if it doesn't exist
-      if (!await thumbCustomDir.exists()) {
-        await thumbCustomDir.create(recursive: true);
-      }
-
-      final String thumbFileName = "${fileName}_thumb";
-      final String thumbExtension = tempThumb.path.split(".").last;
-      final newThumbPath =
-          '${thumbCustomDir.path}/$thumbFileName.$thumbExtension';
-
-      newThumbFile = await tempThumb.copy(newThumbPath);
     }
 
     // Copy file

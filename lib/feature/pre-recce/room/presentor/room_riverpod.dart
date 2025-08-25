@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_compress/video_compress.dart';
 
@@ -14,6 +17,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
   final ImageVideoPicker picker;
   RoomStateNotifier({required this.repository, required this.picker})
     : super(const RoomState());
+
+  Subscription? _subscription;
 
   void goToRoomDetailPage({required Map<String, dynamic> roomData}) async {
     Head.to(AppPages.preRecceRoomDetail, arguments: roomData);
@@ -34,12 +39,45 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     );
   }
 
+  void updateVideoAndThumbnailPath({
+    required String thumbnailPath,
+    required String videoPath,
+  }) {
+    state = state.copywith(thumbnailPath: thumbnailPath, videoPath: videoPath);
+  }
+
+  Future<void> deleteVideo({required Map<String, dynamic> roomData}) async {
+    final File video = File(state.videoPath);
+    final File thumbnail = File(state.thumbnailPath);
+    if (await video.exists()) {
+      video.delete();
+    }
+    if (await thumbnail.exists()) {
+      thumbnail.delete();
+    }
+    final String id = roomData["mobileroomcode"];
+    roomData["roomvideo"] = null;
+    roomData["roomvideoThumbnail"] = "";
+    final Map<String, dynamic> room = roomData;
+    await storeRoom(
+      id: id,
+      room: room,
+      addingVideo: true,
+      successMessage: "Room updated – video deleted successfully.",
+    );
+    state = state.copywith(videoPath: "", thumbnailPath: "");
+    getRoomsBySchoolID(room["schoolID"]);
+  }
+
+  void viewVideo({required String path}) {
+    Head.to(AppPages.videoPlayer, arguments: VideoImageViewerData(path: path));
+  }
+
   Future<void> pickVideo(Map<String, dynamic> roomData) async {
     state = state.copywith(uploadingVideo: true);
     try {
-      VideoCompress.compressProgress$.subscribe((progress) {
+      _subscription = VideoCompress.compressProgress$.subscribe((progress) {
         state = state.copywith(compressionProgress: progress);
-        // debugPrint('Compression Progress: $progress%');
       });
       final videoPath = await picker.pickAndSaveVideo();
       if (videoPath != null) {
@@ -48,12 +86,15 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         roomData["roomvideo"] = vPaths[0];
         roomData["roomvideoThumbnail"] = vPaths[1];
         final Map<String, dynamic> room = roomData;
-        await storeRoom(id: id, room: room);
+        await storeRoom(id: id, room: room, addingVideo: true);
+        state = state.copywith(videoPath: vPaths[0], thumbnailPath: vPaths[1]);
         getRoomsBySchoolID(room["schoolID"]);
       }
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     } finally {
+      _subscription?.unsubscribe();
+      _subscription = null;
       state = state.copywith(uploadingVideo: false);
     }
   }
@@ -90,6 +131,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     required String id,
     required Map<String, dynamic> room,
     bool isUpdating = false,
+    bool addingVideo = false,
+    String? successMessage,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
     final storeResult = await repository.storeRoomLocally(id: id, room: room);
@@ -102,13 +145,22 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
       },
       (_) {
         state = state.copywith(status: ApiStatus.success);
-        Head.back();
+        if (!addingVideo) {
+          Head.back();
+        }
         showCustomSnackBar(
-          message:
-              "Room has been ${isUpdating ? "updated" : "added"} successfully.",
+          message: addingVideo
+              ? successMessage ?? "Room updated – video added successfully."
+              : "Room has been ${isUpdating ? "updated" : "added"} successfully.",
         );
       },
     );
+  }
+
+  @override
+  void dispose() {
+    print("Disposing Room State");
+    super.dispose();
   }
 }
 

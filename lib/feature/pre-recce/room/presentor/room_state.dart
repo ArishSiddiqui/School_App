@@ -7,11 +7,15 @@ class RoomState extends Equatable {
   final List<Map<String, dynamic>> rooms;
   final bool uploadingVideo;
   final double? compressionProgress;
+  final String thumbnailPath;
+  final String videoPath;
   const RoomState({
     this.status = ApiStatus.initial,
     this.rooms = const <Map<String, dynamic>>[],
     this.uploadingVideo = false,
     this.compressionProgress,
+    this.thumbnailPath = "",
+    this.videoPath = "",
   });
 
   RoomState copywith({
@@ -19,12 +23,16 @@ class RoomState extends Equatable {
     ApiStatus? status,
     bool? uploadingVideo,
     double? compressionProgress,
+    String? thumbnailPath,
+    String? videoPath,
   }) {
     return RoomState(
       status: status ?? this.status,
       rooms: rooms ?? this.rooms,
       uploadingVideo: uploadingVideo ?? this.uploadingVideo,
       compressionProgress: compressionProgress,
+      thumbnailPath: thumbnailPath ?? this.thumbnailPath,
+      videoPath: videoPath ?? this.videoPath,
     );
   }
 
@@ -34,5 +42,7 @@ class RoomState extends Equatable {
     rooms,
     uploadingVideo,
     compressionProgress,
+    thumbnailPath,
+    videoPath,
   ];
 }

@@ -15,6 +15,8 @@ import '../../feature/pre-recce/room/view/room_page.dart';
 import '../../feature/pre-recce/wall/view/add_object_page.dart';
 import '../../feature/pre-recce/wall/view/wall_page.dart';
 import '../../feature/splash_screen/view/splash_page.dart';
+import '../../feature/video_image_viewer/image_viewer.dart';
+import '../../feature/video_image_viewer/video_player.dart';
 import 'app_navigation.dart';
 
 class AppRoutes {
@@ -65,7 +67,8 @@ class AppRoutes {
       AppPages.preRecceWall => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) {
-          final PreRecceWallPageData data = settings.arguments as PreRecceWallPageData;
+          final PreRecceWallPageData data =
+              settings.arguments as PreRecceWallPageData;
           return WallPage(
             roomData: data.roomData,
             wallName: data.wallName,
@@ -104,12 +107,34 @@ class AppRoutes {
           );
         },
       ),
+      AppPages.videoPlayer => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final VideoImageViewerData data =
+              settings.arguments as VideoImageViewerData;
+          return VideoPlayerPage(path: data.path, isNetwork: data.isNetwork);
+        },
+      ),
+      AppPages.imageViewer => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final VideoImageViewerData data =
+              settings.arguments as VideoImageViewerData;
+          return ImageViewerPage(path: data.path, isNetwork: data.isNetwork);
+        },
+      ),
       _ => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => const CustomNoPageWidget(),
       ),
     };
   }
+}
+
+class VideoImageViewerData {
+  final String path;
+  final bool isNetwork;
+  const VideoImageViewerData({required this.path, this.isNetwork = false});
 }
 
 class VerifyOtpPageData {

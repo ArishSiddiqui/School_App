@@ -23,7 +23,9 @@ class _AddRoomFormState extends State<AddRoomForm> {
   final ValueNotifier<String?> _roomTypeNotifier = ValueNotifier<String?>(null);
   final TextEditingController floorController = TextEditingController();
   final TextEditingController roomNameController = TextEditingController();
-  final TextEditingController wallNumberController = TextEditingController(text: "4");
+  final TextEditingController wallNumberController = TextEditingController(
+    text: "4",
+  );
   final List<String> roomsType = [
     "Classroom",
     "Staff Room",
@@ -91,14 +93,16 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                 ),
                                 "schoolID": widget.schoolID,
                                 "roomvideo": null,
+                                "roomvideoThumbnail": "",
                                 "totalArea": null,
                                 "uploadedAt": null,
                                 "serverUrl": null,
+                                "wallIDs": [],
                               };
                               await notifier.storeRoom(
                                 id: roomID,
                                 room: roomData,
-                                isUpdating: widget.room != null
+                                isUpdating: widget.room != null,
                               );
                               notifier.getRoomsBySchoolID(widget.schoolID);
                             }
@@ -187,7 +191,7 @@ class _AddRoomFormState extends State<AddRoomForm> {
                             validator: (val) {
                               if (val == null || val.isEmpty) {
                                 return "Required";
-                              } else if(int.parse(val) <= 0) {
+                              } else if (int.parse(val) <= 0) {
                                 return "Number should be greater then 0";
                               }
                               return null;
