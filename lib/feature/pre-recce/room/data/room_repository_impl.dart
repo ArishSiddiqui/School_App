@@ -94,4 +94,17 @@ class RoomRepositoryImpl implements RoomRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> storeWallLocally({
+    required String id,
+    required Map<String, dynamic> wall,
+  }) async {
+    try {
+      await localDataSource.storeWall(id: id, wall: wall);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }

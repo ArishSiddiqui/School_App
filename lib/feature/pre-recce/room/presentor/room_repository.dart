@@ -12,4 +12,8 @@ abstract class RoomRepository {
     required String id,
     required Map<String, dynamic> room,
   });
+  Future<Either<Failure, void>> storeWallLocally({
+    required String id,
+    required Map<String, dynamic> wall,
+  });
 }

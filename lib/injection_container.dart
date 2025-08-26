@@ -151,6 +151,7 @@ Future<void> init() async {
   sl.registerLazySingleton<RoomLocalDataSource>(
     () => RoomLocalDataSourceImpl(
       roomDBPref: sl(instanceName: preRecceRoomBox),
+      wallDBPref: sl(instanceName: preRecceWallBox),
     ),
   );
   sl.registerLazySingleton<PlanLocalDataSource>(

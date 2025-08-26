@@ -77,10 +77,14 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                             ),
                             width: double.infinity,
                             decoration: BoxDecoration(
-                              image: DecorationImage(
-                                image: FileImage(File(state.thumbnailPath)),
-                                fit: BoxFit.cover,
-                              ),
+                              image: state.thumbnailPath.isNotEmpty
+                                  ? DecorationImage(
+                                      image: FileImage(
+                                        File(state.thumbnailPath),
+                                      ),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : null,
                               borderRadius: BorderRadius.circular(10.0),
                               border: Border.all(
                                 color: ColorsConst.primary.withValues(

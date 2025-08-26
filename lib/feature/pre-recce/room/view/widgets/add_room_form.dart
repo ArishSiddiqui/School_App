@@ -92,12 +92,15 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                   wallNumberController.text,
                                 ),
                                 "schoolID": widget.schoolID,
-                                "roomvideo": null,
-                                "roomvideoThumbnail": "",
-                                "totalArea": null,
-                                "uploadedAt": null,
-                                "serverUrl": null,
-                                "wallIDs": [],
+                                "roomvideo": widget.room?["roomvideo"],
+                                "roomvideoThumbnail":
+                                    widget.room?["roomvideoThumbnail"] ?? "",
+                                "totalArea": widget.room?["totalArea"],
+                                "uploadedAt": widget.room?["uploadedAt"],
+                                "serverUrl": widget.room?["serverUrl"],
+                                "isSynced": widget.room?["isSynced"] ?? false,
+                                "syncedAt": widget.room?["syncedAt"],
+                                "wallIDs": widget.room?["roomvideo"] ?? [],
                               };
                               await notifier.storeRoom(
                                 id: roomID,
@@ -193,6 +196,9 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                 return "Required";
                               } else if (int.parse(val) <= 0) {
                                 return "Number should be greater then 0";
+                              } else if (widget.room != null &&
+                                  widget.room?["noofwalls"] > int.parse(val)) {
+                                return "The number of walls cannot be less than the previously entered value";
                               }
                               return null;
                             },

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_compress/video_compress.dart';
 
@@ -125,6 +126,37 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         state = state.copywith(status: ApiStatus.success);
       },
     );
+  }
+
+  Future<void> createWalls({
+    required String roomID,
+    required int wallNo,
+  }) async {
+    final List<String> wallNames = ["Front", "Back", "Right", "Left"];
+    for (int x = 0; x < wallNo; x++) {
+      final String wallID = "WL_${DateTime.now().toUniqueID()}";
+      final Map<String, dynamic> wall = {
+        "roomID": roomID,
+        "wallDirection": wallNames[x],
+        "wallCondition": "",
+        "wallExecution": true,
+        "wallDXFFile": {"filePath": "", "uploadedAt": "", "serverUrl": ""},
+        "wallMeasurementphoto": {
+          "imagePath": "",
+          "uploadedAt": "",
+          "serverUrl": "",
+        },
+        "wallPhoto": [
+          {"imagePath": "", "uploadedAt": "", "serverUrl": ""},
+        ],
+        "wallHeight": null,
+        "wallWidth": null,
+        "wallAreaSqft": null,
+        "mobilewallcode": wallID,
+        "objectIDs": [],
+        "isCompleted": false,
+      };
+    }
   }
 
   Future<void> storeRoom({

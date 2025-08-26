@@ -7,11 +7,16 @@ abstract class RoomLocalDataSource {
     required String id,
     required Map<String, dynamic> room,
   });
+  Future<void> storeWall({
+    required String id,
+    required Map<String, dynamic> wall,
+  });
 }
 
 class RoomLocalDataSourceImpl implements RoomLocalDataSource {
   final AppLocalPrefs roomDBPref;
-  RoomLocalDataSourceImpl({required this.roomDBPref});
+  final AppLocalPrefs wallDBPref;
+  RoomLocalDataSourceImpl({required this.roomDBPref, required this.wallDBPref});
   @override
   List<Map<String, dynamic>> getRoomsBySchoolID(int schoolID) {
     List<Map<String, dynamic>> allRooms = [];
@@ -37,10 +42,14 @@ class RoomLocalDataSourceImpl implements RoomLocalDataSource {
     required String id,
     required Map<String, dynamic> room,
   }) async {
-    // final data = roomDBPref.read(id);
-    // if (data == null || data.isEmpty) {
-
-    // }
     await roomDBPref.createOrUpdate(id, room);
+  }
+
+  @override
+  Future<void> storeWall({
+    required String id,
+    required Map<String, dynamic> wall,
+  }) async {
+    await wallDBPref.createOrUpdate(id, wall);
   }
 }

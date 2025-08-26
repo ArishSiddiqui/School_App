@@ -9,6 +9,8 @@
     "schoolID": 0,
     "totalArea": 0.0,
     "uploadedAt": "",
+    "isSynced": false,
+    "syncedAt": "",
     "serverUrl": "",
     "wallIDs": []
 }
