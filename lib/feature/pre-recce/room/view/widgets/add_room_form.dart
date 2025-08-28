@@ -83,6 +83,31 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                       widget.room?["mobileroomcode"].isNotEmpty
                                   ? widget.room!["mobileroomcode"]
                                   : "RM_${DateTime.now().toUniqueID()}";
+                              final int difference = widget.room == null
+                                  ? int.parse(wallNumberController.text)
+                                  : int.parse(wallNumberController.text) -
+                                        (widget.room?["wallIDs"] as List)
+                                            .length;
+                              final List<String> newWallIDs = difference == 0
+                                  ? (widget.room?["wallIDs"] as List<String>? ??
+                                        <String>[])
+                                  : await notifier.createWalls(
+                                      roomID: roomID,
+                                      wallNo: difference,
+                                      addedWallNos:
+                                          (widget.room?["wallIDs"]
+                                                      as List<String>? ??
+                                                  <String>[])
+                                              .length,
+                                    );
+                              List<String> wallIDs =
+                                  widget.room?["wallIDs"] as List<String>? ??
+                                  <String>[];
+                              if (difference > 0) {
+                                for (String id in newWallIDs) {
+                                  wallIDs.add(id);
+                                }
+                              }
                               final Map<String, dynamic> roomData = {
                                 "mobileroomcode": roomID,
                                 "floor": int.parse(floorController.text),
@@ -100,7 +125,7 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                 "serverUrl": widget.room?["serverUrl"],
                                 "isSynced": widget.room?["isSynced"] ?? false,
                                 "syncedAt": widget.room?["syncedAt"],
-                                "wallIDs": widget.room?["roomvideo"] ?? [],
+                                "wallIDs": wallIDs,
                               };
                               await notifier.storeRoom(
                                 id: roomID,

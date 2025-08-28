@@ -3,9 +3,15 @@ import 'package:flutter/material.dart';
 import '../../../../../core/const/color_const.dart';
 
 class WallTile extends StatelessWidget {
-  final String name;
+  final Map<String, dynamic> wall;
   final void Function()? onTileTap;
-  const WallTile({required this.name, this.onTileTap, super.key});
+  final void Function()? onDeleteTap;
+  const WallTile({
+    required this.wall,
+    this.onTileTap,
+    this.onDeleteTap,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +29,7 @@ class WallTile extends StatelessWidget {
                 spacing: 4.0,
                 children: [
                   Text(
-                    name,
+                    wall["wallDirection"],
                     style: const TextStyle(
                       fontSize: 16.0,
                       color: ColorsConst.textDarkBlack,
@@ -33,18 +39,32 @@ class WallTile extends StatelessWidget {
                 ],
               ),
             ),
-            Container(
-              height: 30.0,
-              width: 30.0,
-              decoration: const BoxDecoration(
-                color: ColorsConst.white,
-                shape: BoxShape.circle,
+            IconButton(
+              style: IconButton.styleFrom(
+                backgroundColor: ColorsConst.warningRed.withValues(
+                  alpha: 0.125,
+                ),
+                minimumSize: const Size(50.0, 50.0),
               ),
-              child: const Icon(
-                Icons.keyboard_arrow_right_rounded,
-                color: ColorsConst.iconGrey,
+              onPressed: onDeleteTap,
+              tooltip: "Delete",
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: ColorsConst.warningRed,
               ),
             ),
+            // Container(
+            //   height: 30.0,
+            //   width: 30.0,
+            //   decoration: const BoxDecoration(
+            //     color: ColorsConst.white,
+            //     shape: BoxShape.circle,
+            //   ),
+            //   child: const Icon(
+            //     Icons.keyboard_arrow_right_rounded,
+            //     color: ColorsConst.iconGrey,
+            //   ),
+            // ),
           ],
         ),
       ),

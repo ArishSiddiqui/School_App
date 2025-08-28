@@ -9,14 +9,8 @@ import 'widgets/widgets.dart';
 
 class WallPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> roomData;
-  final String wallName;
-  final Map<String, dynamic>? wallData;
-  const WallPage({
-    required this.roomData,
-    required this.wallName,
-    this.wallData,
-    super.key,
-  });
+  final Map<String, dynamic> wallData;
+  const WallPage({required this.roomData, required this.wallData, super.key});
 
   @override
   ConsumerState<WallPage> createState() => WallPageState();
@@ -29,17 +23,21 @@ class WallPageState extends ConsumerState<WallPage> {
   @override
   initState() {
     super.initState();
-    // WidgetsBinding.instance.addPostFrameCallback(
-    //   (_) async => await ref
-    //       .read(planProvider.notifier)
-    //       .loadPlansByProjectID(projectID: widget.projectID),
-    // );
+    initialize();
+  }
+
+  initialize() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final notifier = ref.read(wallProvider.notifier);
+      await notifier.getWallData(wallID: widget.wallData["mobilewallcode"]);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(wallProvider);
     final notifier = ref.read(wallProvider.notifier);
+    CustomLogger.pP(widget.wallData);
     return Scaffold(
       appBar: CustomAppBar(
         showBackButton: true,
@@ -48,7 +46,7 @@ class WallPageState extends ConsumerState<WallPage> {
             style: TextButton.styleFrom(foregroundColor: ColorsConst.primary),
             onPressed: () {},
             child: const Text(
-              "Save",
+              "Update",
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
@@ -77,7 +75,7 @@ class WallPageState extends ConsumerState<WallPage> {
                   padding: const EdgeInsets.all(16.0),
                   children: [
                     Text(
-                      widget.wallName,
+                      "${widget.wallData["wallDirection"]}",
                       style: const TextStyle(
                         fontSize: 20.0,
                         color: ColorsConst.textDarkBlack,
@@ -102,45 +100,6 @@ class WallPageState extends ConsumerState<WallPage> {
                     const SizedBox(height: 8.0),
                     const CustomTextField(label: "Remark", maxLines: 3),
                     const SizedBox(height: 16.0),
-                    const QuestionText(text: "Wall Video"),
-                    AspectRatio(
-                      aspectRatio: 16 / 9,
-                      child: GestureDetector(
-                        onTap: () {},
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(vertical: 16.0),
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10.0),
-                            border: Border.all(
-                              color: ColorsConst.primary.withValues(
-                                alpha: 0.15,
-                              ),
-                            ),
-                            color: ColorsConst.primary.withValues(alpha: 0.125),
-                          ),
-                          child: const Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.videocam_rounded,
-                                color: ColorsConst.primary,
-                                size: 36.0,
-                              ),
-                              SizedBox(height: 8.0),
-                              Text(
-                                "Video Upload",
-                                style: TextStyle(
-                                  color: ColorsConst.primary,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
                     const QuestionText(text: "Wall Photos"),
                     const SizedBox(height: 16.0),
                     GridView.builder(

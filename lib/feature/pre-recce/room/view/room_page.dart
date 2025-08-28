@@ -73,7 +73,6 @@ class _RoomPageState extends ConsumerState<RoomPage> {
                 padding: const EdgeInsets.symmetric(vertical: 16.0),
                 itemCount: state.rooms.length,
                 itemBuilder: (context, index) {
-                  CustomLogger.pP(state.rooms[index]);
                   return RoomTile(
                     name:
                         "${state.rooms[index]["roomtype"]} - ${state.rooms[index]["roomname"]}",

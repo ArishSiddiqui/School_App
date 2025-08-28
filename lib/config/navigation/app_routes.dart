@@ -69,11 +69,7 @@ class AppRoutes {
         builder: (BuildContext context) {
           final PreRecceWallPageData data =
               settings.arguments as PreRecceWallPageData;
-          return WallPage(
-            roomData: data.roomData,
-            wallName: data.wallName,
-            wallData: data.wallData,
-          );
+          return WallPage(roomData: data.roomData, wallData: data.wallData);
         },
       ),
       AppPages.addWallObject => MaterialPageRoute(
@@ -163,11 +159,6 @@ class PreRecceRoomPageData {
 
 class PreRecceWallPageData {
   final Map<String, dynamic> roomData;
-  final Map<String, dynamic>? wallData;
-  final String wallName;
-  const PreRecceWallPageData({
-    required this.roomData,
-    required this.wallName,
-    this.wallData,
-  });
+  final Map<String, dynamic> wallData;
+  const PreRecceWallPageData({required this.roomData, required this.wallData});
 }

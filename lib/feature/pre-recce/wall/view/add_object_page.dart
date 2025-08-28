@@ -23,7 +23,7 @@ class AddObjectPage extends ConsumerWidget {
             style: TextButton.styleFrom(foregroundColor: ColorsConst.primary),
             onPressed: () {},
             child: const Text(
-              "Save",
+              "Update",
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
           ),

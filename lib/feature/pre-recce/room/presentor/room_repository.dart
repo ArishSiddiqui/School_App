@@ -7,7 +7,11 @@ abstract class RoomRepository {
   Either<Failure, List<Map<String, dynamic>>> getLocalRoomsBySchoolId(
     int schoolID,
   );
+  Either<Failure, List<Map<String, dynamic>>> getLocalWallsByWallIds(
+    List<String> ids,
+  );
   Future<Either<Failure, void>> deleteLocalRoom(String id);
+  Future<Either<Failure, void>> deleteLocalWall(String id);
   Future<Either<Failure, void>> storeRoomLocally({
     required String id,
     required Map<String, dynamic> room,

@@ -2,7 +2,9 @@ import '../../../../config/local_storage/app_local_prefs.dart';
 
 abstract class RoomLocalDataSource {
   List<Map<String, dynamic>> getRoomsBySchoolID(int shoolID);
+  List<Map<String, dynamic>> getWallByWallIds(List<String> ids);
   Future<void> deleteRoom(String id);
+  Future<void> deleteWall(String id);
   Future<void> storeRoom({
     required String id,
     required Map<String, dynamic> room,
@@ -33,8 +35,23 @@ class RoomLocalDataSourceImpl implements RoomLocalDataSource {
   }
 
   @override
+  List<Map<String, dynamic>> getWallByWallIds(List<String> ids) {
+    List<Map<String, dynamic>> allWalls = [];
+    for (String id in ids) {
+      final Map<String, dynamic> wall = wallDBPref.read(id) ?? {};
+      allWalls.add(wall);
+    }
+    return allWalls;
+  }
+
+  @override
   Future<void> deleteRoom(String id) async {
     await roomDBPref.delete(id);
+  }
+
+  @override
+  Future<void> deleteWall(String id) async {
+    await wallDBPref.delete(id);
   }
 
   @override

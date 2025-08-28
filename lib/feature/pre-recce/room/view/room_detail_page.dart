@@ -21,13 +21,17 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
   @override
   void initState() {
     super.initState();
+    initialize();
+  }
+
+  initialize() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref
-          .read(roomProvider.notifier)
-          .updateVideoAndThumbnailPath(
-            thumbnailPath: widget.roomData["roomvideoThumbnail"],
-            videoPath: widget.roomData["roomvideo"] ?? "",
-          );
+      final notifier = ref.read(roomProvider.notifier);
+      notifier.updateVideoAndThumbnailPath(
+        thumbnailPath: widget.roomData["roomvideoThumbnail"],
+        videoPath: widget.roomData["roomvideo"] ?? "",
+      );
+      notifier.getWalls(widget.roomData["wallIDs"] as List<String>);
     });
   }
 
@@ -182,16 +186,17 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: widget.roomData["noofwalls"],
+                  itemCount: state.walls.length,
                   itemBuilder: (context, index) {
-                    final String wallName = index < 4
-                        ? wallNames[index]
-                        : "Wall ${index - 3}";
                     return WallTile(
-                      name: wallName,
+                      wall: state.walls[index],
+                      onDeleteTap: () => notifier.deleteWall(
+                        id: state.walls[index]["mobilewallcode"],
+                        roomData: widget.roomData,
+                      ),
                       onTileTap: () => notifier.goToWallPage(
                         roomData: widget.roomData,
-                        wallName: wallName,
+                        wallData: state.walls[index],
                       ),
                     );
                   },

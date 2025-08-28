@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
+import '../../../../core/const/app_const.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
 import 'wall_repository.dart';
@@ -10,21 +11,42 @@ class WallStateNotifier extends StateNotifier<WallState> {
   final WallRepository repository;
   WallStateNotifier({required this.repository}) : super(const WallState());
 
-  Future<void> loadPlansByProjectID({required int projectID}) async {
-    // state = state.copywith(status: ApiStatus.loading);
-    // final localResult = repository.getLocalPlans();
-    // localResult.fold(
-    //   (failure) {
-    //     state = state.copywith(status: ApiStatus.error);
-    //     showCustomSnackBar(message: failure.message ?? 'An error occurred');
-    //   },
-    //   (apiData) {
-    //     final List<Map<String, dynamic>> plansByID = apiData
-    //         .where((p) => p["projectId"] == projectID)
-    //         .toList();
-    //     state = state.copywith(status: ApiStatus.success, plans: plansByID);
-    //   },
-    // );
+  Future<void> getWallData({required String wallID}) async {
+    state = state.copywith(status: ApiStatus.loading);
+    final localResult = repository.getLocalWallById(wallID);
+    localResult.fold(
+      (failure) {
+        state = state.copywith(status: ApiStatus.error);
+        showCustomSnackBar(message: failure.message ?? 'An error occurred');
+      },
+      (data) {
+        state = state.copywith(
+          status: ApiStatus.success,
+          isExecutable: data["wallExecution"] as bool,
+        );
+      },
+    );
+  }
+
+  Future<void> updateWallData({
+    required String id,
+    required Map<String, dynamic> wall,
+  }) async {
+    state = state.copywith(status: ApiStatus.loading);
+    final localResult = await repository.updateLocalWallById(
+      id: id,
+      wall: wall,
+    );
+    await localResult.fold(
+      (failure) {
+        state = state.copywith(status: ApiStatus.error);
+        showCustomSnackBar(message: failure.message ?? 'An error occurred');
+      },
+      (apiData) async {
+        await getWallData(wallID: id);
+        state = state.copywith(status: ApiStatus.success);
+      },
+    );
   }
 
   void calculateArea({String? height, String? width}) {

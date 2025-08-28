@@ -27,16 +27,17 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
 
   void goToWallPage({
     required Map<String, dynamic> roomData,
-    required String wallName,
-    Map<String, dynamic>? wallData,
+    required Map<String, dynamic> wallData,
   }) async {
+    // if (roomData["roomvideo"] == null || roomData[""].isEmpty) {
+    //   showCustomSnackBar(
+    //     message: "Please upload the room video before proceeding.",
+    //   );
+    //   return;
+    // }
     Head.to(
       AppPages.preRecceWall,
-      arguments: PreRecceWallPageData(
-        roomData: roomData,
-        wallName: wallName,
-        wallData: wallData,
-      ),
+      arguments: PreRecceWallPageData(roomData: roomData, wallData: wallData),
     );
   }
 
@@ -128,16 +129,52 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     );
   }
 
-  Future<void> createWalls({
+  Future<void> deleteWall({
+    required String id,
+    required Map<String, dynamic> roomData,
+  }) async {
+    state = state.copywith(status: ApiStatus.loading);
+    final localResult = await repository.deleteLocalWall(id);
+    await localResult.fold(
+      (failure) {
+        state = state.copywith(status: ApiStatus.error);
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to delete wall with id : $id',
+        );
+      },
+      (_) async {
+        List<String> tWallIDs = roomData["wallIDs"] as List<String>;
+        tWallIDs.remove(id);
+        roomData["wallIDs"] = tWallIDs;
+        roomData["noofwalls"] = tWallIDs.length;
+        await storeRoom(
+          id: roomData["mobileroomcode"],
+          room: roomData,
+          addingVideo: true,
+          successMessage: "Room has been updated successfully.",
+        );
+        getRoomsBySchoolID(roomData["schoolID"]);
+        getWalls(tWallIDs);
+        state = state.copywith(status: ApiStatus.success);
+      },
+    );
+  }
+
+  Future<List<String>> createWalls({
     required String roomID,
     required int wallNo,
+    required int addedWallNos,
   }) async {
+    state = state.copywith(status: ApiStatus.loading);
+    List<String> wallIDs = [];
     final List<String> wallNames = ["Front", "Back", "Right", "Left"];
     for (int x = 0; x < wallNo; x++) {
       final String wallID = "WL_${DateTime.now().toUniqueID()}";
       final Map<String, dynamic> wall = {
         "roomID": roomID,
-        "wallDirection": wallNames[x],
+        "wallDirection": addedWallNos > 4
+            ? "Wall ${addedWallNos - 3}"
+            : wallNames[x + addedWallNos],
         "wallCondition": "",
         "wallExecution": true,
         "wallDXFFile": {"filePath": "", "uploadedAt": "", "serverUrl": ""},
@@ -145,10 +182,9 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           "imagePath": "",
           "uploadedAt": "",
           "serverUrl": "",
+          "isAIImage": true,
         },
-        "wallPhoto": [
-          {"imagePath": "", "uploadedAt": "", "serverUrl": ""},
-        ],
+        "wallPhoto": [],
         "wallHeight": null,
         "wallWidth": null,
         "wallAreaSqft": null,
@@ -156,7 +192,38 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         "objectIDs": [],
         "isCompleted": false,
       };
+      final storeResult = await repository.storeWallLocally(
+        id: wallID,
+        wall: wall,
+      );
+      storeResult.fold(
+        (failure) {
+          showCustomSnackBar(
+            message:
+                failure.message ?? 'Failed to store wall with ID : $wallID',
+          );
+        },
+        (_) {
+          wallIDs.add(wallID);
+        },
+      );
     }
+    state = state.copywith(status: ApiStatus.initial);
+    return wallIDs;
+  }
+
+  void getWalls(List<String> ids) {
+    final storeResult = repository.getLocalWallsByWallIds(ids);
+    storeResult.fold(
+      (failure) {
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to get walls data',
+        );
+      },
+      (data) {
+        state = state.copywith(walls: data);
+      },
+    );
   }
 
   Future<void> storeRoom({

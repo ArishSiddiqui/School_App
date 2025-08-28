@@ -73,9 +73,31 @@ class RoomRepositoryImpl implements RoomRepository {
   }
 
   @override
+  Either<Failure, List<Map<String, dynamic>>> getLocalWallsByWallIds(
+    List<String> ids,
+  ) {
+    try {
+      final response = localDataSource.getWallByWallIds(ids);
+      return Right(response);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, void>> deleteLocalRoom(String id) async {
     try {
       await localDataSource.deleteRoom(id);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteLocalWall(String id) async {
+    try {
+      await localDataSource.deleteWall(id);
       return const Right(null);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
