@@ -43,7 +43,10 @@ class AddObjectPage extends ConsumerWidget {
             padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom,
             ),
-            child: const AddObjectForm(),
+            child: AddObjectForm(
+              wallHeight: state.height!,
+              wallWidth: state.width!,
+            ),
           ),
         ),
         backgroundColor: ColorsConst.primary,
@@ -55,8 +58,8 @@ class AddObjectPage extends ConsumerWidget {
         ),
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16.0),
+        child: Column(
+          // padding: const EdgeInsets.all(16.0),
           children: [
             const QuestionText(text: "Wall Measurements"),
             const SizedBox(height: 16.0),
@@ -75,31 +78,34 @@ class AddObjectPage extends ConsumerWidget {
                           final parentWidth = constraints.maxWidth;
                           final parentHeight = constraints.maxHeight;
 
-                          final rectWidth = state.width!.toDouble();
-                          final rectHeight = state.height!.toDouble();
+                          final rectWidth = state.width!;
+                          final rectHeight = state.height!;
 
-                          // Scale down if rectangle > parent
+                          // Scale factor so rectangle fits inside container
                           final scale = [
                             parentWidth / rectWidth,
                             parentHeight / rectHeight,
                           ].reduce((a, b) => a < b ? a : b);
+                          print(scale);
+                          final scaledWidth = rectWidth * scale;
+                          final scaledHeight = rectHeight * scale;
 
                           return InteractiveViewer(
-                            minScale: scale * 0.5,
+                            minScale: scale > 1 ? 0.5 : scale,
                             maxScale: scale * 9.0,
                             boundaryMargin: const EdgeInsets.all(
                               double.infinity,
                             ),
                             child: Center(
                               child: Transform.scale(
-                                scale: scale, // initial fit inside parent
+                                scale: scale > 1 ? 0.5 : scale,
                                 child: Stack(
                                   clipBehavior: Clip.none,
                                   children: [
                                     // Rectangle
                                     Container(
-                                      height: rectHeight,
-                                      width: rectWidth,
+                                      height: scaledHeight,
+                                      width: scaledWidth,
                                       decoration: const BoxDecoration(
                                         color: ColorsConst.white,
                                         boxShadow: [
@@ -113,7 +119,7 @@ class AddObjectPage extends ConsumerWidget {
                                       ),
                                     ),
 
-                                    // --- Width Label (Top, Outside) ---
+                                    // --- Width Label ---
                                     Positioned(
                                       top: -20,
                                       left: 0,
@@ -156,7 +162,7 @@ class AddObjectPage extends ConsumerWidget {
                                       ),
                                     ),
 
-                                    // --- Height Label (Left, Outside) ---
+                                    // --- Height Label ---
                                     Positioned(
                                       left: -20,
                                       top: 0,

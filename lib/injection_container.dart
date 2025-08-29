@@ -63,7 +63,7 @@ Future<void> init() async {
   sl.registerFactory(() => ProjectStateNotifier(repository: sl()));
   sl.registerFactory(() => PlanStateNotifier(repository: sl()));
   sl.registerFactory(() => RoomStateNotifier(repository: sl(), picker: sl()));
-  sl.registerFactory(() => WallStateNotifier(repository: sl()));
+  sl.registerFactory(() => WallStateNotifier(repository: sl(), picker: sl()));
   sl.registerFactory(
     () => SplashStateNotifier(userDBPref: sl(instanceName: userBox)),
   );
