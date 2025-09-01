@@ -1,5 +1,6 @@
 {
     "wallID": "",
+    "objectType": "",
     "objectName": "",
     "height": 0.0,
     "Width": 0.0,
@@ -9,7 +10,6 @@
         "uploadedAt": "",
         "serverUrl": ""
     },
-    "obstaclevideo": null,
     "top": 0.0,
     "bottom": 0.0,
     "left": 0.0,

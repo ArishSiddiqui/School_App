@@ -37,4 +37,39 @@ class WallRepositoryImpl implements WallRepository {
       return Left(LocalDBFailure(e.toString()));
     }
   }
+
+  @override
+  Either<Failure, List<Map<String, dynamic>>> getLocalObjectsByObjectIds(
+    List<String> ids,
+  ) {
+    try {
+      final response = localDataSource.getObjectByObjectIds(ids);
+      return Right(response);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteLocalObject(String id) async {
+    try {
+      await localDataSource.deleteObject(id);
+      return const Right(null);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> storeObjectLocally({
+    required String id,
+    required Map<String, dynamic> object,
+  }) async {
+    try {
+      await localDataSource.storeObject(id: id, object: object);
+      return const Right(null);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
 }

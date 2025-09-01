@@ -179,4 +179,21 @@ class ImageVideoPicker {
       return null;
     }
   }
+
+  Future<String?> createAndSaveDXF({required String content}) async {
+    if (await _requestStoragePermission()) {
+      final Directory directory = Directory("${AppConst.appStoragePath}/DXF");
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+      final String fileName = "CI_DXF_${DateTime.now().toUniqueID()}.dxf";
+      final String newPath = "${directory.path}/$fileName";
+      File file = File(newPath);
+      await file.writeAsString(content);
+      return newPath;
+    } else {
+      showCustomSnackBar(message: 'Please allow permission to save DXF files.');
+      return null;
+    }
+  }
 }

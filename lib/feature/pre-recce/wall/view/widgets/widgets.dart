@@ -1,4 +1,4 @@
-export 'plan_tile.dart';
+export 'object_tile.dart';
 export 'executable_options.dart';
 export 'add_object_form.dart';
 export 'position_text_field.dart';

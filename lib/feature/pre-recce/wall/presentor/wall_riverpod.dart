@@ -1,5 +1,10 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
+import 'package:can_image/core/extensions/custom_extensions.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
@@ -34,6 +39,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
             (data["wallPhoto"] as List)
                 .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
                 .toList();
+        getObjectsByIds(List<String>.from(data["objectIDs"]));
         state = state.copywith(
           status: ApiStatus.success,
           wallImages: wallImages,
@@ -61,6 +67,213 @@ class WallStateNotifier extends StateNotifier<WallState> {
       (apiData) async {
         await getWallData(wallID: id);
         state = state.copywith(status: ApiStatus.success);
+        showCustomSnackBar(
+          message: 'Wall details have been successfully updated.',
+        );
+      },
+    );
+  }
+
+  Future<String?> _saveAIImage({required GlobalKey widgetKey}) async {
+    try {
+      // Find the RenderRepaintBoundary
+      RenderRepaintBoundary boundary =
+          widgetKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+
+      // Convert to image
+      ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      ByteData? byteData = await image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      Uint8List pngBytes = byteData!.buffer.asUint8List();
+
+      String filePath =
+          '${AppConst.appStoragePath}/Images/${"CI_AI_${DateTime.now().toUniqueID()}"}.png';
+
+      // Save file
+      File imgFile = File(filePath);
+      await imgFile.writeAsBytes(pngBytes);
+      return filePath;
+    } catch (e) {
+      showCustomSnackBar(
+          message: e.toString(),
+        );
+      return null;
+    }
+  }
+
+  Future<String?> _createDXFFile() async {
+    // DXF Header
+    StringBuffer dxf = StringBuffer();
+    dxf.writeln("0");
+    dxf.writeln("SECTION");
+    dxf.writeln("2");
+    dxf.writeln("HEADER");
+    dxf.writeln("9");
+    dxf.writeln("\$ACADVER");
+    dxf.writeln("1");
+    dxf.writeln("AC1009"); // DXF version
+    dxf.writeln("0");
+    dxf.writeln("ENDSEC");
+
+    // Begin Entities Section
+    dxf.writeln("0");
+    dxf.writeln("SECTION");
+    dxf.writeln("2");
+    dxf.writeln("ENTITIES");
+
+    // Draw Outer Wall Rectangle
+    dxf.writeln(_drawRectangle(0, 0, state.width ?? 0.0, state.height ?? 0.0));
+
+    // Draw Objects inside
+    for (var obj in state.objects) {
+      double x = obj["left"];
+      double y = obj["bottom"];
+      double objWidth = obj["Width"];
+      double objHeight = obj["height"];
+
+      dxf.writeln(_drawRectangle(x, y, objWidth, objHeight));
+    }
+
+    // End Entities Section
+    dxf.writeln("0");
+    dxf.writeln("ENDSEC");
+    dxf.writeln("0");
+    dxf.writeln("EOF");
+
+    final String? path = await picker.createAndSaveDXF(content: dxf.toString());
+    return path;
+  }
+
+  /// Function to draw rectangle in DXF format
+  String _drawRectangle(double x, double y, double width, double height) {
+    StringBuffer rect = StringBuffer();
+
+    rect.writeln("0");
+    rect.writeln("LWPOLYLINE");
+    rect.writeln("8"); // Layer name
+    rect.writeln("0"); // Default layer
+    rect.writeln("90");
+    rect.writeln("4"); // 4 vertices
+    rect.writeln("70");
+    rect.writeln("1"); // Closed polyline
+
+    // Points (x, y)
+    rect.writeln("10");
+    rect.writeln(x);
+    rect.writeln("20");
+    rect.writeln(y);
+
+    rect.writeln("10");
+    rect.writeln(x + width);
+    rect.writeln("20");
+    rect.writeln(y);
+
+    rect.writeln("10");
+    rect.writeln(x + width);
+    rect.writeln("20");
+    rect.writeln(y + height);
+
+    rect.writeln("10");
+    rect.writeln(x);
+    rect.writeln("20");
+    rect.writeln(y + height);
+
+    return rect.toString();
+  }
+
+  Future<void> updateAdditionalWallData({
+    required GlobalKey widgetKey,
+    required Map<String, dynamic> wallData,
+  }) async {
+    state = state.copywith(status: ApiStatus.loading);
+    final String? aiImagePath = await _saveAIImage(widgetKey: widgetKey);
+    final String? dxfPath = await _createDXFFile();
+    if (aiImagePath != null) {
+      wallData["wallMeasurementphoto"] = {
+        "imagePath": aiImagePath,
+        "uploadedAt": "",
+        "serverUrl": "",
+        "isAIImage": true,
+      };
+    } else {
+      showCustomSnackBar(
+        message: 'Failed to create and save the wall AI image.',
+      );
+    }
+    if (dxfPath != null) {
+      wallData["wallDXFFile"] = {
+        "filePath": dxfPath,
+        "uploadedAt": "",
+        "serverUrl": "",
+      };
+    } else {
+      showCustomSnackBar(message: 'Failed to create and save the DXF file.');
+    }
+    wallData["isCompleted"] = aiImagePath != null && dxfPath != null;
+    await updateWallData(id: wallData["mobilewallcode"], wall: wallData);
+    state = state.copywith(status: ApiStatus.initial);
+  }
+
+  Future<void> addObject({
+    required String id,
+    required Map<String, dynamic> object,
+  }) async {
+    state = state.copywith(status: ApiStatus.loading);
+    final storeResult = await repository.storeObjectLocally(
+      id: id,
+      object: object,
+    );
+    storeResult.fold(
+      (failure) {
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to store object with ID : $id',
+        );
+        state = state.copywith(status: ApiStatus.error);
+      },
+      (_) {
+        state = state.copywith(status: ApiStatus.success);
+      },
+    );
+  }
+
+  Future<void> deleteObject({
+    required Map<String, dynamic> object,
+    required Map<String, dynamic> wallData,
+  }) async {
+    state = state.copywith(status: ApiStatus.loading);
+    final storeResult = await repository.deleteLocalObject(
+      object["mobileobstaclecode"],
+    );
+    await storeResult.fold(
+      (failure) {
+        showCustomSnackBar(
+          message:
+              failure.message ??
+              'Failed to delete object with ID : ${object["mobileobstaclecode"]}',
+        );
+        state = state.copywith(status: ApiStatus.error);
+      },
+      (_) async {
+        List<String> objectIds = wallData["objectIDs"];
+        objectIds.remove(object["mobileobstaclecode"]);
+        wallData["objectIDs"] = objectIds;
+        await updateWallData(id: wallData["mobilewallcode"], wall: wallData);
+        state = state.copywith(status: ApiStatus.success);
+      },
+    );
+  }
+
+  void getObjectsByIds(List<String> ids) {
+    final storeResult = repository.getLocalObjectsByObjectIds(ids);
+    storeResult.fold(
+      (failure) {
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to get objects data',
+        );
+      },
+      (data) {
+        state = state.copywith(objects: data);
       },
     );
   }
@@ -100,6 +313,16 @@ class WallStateNotifier extends StateNotifier<WallState> {
     }
   }
 
+  Future<String?> pickObjectImage() async {
+    try {
+      final String? imagePath = await picker.pickAndSaveImage();
+      return imagePath;
+    } catch (e) {
+      showCustomSnackBar(message: e.toString());
+      return null;
+    }
+  }
+
   Future<void> deleteImage(int index) async {
     try {
       List<Map<String, dynamic>> images = List<Map<String, dynamic>>.from(
@@ -116,7 +339,18 @@ class WallStateNotifier extends StateNotifier<WallState> {
     }
   }
 
-  void goToAddObjectPage() {
+  Future<void> deleteObjectImage(String path) async {
+    try {
+      final File file = File(path);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (e) {
+      showCustomSnackBar(message: e.toString());
+    }
+  }
+
+  void goToAddObjectPage(Map<String, dynamic> wallData) {
     final double? area = state.area;
     if (area == null || area <= 0.0) {
       showCustomSnackBar(
@@ -124,7 +358,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
       );
       return;
     }
-    Head.to(AppPages.addWallObject);
+    Head.to(AppPages.addWallObject, arguments: wallData);
   }
 }
 

@@ -52,14 +52,13 @@ class WallPageState extends ConsumerState<WallPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(wallProvider);
     final notifier = ref.read(wallProvider.notifier);
-    CustomLogger.pP(widget.wallData);
     return Scaffold(
       appBar: CustomAppBar(
         showBackButton: true,
         actions: [
           TextButton(
             style: TextButton.styleFrom(foregroundColor: ColorsConst.primary),
-            onPressed: () {
+            onPressed: () async {
               if (_wallKey.currentState?.validate() ?? false) {
                 if (state.wallImages.isEmpty) {
                   showCustomSnackBar(
@@ -75,8 +74,7 @@ class WallPageState extends ConsumerState<WallPage> {
                 updatedWall["wallHeight"] = state.height;
                 updatedWall["wallWidth"] = state.width;
                 updatedWall["wallAreaSqft"] = state.area;
-                CustomLogger.pP(updatedWall);
-                notifier.updateWallData(
+                await notifier.updateWallData(
                   id: updatedWall["mobilewallcode"],
                   wall: updatedWall,
                 );
@@ -90,7 +88,7 @@ class WallPageState extends ConsumerState<WallPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
+        onPressed: () async {
           if (_wallKey.currentState?.validate() ?? false) {
             if (state.wallImages.isEmpty) {
               showCustomSnackBar(
@@ -99,7 +97,18 @@ class WallPageState extends ConsumerState<WallPage> {
               );
               return;
             }
-            notifier.goToAddObjectPage();
+            final Map<String, dynamic> updatedWall = widget.wallData;
+            updatedWall["wallCondition"] = remarkController.text;
+            updatedWall["wallExecution"] = state.isExecutable;
+            updatedWall["wallPhoto"] = state.wallImages;
+            updatedWall["wallHeight"] = state.height;
+            updatedWall["wallWidth"] = state.width;
+            updatedWall["wallAreaSqft"] = state.area;
+            await notifier.updateWallData(
+              id: updatedWall["mobilewallcode"],
+              wall: updatedWall,
+            );
+            notifier.goToAddObjectPage(updatedWall);
           }
         },
         backgroundColor: ColorsConst.primary,

@@ -7,4 +7,12 @@ abstract class WallRepository {
     required String id,
     required Map<String, dynamic> wall,
   });
+  Either<Failure, List<Map<String, dynamic>>> getLocalObjectsByObjectIds(
+    List<String> ids,
+  );
+  Future<Either<Failure, void>> storeObjectLocally({
+    required String id,
+    required Map<String, dynamic> object,
+  });
+  Future<Either<Failure, void>> deleteLocalObject(String id);
 }

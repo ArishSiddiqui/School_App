@@ -74,7 +74,8 @@ class AppRoutes {
       ),
       AppPages.addWallObject => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => const AddObjectPage(),
+        builder: (BuildContext context) =>
+            AddObjectPage(wallData: settings.arguments as Map<String, dynamic>),
       ),
       AppPages.preReccePlan => MaterialPageRoute(
         settings: settings,

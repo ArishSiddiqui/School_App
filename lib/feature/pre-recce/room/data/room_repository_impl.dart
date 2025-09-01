@@ -68,7 +68,7 @@ class RoomRepositoryImpl implements RoomRepository {
       final response = localDataSource.getRoomsBySchoolID(schoolID);
       return Right(response);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(LocalDBFailure(e.toString()));
     }
   }
 
@@ -80,7 +80,7 @@ class RoomRepositoryImpl implements RoomRepository {
       final response = localDataSource.getWallByWallIds(ids);
       return Right(response);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(LocalDBFailure(e.toString()));
     }
   }
 
@@ -90,7 +90,7 @@ class RoomRepositoryImpl implements RoomRepository {
       await localDataSource.deleteRoom(id);
       return const Right(null);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(LocalDBFailure(e.toString()));
     }
   }
 
@@ -100,7 +100,7 @@ class RoomRepositoryImpl implements RoomRepository {
       await localDataSource.deleteWall(id);
       return const Right(null);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(LocalDBFailure(e.toString()));
     }
   }
 
@@ -113,7 +113,7 @@ class RoomRepositoryImpl implements RoomRepository {
       await localDataSource.storeRoom(id: id, room: room);
       return const Right(null);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(LocalDBFailure(e.toString()));
     }
   }
 
@@ -126,7 +126,7 @@ class RoomRepositoryImpl implements RoomRepository {
       await localDataSource.storeWall(id: id, wall: wall);
       return const Right(null);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(LocalDBFailure(e.toString()));
     }
   }
 }
