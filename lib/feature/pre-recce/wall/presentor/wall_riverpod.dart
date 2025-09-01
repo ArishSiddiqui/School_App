@@ -95,9 +95,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
       await imgFile.writeAsBytes(pngBytes);
       return filePath;
     } catch (e) {
-      showCustomSnackBar(
-          message: e.toString(),
-        );
+      showCustomSnackBar(message: e.toString());
       return null;
     }
   }
