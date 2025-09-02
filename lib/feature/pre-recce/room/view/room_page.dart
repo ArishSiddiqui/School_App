@@ -8,9 +8,8 @@ import '../presentor/room_riverpod.dart';
 import 'widgets/widgets.dart';
 
 class RoomPage extends ConsumerStatefulWidget {
-  final int schoolID;
-  final String schoolName;
-  const RoomPage({required this.schoolID, required this.schoolName, super.key});
+  final Map<String, dynamic> school;
+  const RoomPage({required this.school, super.key});
 
   @override
   ConsumerState<RoomPage> createState() => _RoomPageState();
@@ -21,8 +20,9 @@ class _RoomPageState extends ConsumerState<RoomPage> {
   initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) =>
-          ref.read(roomProvider.notifier).getRoomsBySchoolID(widget.schoolID),
+      (_) => ref
+          .read(roomProvider.notifier)
+          .getRoomsBySchoolID(widget.school["schoolId"]),
     );
   }
 
@@ -40,7 +40,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
-        child: AddRoomForm(schoolID: widget.schoolID, room: room),
+        child: AddRoomForm(schoolID: widget.school["schoolId"], room: room),
       ),
     );
   }
@@ -83,11 +83,14 @@ class _RoomPageState extends ConsumerState<RoomPage> {
                       await notifier.deleteRoom(
                         state.rooms[index]["mobileroomcode"],
                       );
-                      notifier.getRoomsBySchoolID(widget.schoolID);
+                      notifier.getRoomsBySchoolID(widget.school["schoolId"]);
                     },
                     onEditTap: () =>
                         showAddRoomBottomSheet(room: state.rooms[index]),
-                    onUploadTap: () {},
+                    onUploadTap: () => notifier.postCompleteData(
+                      roomID: state.rooms[index]["mobileroomcode"],
+                      schoolData: widget.school,
+                    ),
                   );
                 },
                 separatorBuilder: (_, __) =>

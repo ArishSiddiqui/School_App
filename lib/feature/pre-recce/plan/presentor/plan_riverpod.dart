@@ -11,13 +11,10 @@ class PlanStateNotifier extends StateNotifier<PlanState> {
   final PlanRepository repository;
   PlanStateNotifier({required this.repository}) : super(const PlanState());
 
-  void goToRoomPage({required int schoolID, required String schoolName}) {
+  void goToRoomPage({required Map<String, dynamic> school}) {
     Head.to(
       AppPages.preRecceRoom,
-      arguments: PreRecceRoomPageData(
-        schoolID: schoolID,
-        schoolName: schoolName,
-      ),
+      arguments: PreRecceRoomPageData(school: school),
     );
   }
 

@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,23 +78,16 @@ class WallStateNotifier extends StateNotifier<WallState> {
       // Find the RenderRepaintBoundary
       RenderRepaintBoundary boundary =
           widgetKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-
       // Convert to image
       ui.Image image = await boundary.toImage(pixelRatio: 3.0);
       ByteData? byteData = await image.toByteData(
         format: ui.ImageByteFormat.png,
       );
       Uint8List pngBytes = byteData!.buffer.asUint8List();
-
-      String filePath =
-          '${AppConst.appStoragePath}/Images/${"CI_AI_${DateTime.now().toUniqueID()}"}.png';
-
       // Save file
-      File imgFile = File(filePath);
-      await imgFile.writeAsBytes(pngBytes);
-      return filePath;
+      String? imgPath = await picker.saveAIImage(bytes: pngBytes);
+      return imgPath;
     } catch (e) {
-      showCustomSnackBar(message: e.toString());
       return null;
     }
   }
@@ -185,6 +177,20 @@ class WallStateNotifier extends StateNotifier<WallState> {
     required Map<String, dynamic> wallData,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
+    if (wallData["wallMeasurementphoto"]["imagePath"] != null ||
+        wallData["wallMeasurementphoto"]["imagePath"].isNotEmpty) {
+      final File img = File(wallData["wallMeasurementphoto"]["imagePath"]);
+      if (await img.exists()) {
+        await img.delete();
+      }
+    }
+    if (wallData["wallDXFFile"]["filePath"] != null ||
+        wallData["wallDXFFile"]["filePath"].isNotEmpty) {
+      final File dxf = File(wallData["wallDXFFile"]["filePath"]);
+      if (await dxf.exists()) {
+        await dxf.delete();
+      }
+    }
     final String? aiImagePath = await _saveAIImage(widgetKey: widgetKey);
     final String? dxfPath = await _createDXFFile();
     if (aiImagePath != null) {

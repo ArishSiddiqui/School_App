@@ -93,7 +93,7 @@ class AppRoutes {
         builder: (BuildContext context) {
           final PreRecceRoomPageData data =
               settings.arguments as PreRecceRoomPageData;
-          return RoomPage(schoolID: data.schoolID, schoolName: data.schoolName);
+          return RoomPage(school: data.school);
         },
       ),
       AppPages.preRecceRoomDetail => MaterialPageRoute(
@@ -150,11 +150,9 @@ class PreReccePlanPageData {
 }
 
 class PreRecceRoomPageData {
-  final int schoolID;
-  final String schoolName;
+  final Map<String, dynamic> school;
   const PreRecceRoomPageData({
-    required this.schoolID,
-    required this.schoolName,
+    required this.school,
   });
 }
 

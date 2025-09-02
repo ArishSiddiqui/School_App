@@ -117,38 +117,40 @@ class AddObjectPage extends ConsumerWidget {
                                   clipBehavior: Clip.none,
                                   children: [
                                     // Rectangle
-                                    Container(
+                                    RepaintBoundary(
                                       key: aiAreaKey,
-                                      height: scaledHeight,
-                                      width: scaledWidth,
-                                      decoration: const BoxDecoration(
-                                        color: ColorsConst.white,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            offset: Offset(2, 2),
-                                            blurRadius: 4.0,
-                                            spreadRadius: 0.0,
-                                            color: ColorsConst.disabledGrey,
-                                          ),
-                                        ],
-                                      ),
-                                      child: Stack(
-                                        children: state.objects
-                                            .map<Widget>(
-                                              (o) => Positioned(
-                                                left: scale * o["left"],
-                                                bottom: scale * o["bottom"],
-                                                child: Container(
-                                                  color: ColorsConst.black,
-                                                  height: scale * o["height"],
-                                                  width: scale * o["Width"],
+                                      child: Container(
+                                        height: scaledHeight,
+                                        width: scaledWidth,
+                                        decoration: const BoxDecoration(
+                                          color: ColorsConst.white,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              offset: Offset(2, 2),
+                                              blurRadius: 4.0,
+                                              spreadRadius: 0.0,
+                                              color: ColorsConst.disabledGrey,
+                                            ),
+                                          ],
+                                        ),
+                                        child: Stack(
+                                          children: state.objects
+                                              .map<Widget>(
+                                                (o) => Positioned(
+                                                  left: scale * o["left"],
+                                                  bottom: scale * o["bottom"],
+                                                  child: Container(
+                                                    color: ColorsConst.black,
+                                                    height: scale * o["height"],
+                                                    width: scale * o["Width"],
+                                                  ),
                                                 ),
-                                              ),
-                                            )
-                                            .toList(),
+                                              )
+                                              .toList(),
+                                        ),
                                       ),
                                     ),
-
+                            
                                     // --- Width Label ---
                                     Positioned(
                                       top: -20,
@@ -191,7 +193,7 @@ class AddObjectPage extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
-
+                            
                                     // --- Height Label ---
                                     Positioned(
                                       left: -20,

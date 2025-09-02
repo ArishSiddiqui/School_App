@@ -1,6 +1,9 @@
+import 'package:can_image/core/error/exceptions.dart';
+
 import '../../../../config/local_storage/app_local_prefs.dart';
 
 abstract class RoomLocalDataSource {
+  Map<String, dynamic> getRoomByRoomID(String roomID);
   List<Map<String, dynamic>> getRoomsBySchoolID(int shoolID);
   List<Map<String, dynamic>> getWallByWallIds(List<String> ids);
   Future<void> deleteRoom(String id);
@@ -19,6 +22,16 @@ class RoomLocalDataSourceImpl implements RoomLocalDataSource {
   final AppLocalPrefs roomDBPref;
   final AppLocalPrefs wallDBPref;
   RoomLocalDataSourceImpl({required this.roomDBPref, required this.wallDBPref});
+  @override
+  Map<String, dynamic> getRoomByRoomID(String roomID) {
+    final Map<String, dynamic>? room = roomDBPref.read(roomID);
+    if (room != null) {
+      return room;
+    } else {
+      throw LocalDBException("Failed to find room with id: $roomID");
+    }
+  }
+
   @override
   List<Map<String, dynamic>> getRoomsBySchoolID(int schoolID) {
     List<Map<String, dynamic>> allRooms = [];

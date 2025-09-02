@@ -62,7 +62,10 @@ Future<void> init() async {
   sl.registerFactory(() => VerfiyOtpStateNotifier(repository: sl()));
   sl.registerFactory(() => ProjectStateNotifier(repository: sl()));
   sl.registerFactory(() => PlanStateNotifier(repository: sl()));
-  sl.registerFactory(() => RoomStateNotifier(repository: sl(), picker: sl()));
+  sl.registerFactory(
+    () =>
+        RoomStateNotifier(repository: sl(), wallRepository: sl(), picker: sl()),
+  );
   sl.registerFactory(() => WallStateNotifier(repository: sl(), picker: sl()));
   sl.registerFactory(
     () => SplashStateNotifier(userDBPref: sl(instanceName: userBox)),
@@ -104,7 +107,7 @@ Future<void> init() async {
 
   sl.registerLazySingleton<RoomRepository>(
     () => RoomRepositoryImpl(
-      // dataSource: sl(),
+      dataSource: sl(),
       localDataSource: sl(),
     ),
   );

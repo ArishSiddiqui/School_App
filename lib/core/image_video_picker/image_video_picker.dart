@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -190,6 +191,25 @@ class ImageVideoPicker {
       final String newPath = "${directory.path}/$fileName";
       File file = File(newPath);
       await file.writeAsString(content);
+      return newPath;
+    } else {
+      showCustomSnackBar(message: 'Please allow permission to save DXF files.');
+      return null;
+    }
+  }
+
+  Future<String?> saveAIImage({required Uint8List bytes}) async {
+    if (await _requestStoragePermission()) {
+      final Directory directory = Directory(
+        "${AppConst.appStoragePath}/Images",
+      );
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+      final String fileName = "CI_AI_${DateTime.now().toUniqueID()}.png";
+      final String newPath = "${directory.path}/$fileName";
+      File file = File(newPath);
+      await file.writeAsBytes(bytes);
       return newPath;
     } else {
       showCustomSnackBar(message: 'Please allow permission to save DXF files.');

@@ -2,8 +2,15 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/error/failure.dart';
 
 abstract class RoomRepository {
-  // Future<Either<Failure, Map<String, dynamic>>> getProjects(String userId);
-  // Future<Either<Failure, Map<String, dynamic>>> getPlans(String userId);
+  Future<Either<Failure, Map<String, dynamic>>> uploadVideo({
+    required String path,
+    required Map<String, dynamic> postData,
+  });
+  Future<Either<Failure, Map<String, dynamic>>> uploadImage({
+    required String path,
+    required Map<String, dynamic> postData,
+  });
+  Either<Failure, Map<String, dynamic>> getLocalRoomByRoomId(String roomID);
   Either<Failure, List<Map<String, dynamic>>> getLocalRoomsBySchoolId(
     int schoolID,
   );
