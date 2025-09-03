@@ -27,7 +27,7 @@ extension DateExtension on DateTime {
 
   /// Get Date as [UserID_Day-Month-Year_hour_min_sec_microsec]
   String toUniqueID() {
-    return "${tempUserID}_$day-$month-${year}_${hour}_${minute}_${second}_$microsecond";
+    return "${userID}_$day-$month-${year}_${hour}_${minute}_${second}_$microsecond";
   }
 
   String _getDaySuffix(int day) {
