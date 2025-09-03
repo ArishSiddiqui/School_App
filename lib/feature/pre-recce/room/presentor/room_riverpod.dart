@@ -284,7 +284,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         (apiData) async {
           final String uploadedAt = DateTime.now().toIso8601String();
           object["obstacleimage"]["uploadedAt"] = uploadedAt;
-          // object["obstacleimage"]["serverUrl"] = apiData;
+          object["obstacleimage"]["serverUrl"] =
+              (apiData["data"] as List).first;
           await wallRepository.storeObjectLocally(id: objectID, object: object);
         },
       );
@@ -325,7 +326,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         (wallDXFData) async {
           final String uploadedAt = DateTime.now().toIso8601String();
           wall["wallDXFFile"]["uploadedAt"] = uploadedAt;
-          // wall["wallDXFFile"]["serverUrl"] = wallDXFData;
+          wall["wallDXFFile"]["serverUrl"] =
+              (wallDXFData["data"] as List).first;
           await repository.storeWallLocally(id: wallID, wall: wall);
         },
       );
@@ -355,7 +357,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         (measurementData) async {
           final String uploadedAt = DateTime.now().toIso8601String();
           wall["wallMeasurementphoto"]["uploadedAt"] = uploadedAt;
-          // wall["wallMeasurementphoto"]["serverUrl"] = measurementData;
+          wall["wallMeasurementphoto"]["serverUrl"] =
+              (measurementData["data"] as List).first;
           await repository.storeWallLocally(id: wallID, wall: wall);
         },
       );
@@ -366,9 +369,9 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
       );
     }
     // Uploading Wall Images and Updating server url
-    List<Map<String, dynamic>> wallImages = List<Map<String, dynamic>>.from(
-      wall["wallPhoto"],
-    );
+    List<Map<String, dynamic>> wallImages = (wall["wallPhoto"] as List)
+        .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
+        .toList();
     for (int i = 0; i < wallImages.length; i++) {
       final String imagePath = wallImages[i]["imagePath"] ?? '';
       final String imageServerUrl = wallImages[i]["serverUrl"] ?? '';
@@ -388,7 +391,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           (wallImageData) async {
             final String uploadedAt = DateTime.now().toIso8601String();
             wallImages[i]["uploadedAt"] = uploadedAt;
-            // wallImages[i]["serverUrl"] = wallImageData;
+            wallImages[i]["serverUrl"] = (wallImageData["data"] as List).first;
             wall["wallPhoto"] = wallImages;
             await repository.storeWallLocally(id: wallID, wall: wall);
           },
@@ -459,7 +462,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
             (roomVidData) async {
               final String uploadedAt = DateTime.now().toIso8601String();
               room["uploadedAt"] = uploadedAt;
-              // roomData["serverUrl"] = uploadedAt;
+              room["serverUrl"] = (roomVidData["data"] as List).first;
               await repository.storeRoomLocally(
                 id: room["mobileroomcode"],
                 room: room,

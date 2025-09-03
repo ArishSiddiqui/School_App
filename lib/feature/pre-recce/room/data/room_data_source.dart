@@ -23,7 +23,7 @@ class RoomDataSourceImpl implements RoomDataSource {
     required Map<String, dynamic> postData,
   }) async {
     Map<String, dynamic> formData = {
-      'files': [
+      'File': [
         await MultipartFile.fromFile(path, filename: path.split("/").last),
       ],
     };
@@ -53,7 +53,7 @@ class RoomDataSourceImpl implements RoomDataSource {
     required Map<String, dynamic> postData,
   }) async {
     Map<String, dynamic> formData = {
-      'files': [
+      'File': [
         await MultipartFile.fromFile(path, filename: path.split("/").last),
       ],
     };
