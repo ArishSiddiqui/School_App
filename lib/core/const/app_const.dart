@@ -28,7 +28,6 @@ const String preRecceRoomBox = "preRecceRoomBox";
 const String preRecceObjectBox = "preRecceObjectBox";
 const String userLanguage = "userLanguage";
 const String userDataKey = "userData";
-const String tempUserID = "12";
 
 class AppConst {
   AppConst._();
