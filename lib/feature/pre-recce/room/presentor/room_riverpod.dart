@@ -7,7 +7,6 @@ import 'package:video_compress/video_compress.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
-import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -264,39 +263,166 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
 
   /// Method to uploading complete data to Server
 
-  Future<void> _uploadFiles({
-    required Map<String, dynamic> roomData,
-    required Map<String, dynamic> schoolData,
+  Future<void> _uploadAndUpdateObjectFiles({
+    required Map<String, dynamic> object,
+    required Map<String, dynamic> postData,
   }) async {
-    Map<String, dynamic> postData = {
-      'SchoolCode': schoolData["schoolCode"],
-      'PlanId': schoolData["planId"],
-      'ProjectCode': schoolData["projectCode"],
-      'UserId': tempUserID,
-      'RoomCode': roomData["mobileroomcode"],
-      'ProjectId': schoolData["projectId"],
-    };
-    if (roomData["serverUrl"] == null || roomData["serverUrl"].isEmpty) {
-      final result = await repository.uploadVideo(
-        path: roomData["serverUrl"],
+    final String objectID = object["mobileobstaclecode"];
+    final String objectFilePath = object["obstacleimage"]?["imagePath"] ?? '';
+    final String objectServerUrl = object["obstacleimage"]?["serverUrl"] ?? '';
+    if (objectServerUrl.isEmpty && objectFilePath.isNotEmpty) {
+      final imageResult = await repository.uploadImage(
+        path: objectFilePath,
         postData: postData,
       );
-      result.fold(
+      await imageResult.fold(
         (failure) {
           showCustomSnackBar(
-            message: failure.message ?? 'Failed to upload video',
+            message: failure.message ?? 'Failed to upload object image',
           );
         },
-        (data) {
+        (apiData) async {
           final String uploadedAt = DateTime.now().toIso8601String();
-          roomData["uploadedAt"] = uploadedAt;
-          // roomData["serverUrl"] = uploadedAt;
+          object["obstacleimage"]["uploadedAt"] = uploadedAt;
+          // object["obstacleimage"]["serverUrl"] = apiData;
+          await wallRepository.storeObjectLocally(id: objectID, object: object);
         },
       );
+    } else {
+      showCustomSnackBar(message: 'Please uploqad object image');
     }
   }
 
-  Future<void> _uploadFilesAndUpdate({
+  Future<void> _uploadAndUpdateWallFiles({
+    required Map<String, dynamic> wall,
+    required Map<String, dynamic> schoolData,
+    required String roomCode,
+  }) async {
+    final Map<String, dynamic> wallPostData = {
+      'SchoolCode': schoolData["schoolCode"],
+      'PlanId': schoolData["planId"],
+      'ProjectCode': schoolData["projectCode"],
+      'UserId': userID,
+      'RoomCode': roomCode,
+      'ProjectId': schoolData["projectId"],
+      'WallCode': wall["mobilewallcode"],
+    };
+    final String wallID = wall["mobilewallcode"];
+    // Uploading DXF File and Updating server url
+    final String dxfFilePath = wall["wallDXFFile"]?["filePath"] ?? '';
+    final String dxfServerUrl = wall["wallDXFFile"]?["serverUrl"] ?? '';
+    if (dxfServerUrl.isEmpty && dxfFilePath.isNotEmpty) {
+      final wallDxfResult = await repository.uploadImage(
+        path: dxfFilePath,
+        postData: wallPostData,
+      );
+      await wallDxfResult.fold(
+        (dxfFailure) {
+          showCustomSnackBar(
+            message: dxfFailure.message ?? 'Failed to upload DXF File',
+          );
+        },
+        (wallDXFData) async {
+          final String uploadedAt = DateTime.now().toIso8601String();
+          wall["wallDXFFile"]["uploadedAt"] = uploadedAt;
+          // wall["wallDXFFile"]["serverUrl"] = wallDXFData;
+          await repository.storeWallLocally(id: wallID, wall: wall);
+        },
+      );
+    } else {
+      showCustomSnackBar(
+        message: 'DXF File not created for ${wall["wallDirection"]} wall',
+      );
+    }
+    // Uploading Measurement File and Updating server url
+    final String measurementFilePath =
+        wall["wallMeasurementphoto"]?["imagePath"] ?? '';
+    final String measurementServerUrl =
+        wall["wallMeasurementphoto"]?["serverUrl"] ?? '';
+    if (measurementServerUrl.isEmpty && measurementFilePath.isNotEmpty) {
+      final measurementResult = await repository.uploadImage(
+        path: measurementFilePath,
+        postData: wallPostData,
+      );
+      await measurementResult.fold(
+        (measurementFailure) {
+          showCustomSnackBar(
+            message:
+                measurementFailure.message ??
+                'Failed to upload measurement image',
+          );
+        },
+        (measurementData) async {
+          final String uploadedAt = DateTime.now().toIso8601String();
+          wall["wallMeasurementphoto"]["uploadedAt"] = uploadedAt;
+          // wall["wallMeasurementphoto"]["serverUrl"] = measurementData;
+          await repository.storeWallLocally(id: wallID, wall: wall);
+        },
+      );
+    } else {
+      showCustomSnackBar(
+        message:
+            'Measurement image not found for ${wall["wallDirection"]} wall',
+      );
+    }
+    // Uploading Wall Images and Updating server url
+    List<Map<String, dynamic>> wallImages = List<Map<String, dynamic>>.from(
+      wall["wallPhoto"],
+    );
+    for (int i = 0; i < wallImages.length; i++) {
+      final String imagePath = wallImages[i]["imagePath"] ?? '';
+      final String imageServerUrl = wallImages[i]["serverUrl"] ?? '';
+      if (imageServerUrl.isEmpty && imagePath.isNotEmpty) {
+        final wallImageResult = await repository.uploadImage(
+          path: imagePath,
+          postData: wallPostData,
+        );
+        await wallImageResult.fold(
+          (wallImageFailure) {
+            showCustomSnackBar(
+              message:
+                  wallImageFailure.message ??
+                  'Failed to upload measurement image',
+            );
+          },
+          (wallImageData) async {
+            final String uploadedAt = DateTime.now().toIso8601String();
+            wallImages[i]["uploadedAt"] = uploadedAt;
+            // wallImages[i]["serverUrl"] = wallImageData;
+            wall["wallPhoto"] = wallImages;
+            await repository.storeWallLocally(id: wallID, wall: wall);
+          },
+        );
+      } else {
+        showCustomSnackBar(message: 'Wall image not found at index ${i + 1}');
+      }
+    }
+    // Uploading objects images
+    final objectResult = wallRepository.getLocalObjectsByObjectIds(
+      List<String>.from(wall["objectIDs"]),
+    );
+    await objectResult.fold(
+      (wallFailure) {
+        showCustomSnackBar(
+          message: wallFailure.message ?? 'Failed to get wall objects',
+        );
+      },
+      (objects) async {
+        if (objects.any((w) => !w["isCompleted"])) {
+          showCustomSnackBar(message: "All object details are not completed");
+          return;
+        }
+        for (Map<String, dynamic> object in objects) {
+          await _uploadAndUpdateObjectFiles(
+            object: object,
+            postData: wallPostData,
+          );
+        }
+      },
+    );
+  }
+
+  Future<void> _uploadAndUpdateRoomFiles({
     required String roomID,
     required Map<String, dynamic> schoolData,
   }) async {
@@ -316,7 +442,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
             'SchoolCode': schoolData["schoolCode"],
             'PlanId': schoolData["planId"],
             'ProjectCode': schoolData["projectCode"],
-            'UserId': tempUserID,
+            'UserId': userID,
             'RoomCode': room["mobileroomcode"],
             'ProjectId': schoolData["projectId"],
           };
@@ -351,22 +477,16 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
             );
           },
           (walls) async {
+            if (walls.any((w) => !w["isCompleted"])) {
+              showCustomSnackBar(message: "All wall details are not completed");
+              return;
+            }
             for (Map<String, dynamic> wall in walls) {
-              if (wall["wallDXFFile"]["serverUrl"] == null ||
-                  wall["wallDXFFile"]["serverUrl"].isEmpty) {
-                final Map<String, dynamic> postData = {
-                  'SchoolCode': schoolData["schoolCode"],
-                  'PlanId': schoolData["planId"],
-                  'ProjectCode': schoolData["projectCode"],
-                  'UserId': tempUserID,
-                  'RoomCode': room["mobileroomcode"],
-                  'ProjectId': schoolData["projectId"],
-                };
-                // final wallImgResult = await repository.uploadImage(
-                //   // path: path,
-                //   postData: postData,
-                // );
-              }
+              await _uploadAndUpdateWallFiles(
+                wall: wall,
+                schoolData: schoolData,
+                roomCode: room["mobileroomcode"],
+              );
             }
           },
         );
@@ -378,7 +498,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     required String roomID,
     required Map<String, dynamic> schoolData,
   }) async {
-    CustomLogger.pP(schoolData);
+    await _uploadAndUpdateRoomFiles(roomID: roomID, schoolData: schoolData);
     Map<String, dynamic> completeData = {};
     bool hasError = false;
     final storeResult = repository.getLocalRoomByRoomId(roomID);
