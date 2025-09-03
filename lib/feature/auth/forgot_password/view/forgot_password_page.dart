@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/const/asset_const.dart';
 import '../../../../core/extensions/custom_extensions.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
@@ -44,27 +45,51 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       SizedBox(height: screenHeight! * 0.15),
-                      const Text(
-                        'Forgot password?',
-                        style: TextStyle(
-                          fontSize: 24.0,
-                          fontWeight: FontWeight.w600,
-                          color: ColorsConst.black,
-                        ),
-                      ),
-                      const SizedBox(height: 12.0),
-                      const Text(
-                        'No worries, you can reset from here.',
-                        style: TextStyle(
-                          fontSize: 16.0,
-                          color: ColorsConst.textGrey2,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                "Forgot\nPassword",
+                                style: TextStyle(
+                                  fontSize: 30.0,
+                                  fontWeight: FontWeight.w600,
+                                  color: ColorsConst.black,
+                                ),
+                              ),
+                              const SizedBox(height: 12.0),
+                              const Text(
+                                'No Worries, you can\nreset from here.',
+                                style: TextStyle(
+                                  fontSize: 20.0,
+                                  color: ColorsConst.violet,
+                                ),
+                              ),
+                              const SizedBox(height: 8.0),
+                              Container(
+                                height: 3,
+                                width: 50,
+                                color: ColorsConst.violet, // underline bar
+                              ),
+                            ],
+                          ),
+
+                          Image.asset(
+                            AssetImages.forget,
+                            height: 150,
+                            width: 150,
+                            fit: BoxFit.contain,
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 45.0),
                       CustomTextField(
                         controller: mobileNoController,
-                        label: 'Mobile number',
-                        hint: "Enter your mobile number",
+                        label: 'Phone Number',
+                        hint: "+91 | Enter Phone Number here",
                         keyboardType: TextInputType.phone,
                         inputFormatter: [
                           LengthLimitingTextInputFormatter(10),
@@ -83,32 +108,22 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                       const SizedBox(height: 20.0),
                       CustomButton(
                         disable: state.status == ApiStatus.loading,
-                        name: 'Reset password',
+                        name: 'Reset Password',
                         onTap: () {
-                          if (forgotPasswordKey.currentState?.validate() ??
-                              false) {
+                          if (forgotPasswordKey.currentState?.validate() ?? false) {
                             notifier.goToOtp(mobileNoController.text);
                           }
                         },
                       ),
-                      const SizedBox(height: 35.0),
-                      TextButton.icon(
-                        onPressed: state.status == ApiStatus.loading
-                            ? null
-                            : () => Head.offAll(AppPages.login),
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          size: 20.0,
-                          color: ColorsConst.iconGrey,
-                        ),
-                        label: const Text(
-                          "Back to log in",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: ColorsConst.textGrey2,
-                          ),
-                        ),
+                      const SizedBox(height: 10.0),
+                      CustomButton(
+                        disable: state.status == ApiStatus.loading,
+                        name: 'Back to Login',
+                        variant: ButtonVariant.outlined,
+                        onTap: () => Head.offAll(AppPages.login),
                       ),
+
+
                     ],
                   );
                 },

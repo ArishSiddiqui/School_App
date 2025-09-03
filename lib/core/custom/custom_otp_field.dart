@@ -44,8 +44,8 @@ class _CustomOtpFieldState extends State<CustomOtpField> {
       borderRadius: BorderRadius.circular(10.0),
       borderSide: BorderSide(
         color: widget.hasError
-            ? ColorsConst.warningRed
-            : widget.borderColor ?? ColorsConst.borderGrey,
+            ? ColorsConst.textGrey
+            : widget.borderColor ?? ColorsConst.violet,
       ),
     );
     // print("Initial value: ${widget.initialValue}");
@@ -101,10 +101,11 @@ class _CustomOtpFieldState extends State<CustomOtpField> {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(widget.otpLength, (index) {
         return Flexible(
           child: Padding(
-            padding: const EdgeInsets.only(right: 8.0),
+            padding: EdgeInsets.only(right: index == widget.otpLength - 1 ? 0 : 25),
             child: SizedBox(
               width: 64,
               // height: 64,
@@ -161,7 +162,7 @@ class _CustomOtpFieldState extends State<CustomOtpField> {
                 style: const TextStyle(
                   fontSize: 36.0,
                   fontWeight: FontWeight.w500,
-                  color: ColorsConst.primary,
+                  color: ColorsConst.textGrey2,
                 ),
 
                 decoration: InputDecoration(

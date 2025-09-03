@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/const/asset_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../presentor/set_password_riverpod.dart';
@@ -44,18 +45,51 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       SizedBox(height: screenHeight! * 0.15),
-                      const Text(
-                        'Set new password?',
-                        style: TextStyle(
-                          fontSize: 24.0,
-                          fontWeight: FontWeight.w600,
-                          color: ColorsConst.black,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                "Set new\nPassword",
+                                style: TextStyle(
+                                  fontSize: 30.0,
+                                  fontWeight: FontWeight.w600,
+                                  color: ColorsConst.black,
+                                ),
+                              ),
+                              const SizedBox(height: 12.0),
+                              const Text(
+                                'No Worries, you can\nreset from here.',
+                                style: TextStyle(
+                                  fontSize: 20.0,
+                                  color: ColorsConst.violet,
+                                ),
+                              ),
+                              const SizedBox(height: 8.0),
+                              Container(
+                                height: 3,
+                                width: 50,
+                                color: ColorsConst.violet, // underline bar
+                              ),
+                            ],
+                          ),
+
+                          Image.asset(
+                            AssetImages.SetPassword,
+                            height: 150,
+                            width: 150,
+                            fit: BoxFit.contain,
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 45.0),
                       CustomTextField(
                         controller: passwordController1,
-                        label: 'Password',
+                        label: ' New Password',
+                        hint: "Enter Password here",
                         isPasswordField: true,
                         onChanged: (val) =>
                             notifier.updateIsCorrectPassword(val.length >= 8),
@@ -72,7 +106,8 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                       const SizedBox(height: 16.0),
                       CustomTextField(
                         controller: passwordController2,
-                        label: 'Confirm Password',
+                        label: 'Confirm New Password',
+                        hint: "Re-enter Password Here ",
                         isPasswordField: true,
                         validator: (val) {
                           if (val == null || val.isEmpty) {
@@ -92,8 +127,8 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                               Icons.check_circle_rounded,
                               size: 22.0,
                               color: state.isCorrectPassword
-                                  ? ColorsConst.coolGreen
-                                  : ColorsConst.iconGrey,
+                                  ? ColorsConst.violet
+                                  : ColorsConst.violet,
                             ),
                             const SizedBox(width: 8.0),
                             const Expanded(
@@ -117,21 +152,11 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                           }
                         },
                       ),
-                      const SizedBox(height: 35.0),
-                      TextButton.icon(
-                        onPressed: () => Head.offAll(AppPages.login),
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          size: 20.0,
-                          color: ColorsConst.iconGrey,
-                        ),
-                        label: const Text(
-                          "Back to log in",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: ColorsConst.textGrey2,
-                          ),
-                        ),
+                      const SizedBox(height: 8.0),
+                      CustomButton(
+                        name: "Back to login",
+                        variant: ButtonVariant.outlined, // outlined style looks closer to your design
+                        onTap: () => Head.offAll(AppPages.login),
                       ),
                     ],
                   );

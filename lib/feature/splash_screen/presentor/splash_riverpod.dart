@@ -21,7 +21,8 @@ class SplashStateNotifier extends StateNotifier<void> {
       Head.off(AppPages.language);
       return;
     }
-    Head.offAll(AppPages.home);
+   Head.offAll(AppPages.home,
+    );
   }
 }
 

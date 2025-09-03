@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/const/asset_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../presentor/verify_otp_riverpod.dart';
@@ -46,89 +47,130 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                   final state = ref.watch(verfiyOtpProvider);
                   final notifier = ref.read(verfiyOtpProvider.notifier);
                   return Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start, //
                     children: [
                       SizedBox(height: screenHeight! * 0.15),
-                      const Text(
-                        'Check your phone number',
-                        style: TextStyle(
-                          fontSize: 24.0,
-                          fontWeight: FontWeight.w600,
-                          color: ColorsConst.black,
-                        ),
-                      ),
-                      const SizedBox(height: 12.0),
-                      Text(
-                        'A verification code has been sent to\n${widget.mobileNo}.',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 16.0,
-                          color: ColorsConst.textGrey2,
-                        ),
-                      ),
-                      const SizedBox(height: 24.0),
-                      CustomOtpField(
-                        controller: otpController,
-                        onChanged: (value) {
-                          notifier.udateCanVerify(value.length == 4);
-                        },
-                      ),
-                      const SizedBox(height: 20.0),
-                      CustomButton(
-                        disable:
-                            state.status == ApiStatus.loading ||
-                            !state.canVerify,
-                        name: 'Verify OTP',
-                        onTap: () => notifier.goToResetPassword(
-                          otp: otpController.text,
-                          userId: widget.userID,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 35.0),
-                        child: RichText(
-                          text: TextSpan(
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              TextSpan(
-                                text: state.showTimer
-                                    ? "Resend OTP in "
-                                    : 'Didn\'t receive OTP? ',
-                                style: const TextStyle(
-                                  color: ColorsConst.textGrey2,
+                              const Text(
+                                "Forgot\nPassword?",
+                                style: TextStyle(
+                                  fontSize: 30.0,
+                                  fontWeight: FontWeight.w600,
+                                  color: ColorsConst.black,
                                 ),
                               ),
-                              TextSpan(
-                                text: state.showTimer
-                                    ? "${state.seconds < 10 ? "0${state.seconds}" : state.seconds} sec"
-                                    : 'Click to resend',
-                                recognizer: TapGestureRecognizer()
-                                  ..onTap = state.showTimer
-                                      ? null
-                                      : () {
-                                          notifier.startTimer();
-                                        },
+                              const SizedBox(height: 12.0),
+                              Text(
+                                'A verification code\nhas been sent to\n${widget.mobileNo}.',
+                                textAlign: TextAlign.start,
                                 style: const TextStyle(
-                                  color: ColorsConst.primary,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 20.0,
+                                  color: ColorsConst.violet,
                                 ),
+                              ),
+                              const SizedBox(height: 8.0),
+                              Container(
+                                height: 3,
+                                width: 50,
+                                color: ColorsConst.violet, // underline bar
                               ),
                             ],
                           ),
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () => Head.offAll(AppPages.login),
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          size: 20.0,
-                          color: ColorsConst.iconGrey,
-                        ),
-                        label: const Text(
-                          "Back to log in",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: ColorsConst.textGrey2,
+
+                          Image.asset(
+                            AssetImages.otp,
+                            height: 150,
+                            width: 150,
+                            fit: BoxFit.contain,
                           ),
+                        ],
+                      ),
+                      SizedBox(height: 50,),
+                      Center(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start, // 👈 this aligns to start
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 24.0, top: 24.0), // 👈 adjust values
+                              child: const Text(
+                                "Enter OTP",
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 5,),
+                            Center(
+                              child: CustomOtpField(
+                                controller: otpController,
+                                onChanged: (value) {
+                                  notifier.udateCanVerify(value.length == 4);
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 20.0),
+                            CustomButton(
+                              disable:
+                              state.status == ApiStatus.loading ||
+                                  !state.canVerify,
+                              name: 'Verify OTP',
+                              onTap: () => notifier.goToResetPassword(
+                                otp: otpController.text,
+                                userId: widget.userID,
+                              ),
+                            ),
+                            SizedBox(height: 8,),
+                            CustomButton(
+                              name: "Back to login",
+                              variant: ButtonVariant.outlined, // outlined style looks closer to your design
+                              onTap: () => Head.offAll(AppPages.login),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 35.0,
+                              ),
+                              child: Center(
+                                child: RichText(
+                                  textAlign: TextAlign.center,
+                                  text: TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: state.showTimer
+                                            ? "Resend OTP in "
+                                            : 'Didn\'t receive OTP? ',
+                                        style: const TextStyle(
+                                          color: ColorsConst.textGrey2,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: state.showTimer
+                                            ? "${state.seconds < 10 ? "0${state.seconds}" : state.seconds} sec"
+                                            : 'Click to resend',
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = state.showTimer
+                                              ? null
+                                              : () {
+                                            notifier.startTimer();
+                                          },
+                                        style: const TextStyle(
+                                          color: ColorsConst.black,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                          ],
                         ),
                       ),
                     ],
