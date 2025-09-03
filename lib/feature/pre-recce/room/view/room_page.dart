@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/const/app_const.dart';
+import '../../../../core/const/asset_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../presentor/room_riverpod.dart';
@@ -65,10 +66,41 @@ class _RoomPageState extends ConsumerState<RoomPage> {
         child: state.status == ApiStatus.loading
             ? const CustomLoader()
             : state.rooms.isEmpty
-            ? const CustomNoDataWidget(
-                heading: "No rooms found.",
-                message: "Please add a room to continue.",
-              )
+            ? Center(
+          child: Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(height: 24),
+                const Text(
+                  "No rooms Found.",
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  "Please add a room to continue",
+                  style: TextStyle(
+                    fontSize: 20,
+                    color: ColorsConst.violet,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                Image.asset(
+                  AssetImages.room, // your image asset
+                  width: 300,
+                  height: 300,
+                ),
+
+              ],
+            ),
+          ),
+        )
             : ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 16.0),
                 itemCount: state.rooms.length,

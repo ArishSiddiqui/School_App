@@ -6,11 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/const/color_const.dart';
 import '../../../core/appChecker/app_checker.dart';
-// import '../../../core/const/app_const.dart';
+import '../../../core/const/asset_const.dart';
 import '../../../core/const/app_const.dart';
 import '../../../core/custom/custom.dart';
 import 'widgets/widgets.dart';
-// import '../presentor/home_riverpod.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -70,25 +69,37 @@ class _HomePageState extends ConsumerState<HomePage> {
   final List<Map<String, dynamic>> services = [
     {
       "name": "Pre-Recce",
-      "icon": Icons.aspect_ratio_rounded,
+      "image": AssetImages.preRecce,
       "pageName": AppPages.preRecceProject,
+      "color": ColorsConst.lightPink,
     },
     {
       "name": "Execution",
-      "icon": Icons.imagesearch_roller_rounded,
-      // "pageName": ,
+      "image": AssetImages.execution,
+      "color": ColorsConst.veryPale,
     },
     {
       "name": "Post-Recce",
-      "icon": Icons.handyman_rounded,
-      // "pageName": AppPages.home,
+      "image": AssetImages.postRecce,
+      "color": ColorsConst.lightPink,
     },
     {
-      "name": "Others",
-      "icon": Icons.home_repair_service_rounded,
-      // "pageName": AppPages.home,
+      "name": "Others Project",
+      "image": AssetImages.other,
+      "color": ColorsConst.veryPale,
     },
+    {
+      "name": "Stock Module",
+      "image": AssetImages.stock,
+      "color": ColorsConst.lightPink,
+    },
+    {
+      "name": "Help & Support",
+      "image": AssetImages.help,
+      "color": ColorsConst.veryPale,
+    }
   ];
+
 
   @override
   Widget build(BuildContext context) {
@@ -104,33 +115,45 @@ class _HomePageState extends ConsumerState<HomePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 20.0,
-                horizontal: 16.0,
-              ),
-              child: Text(
-                "Hi, $userName",
-                style: const TextStyle(
-                  fontSize: 20.0,
-                  color: ColorsConst.textBlack,
-                  fontWeight: FontWeight.bold,
-                ),
+              padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 25.0),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      image: DecorationImage(
+                        image: AssetImage(AssetImages.man),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    "Hi, $userName",
+                    style: const TextStyle(
+                      fontSize: 20.0,
+                      color: ColorsConst.textBlack,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
             ),
+
             Expanded(
-              child: GridView.builder(
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                 itemCount: services.length,
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 1.4,
-                  crossAxisSpacing: 12.0,
-                  mainAxisSpacing: 12.0,
-                ),
-                itemBuilder: (context, index) => DashBoardCard(
-                  name: services[index]["name"],
-                  icon: services[index]["icon"],
-                  pageName: services[index]["pageName"],
+                itemBuilder: (context, index) => Padding(
+                  padding: const EdgeInsets.only(bottom: 16.0),
+                  child: DashBoardCard(
+                    name: services[index]["name"],
+                    image: services[index]["image"],
+                    pageName: services[index]["pageName"],
+                    color: services[index]["color"],
+                  ),
                 ),
               ),
             ),

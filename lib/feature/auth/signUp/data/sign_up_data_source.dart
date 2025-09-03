@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import '../../../../config/dio/dio_config.dart';
 import '../../../../core/error/exceptions.dart';
 import 'package:dio/dio.dart';

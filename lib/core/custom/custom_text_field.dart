@@ -51,17 +51,17 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   final OutlineInputBorder borderDeco = OutlineInputBorder(
     borderRadius: BorderRadius.circular(8.0),
-    borderSide: const BorderSide(color: ColorsConst.borderGrey, width: 1.0),
+    borderSide: const BorderSide(color: ColorsConst.violet, width: 1.0),
   );
 
   final OutlineInputBorder focusedBorderDeco = OutlineInputBorder(
     borderRadius: BorderRadius.circular(8.0),
-    borderSide: const BorderSide(color: ColorsConst.primary, width: 1.0),
+    borderSide: const BorderSide(color: ColorsConst.violet, width: 1.0),
   );
 
   final OutlineInputBorder errorBorderDeco = OutlineInputBorder(
     borderRadius: BorderRadius.circular(8.0),
-    borderSide: const BorderSide(color: ColorsConst.warningRed, width: 1.0),
+    borderSide: const BorderSide(color: ColorsConst.violet, width: 1.0),
   );
 
   @override
@@ -100,7 +100,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                           ? Icons.visibility_rounded
                           : Icons.visibility_off_rounded,
                       color: hasFocus
-                          ? ColorsConst.primary
+                          ? ColorsConst.violet
                           : ColorsConst.iconGrey,
                     ),
                   )

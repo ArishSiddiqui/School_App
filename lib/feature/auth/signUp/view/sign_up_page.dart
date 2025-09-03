@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/const/asset_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../presentor/sign_up_riverpod.dart';
@@ -38,22 +39,54 @@ class _SignUpPageState extends State<SignUpPage> {
               return Form(
                 key: _signUpKey,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Create an account',
-                      style: TextStyle(
-                        fontSize: 24.0,
-                        fontWeight: FontWeight.w600,
-                        color: ColorsConst.black,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "Let's Register\nAccount",
+                              style: TextStyle(
+                                fontSize: 24.0,
+                                fontWeight: FontWeight.w600,
+                                color: ColorsConst.black,
+                              ),
+                            ),
+                            const SizedBox(height: 12.0),
+                            const Text(
+                              'Hello user, you have\na graceful journey.',
+                              style: TextStyle(
+                                fontSize: 20.0,
+                                color: ColorsConst.violet,
+                              ),
+                            ),
+                            const SizedBox(height: 8.0),
+                            Container(
+                              height: 3,
+                              width: 50,
+                              color: ColorsConst.violet, // underline bar
+                            ),
+                          ],
+                        ),
+
+                        Image.asset(
+                          AssetImages.singIn,
+                          height: 100,
+                          width: 82,
+                          fit: BoxFit.contain,
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 45.0),
                     CustomTextField(
                       controller: firstNameController,
-                      label: 'First name',
-                      hint: "Enter your first name",
+                      label: 'First Name',
+                      hint: "Enter First Name Here",
                       validator: (val) {
                         if (val == null || val.isEmpty) {
                           return 'Please enter first name';
@@ -64,8 +97,8 @@ class _SignUpPageState extends State<SignUpPage> {
                     const SizedBox(height: 16.0),
                     CustomTextField(
                       controller: lastNameController,
-                      label: 'Last name',
-                      hint: "Enter your last name",
+                      label: 'Last Name',
+                      hint: "Enter last Name Here",
                       validator: (val) {
                         if (val == null || val.isEmpty) {
                           return 'Please enter last name';
@@ -76,8 +109,8 @@ class _SignUpPageState extends State<SignUpPage> {
                     const SizedBox(height: 16.0),
                     CustomTextField(
                       controller: mobileNoController,
-                      label: 'Mobile number',
-                      hint: "Enter your mobile number",
+                      label: 'Phone Number',
+                      hint: "Enter Phone Number Here",
                       inputFormatter: [
                         LengthLimitingTextInputFormatter(10),
                         FilteringTextInputFormatter.digitsOnly,
@@ -98,7 +131,7 @@ class _SignUpPageState extends State<SignUpPage> {
                       controller: passwordController,
                       label: 'Password',
                       isPasswordField: true,
-                      hint: "Create a password",
+                      hint: "Enter Password Here",
                       validator: (val) {
                         if (val == null || val.isEmpty) {
                           return 'Please enter Password';
@@ -110,18 +143,18 @@ class _SignUpPageState extends State<SignUpPage> {
                       },
                     ),
                     const SizedBox(height: 5.0),
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Must be at least 8 characters.',
-                        style: TextStyle(color: ColorsConst.textGrey2),
-                      ),
-                    ),
+                    // const Align(
+                    //   alignment: Alignment.centerLeft,
+                    //   child: Text(
+                    //     'Must be at least 8 characters.',
+                    //     style: TextStyle(color: ColorsConst.textGrey2),
+                    //   ),
+                    // ),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 35.0),
                       child: CustomButton(
                         disable: state.status == ApiStatus.loading,
-                        name: 'Get started',
+                        name: 'Sign Up',
                         onTap: () {
                           if (_signUpKey.currentState?.validate() ?? false) {
                             notifier.signUp(
@@ -134,23 +167,25 @@ class _SignUpPageState extends State<SignUpPage> {
                         },
                       ),
                     ),
-                    RichText(
-                      text: TextSpan(
-                        style: const TextStyle(color: ColorsConst.textGrey2),
-                        children: [
-                          const TextSpan(text: 'Already have an account? '),
-                          TextSpan(
-                            text: 'Log in',
-                            recognizer: TapGestureRecognizer()
-                              ..onTap = () {
-                                Head.offAll(AppPages.login);
-                              },
-                            style: const TextStyle(
-                              color: ColorsConst.primary,
-                              fontWeight: FontWeight.w600,
+                    Center(
+                      child: RichText(
+                        text: TextSpan(
+                          style: const TextStyle(color: ColorsConst.textGrey2),
+                          children: [
+                            const TextSpan(text: 'Already have an account? '),
+                            TextSpan(
+                              text: 'Log in',
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () {
+                                  Head.offAll(AppPages.login);
+                                },
+                              style: const TextStyle(
+                                color: ColorsConst.violet,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],

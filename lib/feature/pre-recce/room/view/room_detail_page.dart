@@ -183,9 +183,11 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                     ],
                   ),
                 ),
+
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   itemCount: state.walls.length,
                   itemBuilder: (context, index) {
                     return WallTile(
@@ -201,7 +203,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                     );
                   },
                   separatorBuilder: (_, __) =>
-                      const Divider(height: 0.0, color: ColorsConst.borderGrey),
+                      const SizedBox(height: 8.0,),
                 ),
               ],
             );

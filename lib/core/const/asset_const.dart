@@ -1,6 +1,37 @@
 class AssetImages {
   static const String noConnection = 'assets/images/no-connection.png';
+
   static const String canImageLogo = 'assets/images/can_image_logo.png';
+
+  static const String man = 'assets/images/man 1.png';
+
+  static const String preRecce = 'assets/images/PreRecce.png';
+
+  static const String execution = 'assets/images/Execution.png';
+
+  static const String postRecce = 'assets/images/PostRecce.png';
+
+  static const String other = 'assets/images/other.png';
+
+  static const String stock = 'assets/images/Stock.png';
+
+  static const String help = 'assets/images/Help.png';
+
+  static const String phone = 'assets/images/Vector.png';
+
+  static const String lock = 'assets/images/Lock.png';
+
+  static const String singIn = 'assets/images/SignIn.png';
+
+  static const String forget = 'assets/images/Forget.png';
+
+  static const String otp = 'assets/images/OptPassword.png';
+
+  static  const String SetPassword = 'assets/images/SetPassword.png';
+
+  static const String room = "assets/images/room.png";
+
+
 }
 
 class AssetIcons {

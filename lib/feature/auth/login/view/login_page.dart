@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/const/app_const.dart';
+import '../../../../core/const/asset_const.dart';
 import '../../../../core/extensions/custom_extensions.dart';
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/color_const.dart';
@@ -33,7 +34,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       body: SingleChildScrollView(
         child: Container(
           height: screenHeight,
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(20.0),
           child: Form(
             key: loginKey,
             child: Consumer(
@@ -41,30 +42,55 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 final state = ref.watch(loginProvider);
                 final notifier = ref.read(loginProvider.notifier);
                 return Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Welocme back',
-                      style: TextStyle(
-                        fontSize: 24.0,
-                        fontWeight: FontWeight.w600,
-                        color: ColorsConst.black,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "Let's\nSign In",
+                              style: TextStyle(
+                                fontSize: 30.0,
+                                fontWeight: FontWeight.w600,
+                                color: ColorsConst.black,
+                              ),
+                            ),
+                            const SizedBox(height: 12.0),
+                            const Text(
+                              'Welcome back! Please \nlogin to your Account.',
+                              style: TextStyle(
+                                fontSize: 24.0,
+                                color: ColorsConst.violet,
+                              ),
+                            ),
+                            const SizedBox(height: 8.0),
+                            Container(
+                              height: 3,
+                              width: 50,
+                              color: ColorsConst.violet, // underline bar
+                            ),
+                          ],
+                        ),
+
+                        Image.asset(
+                          AssetImages.singIn,
+                          height: 100,
+                          width: 82,
+                          fit: BoxFit.contain,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12.0),
-                    const Text(
-                      'Welocme back! Please enter your details.',
-                      style: TextStyle(
-                        fontSize: 16.0,
-                        color: ColorsConst.textGrey2,
-                      ),
-                    ),
+
                     const SizedBox(height: 45.0),
                     CustomTextField(
                       controller: credController,
-                      label: 'Mobile number',
-                      hint: "Enter your mobile number",
+                      label: 'Phone Number',
+                      hint: "+91 | Enter your Number here",
                       inputFormatter: [
                         LengthLimitingTextInputFormatter(10),
                         FilteringTextInputFormatter.digitsOnly,
@@ -84,14 +110,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     CustomTextField(
                       controller: passwordController,
                       label: 'Password',
+                      hint: 'Enter Password here',
                       isPasswordField: true,
                       validator: (val) {
                         if (val == null || val.isEmpty) {
                           return 'Please enter password';
                         }
-                        // if (val.length < 8) {
-                        //   return 'Please enter valid password';
-                        // }
+                        if (val.length < 8) {
+                          return 'Please enter valid password';
+                        }
                         return null;
                       },
                     ),
@@ -101,10 +128,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         children: [
                           Checkbox(
                             materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
+                            MaterialTapTargetSize.shrinkWrap,
                             visualDensity: VisualDensity.compact,
                             side: const BorderSide(
-                              color: ColorsConst.borderGrey,
+                              color: ColorsConst.violet,
                               width: 1.5,
                             ),
                             shape: RoundedRectangleBorder(
@@ -112,6 +139,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             ),
                             value: state.rememberMe,
                             onChanged: notifier.updateRememberMe,
+                            fillColor: MaterialStateProperty.resolveWith<Color?>(
+                                  (Set<MaterialState> status) {
+                                if (status.contains(MaterialState.selected)) {
+                                  return ColorsConst.violet;
+                                }
+                                return null;
+                              },
+                            ),
                           ),
                           const Expanded(
                             child: Text(
@@ -132,7 +167,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                       Head.to(AppPages.forgotPassword);
                                     },
                                   style: const TextStyle(
-                                    color: ColorsConst.primary,
+                                    color: ColorsConst.violet,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -156,23 +191,25 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       },
                     ),
                     const SizedBox(height: 35.0),
-                    RichText(
-                      text: TextSpan(
-                        style: const TextStyle(color: ColorsConst.textGrey2),
-                        children: [
-                          const TextSpan(text: 'Don\'t have an account? '),
-                          TextSpan(
-                            text: 'Sign up',
-                            recognizer: TapGestureRecognizer()
-                              ..onTap = () {
-                                Head.to(AppPages.signUp);
-                              },
-                            style: const TextStyle(
-                              color: ColorsConst.primary,
-                              fontWeight: FontWeight.w600,
+                    Center(
+                      child: RichText(
+                        text: TextSpan(
+                          style: const TextStyle(color: ColorsConst.textGrey2),
+                          children: [
+                            const TextSpan(text: 'Don\'t have an account? '),
+                            TextSpan(
+                              text: 'Register',
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () {
+                                  Head.to(AppPages.signUp);
+                                },
+                              style: const TextStyle(
+                                color: ColorsConst.black,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],

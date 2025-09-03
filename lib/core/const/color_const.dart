@@ -39,4 +39,26 @@ class ColorsConst {
 
   /// #D5D7DA
   static const Color bgGrey = Color(0xffF3F4F6);
+  
+  ///#420264
+ static  const Color indigo = Color(0xFF420264);
+
+ ///#5C038C
+ static const Color violet = Color(0xFF5C038C);
+
+ ///#896FBC
+ static const Color purple = Color(0xFF896FBC);
+
+ ///#1B1734
+ static const Color darkblue = Color(0xFF1B1734);
+
+ ///#FFF2F2
+  static const Color lightPink = Color(0xFFFFF2F2);
+
+  /// #F6F2FF
+  static const Color veryPale = Color(0xFFF6F2FF);
+
+  // ///#1B1734
+  // static const Color black1 = Color(0xFF)
+
 }

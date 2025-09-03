@@ -5,10 +5,13 @@ import '../../../../core/const/color_const.dart';
 class DashBoardCard extends StatelessWidget {
   final String name;
   final String? pageName;
-  final IconData icon;
+  final String image; // image path
+  final Color color;
+
   const DashBoardCard({
     required this.name,
-    required this.icon,
+    required this.image,
+    required this.color,
     this.pageName,
     super.key,
   });
@@ -18,22 +21,33 @@ class DashBoardCard extends StatelessWidget {
     return InkWell(
       onTap: pageName == null ? null : () => Head.to(pageName!),
       child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
         decoration: BoxDecoration(
-          color: ColorsConst.bgGrey,
-          borderRadius: BorderRadius.circular(10.0),
+          color: color,
+          borderRadius: BorderRadius.circular(5.0),
+          border: Border.all(
+            color: ColorsConst.veryPale.withOpacity(0.8),
+            width: 3,
+          ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(icon, color: ColorsConst.primary),
-            const SizedBox(height: 8.0),
-            Text(
-              name,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: ColorsConst.textGrey2,
+            Expanded(
+              child: Text(
+                name,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: ColorsConst.textGrey2,
+                  fontSize: 20,
+                ),
               ),
+            ),
+            Image.asset(
+              image,
+              width: 35,
+              height: 35,
+              fit: BoxFit.contain,
             ),
           ],
         ),

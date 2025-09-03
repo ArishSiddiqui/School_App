@@ -40,13 +40,13 @@ class DeleteConfirmationDialog extends StatelessWidget {
           CustomButton(
             name: "Delete",
             onTap: onOkTap,
-            bgColor: ColorsConst.warningRed,
+            // bgColor: ColorsConst.warningRed,
           ),
           const SizedBox(height: 8.0),
           CustomButton(
             name: "Cancel",
             onTap: () => Head.back(),
-            bgColor: ColorsConst.textGrey,
+            // bgColor: ColorsConst.textGrey,
           ),
         ],
       ),
