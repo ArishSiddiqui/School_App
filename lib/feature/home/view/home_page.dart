@@ -3,15 +3,13 @@ import 'dart:async';
 import 'package:can_image/config/navigation/navigator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
 import '../../../../core/const/color_const.dart';
 import '../../../core/appChecker/app_checker.dart';
-// import '../../../core/const/app_const.dart';
 import '../../../core/const/asset_const.dart';
+import '../../../core/const/app_const.dart';
 import '../../../core/custom/custom.dart';
 import 'widgets/widgets.dart';
-// import '../presentor/home_riverpod.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -123,18 +121,18 @@ class _HomePageState extends ConsumerState<HomePage> {
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      image: const DecorationImage(
-                        image: AssetImage('assets/images/man 1.png'),
+                      image: DecorationImage(
+                        image: AssetImage(AssetImages.man),
                         fit: BoxFit.cover,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
-                    "Hi, User Name",
-                    style: TextStyle(
+                  Text(
+                    "Hi, $userName",
+                    style: const TextStyle(
                       fontSize: 20.0,
                       color: ColorsConst.textBlack,
                       fontWeight: FontWeight.bold,
@@ -159,8 +157,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
               ),
             ),
-
-
           ],
         ),
       ),

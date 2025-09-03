@@ -8,12 +8,16 @@ import '../presentor/wall_riverpod.dart';
 import 'widgets/widgets.dart';
 
 class AddObjectPage extends ConsumerWidget {
-  const AddObjectPage({super.key});
+  final Map<String, dynamic> wallData;
+  AddObjectPage({required this.wallData, super.key});
+
+  final GlobalKey aiAreaKey = GlobalKey();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(wallProvider);
     final notifier = ref.read(wallProvider.notifier);
+    // CustomLogger.pP(state.objects);
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -21,45 +25,58 @@ class AddObjectPage extends ConsumerWidget {
         actions: [
           TextButton(
             style: TextButton.styleFrom(foregroundColor: ColorsConst.primary),
-            onPressed: () {},
+            onPressed: state.status == ApiStatus.loading
+                ? null
+                : () => notifier.updateAdditionalWallData(
+                    wallData: wallData,
+                    widgetKey: aiAreaKey,
+                  ),
             child: const Text(
-              "Save",
+              "Update",
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showModalBottomSheet(
-          backgroundColor: ColorsConst.white,
-          isScrollControlled: true,
-          constraints: BoxConstraints(maxHeight: screenHeight! * 0.8),
-          isDismissible: false,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadiusGeometry.circular(24.0),
-          ),
-          context: context,
-          builder: (context) => Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
+      floatingActionButton: state.status == ApiStatus.loading
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => showModalBottomSheet(
+                backgroundColor: ColorsConst.white,
+                isScrollControlled: true,
+                constraints: BoxConstraints(maxHeight: screenHeight! * 0.8),
+                isDismissible: false,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadiusGeometry.circular(24.0),
+                ),
+                context: context,
+                builder: (context) => Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewInsets.bottom,
+                  ),
+                  child: AddObjectForm(
+                    wallData: wallData,
+                    wallHeight: state.height!,
+                    wallWidth: state.width!,
+                  ),
+                ),
+              ),
+              backgroundColor: ColorsConst.primary,
+              foregroundColor: ColorsConst.white,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text(
+                "Add Objects",
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
-            child: const AddObjectForm(),
-          ),
-        ),
-        backgroundColor: ColorsConst.primary,
-        foregroundColor: ColorsConst.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          "Add Objects",
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-      ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const QuestionText(text: "Wall Measurements"),
-            const SizedBox(height: 16.0),
+            const Padding(
+              padding: EdgeInsets.all(16.0),
+              child: QuestionText(text: "Wall Measurements"),
+            ),
             AspectRatio(
               aspectRatio: 1,
               child: Container(
@@ -75,45 +92,66 @@ class AddObjectPage extends ConsumerWidget {
                           final parentWidth = constraints.maxWidth;
                           final parentHeight = constraints.maxHeight;
 
-                          final rectWidth = state.width!.toDouble();
-                          final rectHeight = state.height!.toDouble();
+                          final rectWidth = state.width!;
+                          final rectHeight = state.height!;
 
-                          // Scale down if rectangle > parent
+                          // Scale factor so rectangle fits inside container
                           final scale = [
                             parentWidth / rectWidth,
                             parentHeight / rectHeight,
                           ].reduce((a, b) => a < b ? a : b);
+                          print(scale);
+                          final scaledWidth = rectWidth * scale;
+                          final scaledHeight = rectHeight * scale;
 
                           return InteractiveViewer(
-                            minScale: scale * 0.5,
+                            minScale: scale > 1 ? 0.5 : scale,
                             maxScale: scale * 9.0,
                             boundaryMargin: const EdgeInsets.all(
                               double.infinity,
                             ),
                             child: Center(
                               child: Transform.scale(
-                                scale: scale, // initial fit inside parent
+                                scale: scale > 1 ? 0.5 : scale,
                                 child: Stack(
                                   clipBehavior: Clip.none,
                                   children: [
                                     // Rectangle
-                                    Container(
-                                      height: rectHeight,
-                                      width: rectWidth,
-                                      decoration: const BoxDecoration(
-                                        color: ColorsConst.white,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            offset: Offset(2, 2),
-                                            blurRadius: 4.0,
-                                            spreadRadius: 0.0,
-                                            color: ColorsConst.disabledGrey,
-                                          ),
-                                        ],
+                                    RepaintBoundary(
+                                      key: aiAreaKey,
+                                      child: Container(
+                                        height: scaledHeight,
+                                        width: scaledWidth,
+                                        decoration: const BoxDecoration(
+                                          color: ColorsConst.white,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              offset: Offset(2, 2),
+                                              blurRadius: 4.0,
+                                              spreadRadius: 0.0,
+                                              color: ColorsConst.disabledGrey,
+                                            ),
+                                          ],
+                                        ),
+                                        child: Stack(
+                                          children: state.objects
+                                              .map<Widget>(
+                                                (o) => Positioned(
+                                                  left: scale * o["left"],
+                                                  bottom: scale * o["bottom"],
+                                                  child: Container(
+                                                    color: ColorsConst.black,
+                                                    height: scale * o["height"],
+                                                    width: scale * o["Width"],
+                                                  ),
+                                                ),
+                                              )
+                                              .toList(),
+                                        ),
                                       ),
                                     ),
-
-                                    // --- Width Label (Top, Outside) ---
+                            
+                                    // --- Width Label ---
                                     Positioned(
                                       top: -20,
                                       left: 0,
@@ -155,8 +193,8 @@ class AddObjectPage extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
-
-                                    // --- Height Label (Left, Outside) ---
+                            
+                                    // --- Height Label ---
                                     Positioned(
                                       left: -20,
                                       top: 0,
@@ -210,7 +248,43 @@ class AddObjectPage extends ConsumerWidget {
                       ),
               ),
             ),
-            const SizedBox(height: 70.0),
+            const SizedBox(height: 16.0),
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.only(bottom: 80.0),
+                itemBuilder: (context, index) => ObjectTile(
+                  object: state.objects[index],
+                  onDeleteTap: () => notifier.deleteObject(
+                    object: state.objects[index],
+                    wallData: wallData,
+                  ),
+                  onEditTap: () => showModalBottomSheet(
+                    backgroundColor: ColorsConst.white,
+                    isScrollControlled: true,
+                    constraints: BoxConstraints(maxHeight: screenHeight! * 0.8),
+                    isDismissible: false,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadiusGeometry.circular(24.0),
+                    ),
+                    context: context,
+                    builder: (context) => Padding(
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.of(context).viewInsets.bottom,
+                      ),
+                      child: AddObjectForm(
+                        wallData: wallData,
+                        wallHeight: state.height!,
+                        wallWidth: state.width!,
+                        objectData: state.objects[index],
+                      ),
+                    ),
+                  ),
+                ),
+                separatorBuilder: (_, __) =>
+                    const Divider(height: 0.0, color: ColorsConst.borderGrey),
+                itemCount: state.objects.length,
+              ),
+            ),
           ],
         ),
       ),

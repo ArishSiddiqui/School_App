@@ -2,7 +2,7 @@
     "roomID": "",
     "wallDirection": "",
     "wallCondition": "",
-    "wallExecution": "",
+    "wallExecution": true,
     "wallDXFFile": {
         "filePath": "",
         "uploadedAt": "",
@@ -11,12 +11,8 @@
     "wallMeasurementphoto": {
         "imagePath": "",
         "uploadedAt": "",
-        "serverUrl": ""
-    },
-    "wallVideo": {
-        "videoPath": "",
-        "uploadedAt": "",
-        "serverUrl": ""
+        "serverUrl": "",
+        "isAIImage": true
     },
     "wallPhoto": [
         {
@@ -28,5 +24,7 @@
     "wallHeight": 0.0,
     "wallWidth": 0.0,
     "wallAreaSqft": 0.0,
-    "mobilewallcode": ""
+    "mobilewallcode": "",
+    "objectIDs": [],
+    "isCompleted": false
 }

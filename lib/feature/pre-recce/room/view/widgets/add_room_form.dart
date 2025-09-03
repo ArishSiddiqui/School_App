@@ -23,7 +23,9 @@ class _AddRoomFormState extends State<AddRoomForm> {
   final ValueNotifier<String?> _roomTypeNotifier = ValueNotifier<String?>(null);
   final TextEditingController floorController = TextEditingController();
   final TextEditingController roomNameController = TextEditingController();
-  final TextEditingController wallNumberController = TextEditingController(text: "4");
+  final TextEditingController wallNumberController = TextEditingController(
+    text: "4",
+  );
   final List<String> roomsType = [
     "Classroom",
     "Staff Room",
@@ -81,6 +83,31 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                       widget.room?["mobileroomcode"].isNotEmpty
                                   ? widget.room!["mobileroomcode"]
                                   : "RM_${DateTime.now().toUniqueID()}";
+                              final int difference = widget.room == null
+                                  ? int.parse(wallNumberController.text)
+                                  : int.parse(wallNumberController.text) -
+                                        (widget.room?["wallIDs"] as List)
+                                            .length;
+                              final List<String> newWallIDs = difference == 0
+                                  ? (widget.room?["wallIDs"] as List<String>? ??
+                                        <String>[])
+                                  : await notifier.createWalls(
+                                      roomID: roomID,
+                                      wallNo: difference,
+                                      addedWallNos:
+                                          (widget.room?["wallIDs"]
+                                                      as List<String>? ??
+                                                  <String>[])
+                                              .length,
+                                    );
+                              List<String> wallIDs =
+                                  widget.room?["wallIDs"] as List<String>? ??
+                                  <String>[];
+                              if (difference > 0) {
+                                for (String id in newWallIDs) {
+                                  wallIDs.add(id);
+                                }
+                              }
                               final Map<String, dynamic> roomData = {
                                 "mobileroomcode": roomID,
                                 "floor": int.parse(floorController.text),
@@ -90,15 +117,20 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                   wallNumberController.text,
                                 ),
                                 "schoolID": widget.schoolID,
-                                "roomvideo": null,
-                                "totalArea": null,
-                                "uploadedAt": null,
-                                "serverUrl": null,
+                                "roomvideo": widget.room?["roomvideo"],
+                                "roomvideoThumbnail":
+                                    widget.room?["roomvideoThumbnail"] ?? "",
+                                "totalArea": widget.room?["totalArea"],
+                                "uploadedAt": widget.room?["uploadedAt"],
+                                "serverUrl": widget.room?["serverUrl"],
+                                "isSynced": widget.room?["isSynced"] ?? false,
+                                "syncedAt": widget.room?["syncedAt"],
+                                "wallIDs": wallIDs,
                               };
                               await notifier.storeRoom(
                                 id: roomID,
                                 room: roomData,
-                                isUpdating: widget.room != null
+                                isUpdating: widget.room != null,
                               );
                               notifier.getRoomsBySchoolID(widget.schoolID);
                             }
@@ -187,8 +219,11 @@ class _AddRoomFormState extends State<AddRoomForm> {
                             validator: (val) {
                               if (val == null || val.isEmpty) {
                                 return "Required";
-                              } else if(int.parse(val) <= 0) {
+                              } else if (int.parse(val) <= 0) {
                                 return "Number should be greater then 0";
+                              } else if (widget.room != null &&
+                                  widget.room?["noofwalls"] > int.parse(val)) {
+                                return "The number of walls cannot be less than the previously entered value";
                               }
                               return null;
                             },

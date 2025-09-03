@@ -41,6 +41,8 @@ dependencies:
   video_compress: ^3.1.4
   material_design_icons_flutter: ^7.0.7296
   dotted_border: ^2.0.0
+  video_player: ^2.10.0
+  chewie: ^1.12.1
 
 dev_dependencies:
   flutter_test:

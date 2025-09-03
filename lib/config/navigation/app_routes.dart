@@ -15,6 +15,8 @@ import '../../feature/pre-recce/room/view/room_page.dart';
 import '../../feature/pre-recce/wall/view/add_object_page.dart';
 import '../../feature/pre-recce/wall/view/wall_page.dart';
 import '../../feature/splash_screen/view/splash_page.dart';
+import '../../feature/video_image_viewer/image_viewer.dart';
+import '../../feature/video_image_viewer/video_player.dart';
 import 'app_navigation.dart';
 
 class AppRoutes {
@@ -65,17 +67,15 @@ class AppRoutes {
       AppPages.preRecceWall => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) {
-          final PreRecceWallPageData data = settings.arguments as PreRecceWallPageData;
-          return WallPage(
-            roomData: data.roomData,
-            wallName: data.wallName,
-            wallData: data.wallData,
-          );
+          final PreRecceWallPageData data =
+              settings.arguments as PreRecceWallPageData;
+          return WallPage(roomData: data.roomData, wallData: data.wallData);
         },
       ),
       AppPages.addWallObject => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => const AddObjectPage(),
+        builder: (BuildContext context) =>
+            AddObjectPage(wallData: settings.arguments as Map<String, dynamic>),
       ),
       AppPages.preReccePlan => MaterialPageRoute(
         settings: settings,
@@ -93,7 +93,7 @@ class AppRoutes {
         builder: (BuildContext context) {
           final PreRecceRoomPageData data =
               settings.arguments as PreRecceRoomPageData;
-          return RoomPage(schoolID: data.schoolID, schoolName: data.schoolName);
+          return RoomPage(school: data.school);
         },
       ),
       AppPages.preRecceRoomDetail => MaterialPageRoute(
@@ -104,12 +104,34 @@ class AppRoutes {
           );
         },
       ),
+      AppPages.videoPlayer => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final VideoImageViewerData data =
+              settings.arguments as VideoImageViewerData;
+          return VideoPlayerPage(path: data.path, isNetwork: data.isNetwork);
+        },
+      ),
+      AppPages.imageViewer => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final VideoImageViewerData data =
+              settings.arguments as VideoImageViewerData;
+          return ImageViewerPage(path: data.path, isNetwork: data.isNetwork);
+        },
+      ),
       _ => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => const CustomNoPageWidget(),
       ),
     };
   }
+}
+
+class VideoImageViewerData {
+  final String path;
+  final bool isNetwork;
+  const VideoImageViewerData({required this.path, this.isNetwork = false});
 }
 
 class VerifyOtpPageData {
@@ -128,21 +150,14 @@ class PreReccePlanPageData {
 }
 
 class PreRecceRoomPageData {
-  final int schoolID;
-  final String schoolName;
+  final Map<String, dynamic> school;
   const PreRecceRoomPageData({
-    required this.schoolID,
-    required this.schoolName,
+    required this.school,
   });
 }
 
 class PreRecceWallPageData {
   final Map<String, dynamic> roomData;
-  final Map<String, dynamic>? wallData;
-  final String wallName;
-  const PreRecceWallPageData({
-    required this.roomData,
-    required this.wallName,
-    this.wallData,
-  });
+  final Map<String, dynamic> wallData;
+  const PreRecceWallPageData({required this.roomData, required this.wallData});
 }

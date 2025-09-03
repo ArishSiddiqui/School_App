@@ -1,3 +1,5 @@
+import '../const/app_const.dart';
+
 const List<String> months = [
   'Jan',
   'Feb',
@@ -23,9 +25,9 @@ extension DateExtension on DateTime {
     return "$day$suffix $month $year";
   }
 
-  /// Get Date as {Day-Month-Year_hour_min_sec}
+  /// Get Date as [UserID_Day-Month-Year_hour_min_sec_microsec]
   String toUniqueID() {
-    return "$day-$month-${year}_${hour}_${minute}_$second";
+    return "${tempUserID}_$day-$month-${year}_${hour}_${minute}_${second}_$microsecond";
   }
 
   String _getDaySuffix(int day) {

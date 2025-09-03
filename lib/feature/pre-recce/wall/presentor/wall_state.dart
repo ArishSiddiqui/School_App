@@ -5,6 +5,7 @@ import '../../../../core/const/app_const.dart';
 class WallState extends Equatable {
   final ApiStatus status;
   final List<Map<String, dynamic>> objects;
+  final List<Map<String, dynamic>> wallImages;
   final bool isExecutable;
   final double? height;
   final double? width;
@@ -12,6 +13,7 @@ class WallState extends Equatable {
   const WallState({
     this.status = ApiStatus.initial,
     this.objects = const <Map<String, dynamic>>[],
+    this.wallImages = const <Map<String, dynamic>>[],
     this.isExecutable = true,
     this.height,
     this.width,
@@ -20,6 +22,7 @@ class WallState extends Equatable {
 
   WallState copywith({
     List<Map<String, dynamic>>? objects,
+    List<Map<String, dynamic>>? wallImages,
     ApiStatus? status,
     bool? isExecutable,
     double? height,
@@ -29,6 +32,7 @@ class WallState extends Equatable {
     return WallState(
       status: status ?? this.status,
       objects: objects ?? this.objects,
+      wallImages: wallImages ?? this.wallImages,
       isExecutable: isExecutable ?? this.isExecutable,
       height: height ?? this.height,
       width: width ?? this.width,
@@ -40,6 +44,7 @@ class WallState extends Equatable {
   List<Object?> get props => [
     status,
     objects,
+    wallImages,
     isExecutable,
     area,
     height,

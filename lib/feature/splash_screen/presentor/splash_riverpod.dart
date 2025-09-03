@@ -17,12 +17,26 @@ class SplashStateNotifier extends StateNotifier<void> {
   void goToNextPage() async {
     await Future.delayed(const Duration(seconds: 2));
     final data = userDBPref.read(userLanguage);
+    final userData = userDBPref.read(userDataKey);
     if (data == null) {
-      Head.off(AppPages.language);
+      Head.offAll(AppPages.language);
+      return;
+    } else if (userData != null && userData.isNotEmpty) {
+      final DateTime loggedInDate = DateTime.parse(userData["loggedInAt"]);
+      final DateTime now = DateTime.now();
+      final difference = now.difference(loggedInDate);
+      if (difference.inDays > 30) {
+        Head.offAll(AppPages.login);
+        return;
+      }
+      userID = userData["id"].toString();
+      userName = "${userData["firstName"]} ${userData["lastName"]}";
+      Head.offAll(AppPages.home);
+      return;
+    } else {
+      Head.offAll(AppPages.home);
       return;
     }
-   Head.offAll(AppPages.home,
-    );
   }
 }
 

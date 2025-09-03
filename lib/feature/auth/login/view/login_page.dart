@@ -182,7 +182,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       name: 'Sign in',
                       onTap: () {
                         if (loginKey.currentState!.validate()) {
-                          ref.read(loginProvider.notifier).login(
+                          notifier.login(
                             cred: credController.text,
                             password: passwordController.text,
                           );

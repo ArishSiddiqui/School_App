@@ -5,10 +5,15 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failure.dart';
 import '../presentor/login_repository.dart';
 import 'login_data_source.dart';
+import 'login_local_data_source.dart';
 
 class LoginRepositoryImpl implements LoginRepository {
   final LoginDataSource dataSource;
-  const LoginRepositoryImpl({required this.dataSource});
+  final LoginLocalDataSource localDataSource;
+  const LoginRepositoryImpl({
+    required this.dataSource,
+    required this.localDataSource,
+  });
   @override
   Future<Either<Failure, Map<String, dynamic>>> login(
     Map<String, dynamic> loginData,
@@ -30,6 +35,18 @@ class LoginRepositoryImpl implements LoginRepository {
       return Left(ServerFailure(message));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> updateLocalUserData(
+    Map<String, dynamic> userData,
+  ) async {
+    try {
+      await localDataSource.updateUserData(userData);
+      return const Right(null);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
     }
   }
 }
