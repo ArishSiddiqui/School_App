@@ -9,6 +9,7 @@ import 'feature/auth/forgot_password/data/forgot_password_data_source.dart';
 import 'feature/auth/forgot_password/presentor/forgot_password_repository.dart';
 import 'feature/auth/forgot_password/presentor/forgot_password_riverpod.dart';
 import 'feature/auth/login/data/login_data_source.dart';
+import 'feature/auth/login/data/login_local_data_source.dart';
 import 'feature/auth/login/data/login_repository_impl.dart';
 import 'feature/auth/login/presentor/login_repository.dart';
 import 'feature/auth/set_password/data/set_password_data_source.dart';
@@ -98,7 +99,7 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<LoginRepository>(
-    () => LoginRepositoryImpl(dataSource: sl()),
+    () => LoginRepositoryImpl(dataSource: sl(), localDataSource: sl()),
   );
 
   sl.registerLazySingleton<ProjectRepository>(
@@ -106,10 +107,7 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<RoomRepository>(
-    () => RoomRepositoryImpl(
-      dataSource: sl(),
-      localDataSource: sl(),
-    ),
+    () => RoomRepositoryImpl(dataSource: sl(), localDataSource: sl()),
   );
 
   sl.registerLazySingleton<PlanRepository>(
@@ -126,6 +124,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<LoginDataSource>(
     () => LoginDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton<LoginLocalDataSource>(
+    () => LoginLocalDataSourceImpl(userDBPref: sl(instanceName: userBox)),
   );
   sl.registerLazySingleton<HomeDataSource>(
     () => HomeDataSourceImpl(dioClient: sl()),
