@@ -5,4 +5,7 @@ abstract class LoginRepository {
   Future<Either<Failure, Map<String, dynamic>>> login(
     Map<String, dynamic> loginData,
   );
+  Future<Either<Failure, void>> updateLocalUserData(
+    Map<String, dynamic> userData,
+  );
 }

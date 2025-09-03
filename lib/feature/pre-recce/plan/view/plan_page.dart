@@ -62,10 +62,8 @@ class PlanPageState extends ConsumerState<PlanPage> {
                         plannedSqft: state.plans[index]["plannedSqft"],
                         preRecceSqft: state.plans[index]["preRecceSqft"],
                         onIconButtonTap: () {},
-                        onTileTap: () => notifier.goToRoomPage(
-                          schoolID: state.plans[index]["schoolId"],
-                          schoolName: state.plans[index]["schoolName"],
-                        ),
+                        onTileTap: () =>
+                            notifier.goToRoomPage(school: state.plans[index]),
                       ),
                       separatorBuilder: (_, __) => const Divider(
                         height: 0.0,

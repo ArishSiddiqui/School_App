@@ -8,11 +8,13 @@ class PositionTextField extends StatefulWidget {
   final void Function(String)? onChanged;
   final String? Function(String?)? validator;
   final TextEditingController? controller;
+  final bool canEdit;
   const PositionTextField({
     required this.icon,
     this.onChanged,
     this.validator,
     this.controller,
+    this.canEdit = true,
     super.key,
   });
 
@@ -53,33 +55,42 @@ class PositionTextFieldState extends State<PositionTextField> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: screenWidth! * 0.2,
-      child: TextFormField(
-        focusNode: _focusNode,
-        controller: widget.controller,
-        validator: widget.validator,
-        onChanged: widget.onChanged,
-        style: const TextStyle(color: ColorsConst.textBlack),
-        keyboardType: TextInputType.number,
-        decoration: InputDecoration(
-          isCollapsed: true,
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 11.0,
-            horizontal: 15.0,
+      width: screenWidth! * 0.25,
+      child: Row(
+        spacing: 4.0,
+        children: [
+          Expanded(
+            child: TextFormField(
+              enabled: widget.canEdit,
+              focusNode: _focusNode,
+              controller: widget.controller,
+              validator: widget.validator,
+              onChanged: widget.onChanged,
+              style: const TextStyle(color: ColorsConst.textBlack),
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                isCollapsed: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 11.0,
+                  horizontal: 15.0,
+                ),
+                // suffixIcon: ,
+                hintText: "in",
+                hintStyle: const TextStyle(color: ColorsConst.textGrey),
+                border: borderDeco,
+                enabledBorder: borderDeco,
+                disabledBorder: borderDeco,
+                errorBorder: errorBorderDeco,
+                focusedErrorBorder: errorBorderDeco,
+                focusedBorder: focusedBorderDeco,
+              ),
+            ),
           ),
-          suffixIcon: Icon(
+          Icon(
             widget.icon,
             color: hasFocus ? ColorsConst.primary : ColorsConst.iconGrey,
           ),
-          hintText: "in",
-          hintStyle: const TextStyle(color: ColorsConst.textGrey),
-          border: borderDeco,
-          enabledBorder: borderDeco,
-          disabledBorder: borderDeco,
-          errorBorder: errorBorderDeco,
-          focusedErrorBorder: errorBorderDeco,
-          focusedBorder: focusedBorderDeco,
-        ),
+        ],
       ),
     );
   }

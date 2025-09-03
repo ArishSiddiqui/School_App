@@ -6,10 +6,12 @@ class CustomButton extends StatelessWidget {
   final String name;
   final void Function()? onTap;
   final bool disable;
+  final Color? bgColor;
   const CustomButton({
     required this.name,
     required this.onTap,
     this.disable = false,
+    this.bgColor,
     super.key,
   });
 
@@ -23,7 +25,7 @@ class CustomButton extends StatelessWidget {
           foregroundColor: ColorsConst.white,
           backgroundColor: disable
               ? ColorsConst.disabledGrey
-              : ColorsConst.primary,
+              : bgColor ?? ColorsConst.primary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8.0),
           ),

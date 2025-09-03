@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// import '../../../../config/navigation/navigator.dart';
+import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -23,13 +23,27 @@ class LoginStateNotifier extends StateNotifier<LoginState> {
       "uid": AppConst.deviceID,
     };
     final result = await repository.login(loginData);
-    result.fold(
+    await result.fold(
       (failure) {
         state = state.copywith(status: ApiStatus.error);
         showCustomSnackBar(message: failure.message ?? 'An error occurred');
       },
-      (apiData) {
+      (apiData) async {
+        Map<String, dynamic> userData = Map<String, dynamic>.from(
+          apiData["data"],
+        );
+        userID = userData["id"].toString();
+        userName = "${userData["firstName"]} ${userData["lastName"]}";
+        final String loggedInAt = DateTime.now().toIso8601String();
+        userData.addAll({"loggedInAt": loggedInAt});
+        final localResult = await repository.updateLocalUserData(userData);
+        localResult.fold((failure) {
+          showCustomSnackBar(
+            message: failure.message ?? 'Failed to update user data locally',
+          );
+        }, (_) {});
         state = state.copywith(status: ApiStatus.success);
+        Head.offAll(AppPages.home);
       },
     );
   }

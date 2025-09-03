@@ -17,6 +17,8 @@ class AppPages {
   static const String preRecceRoomDetail = '/preRecceRoomDetail';
   static const String preRecceWall = '/preRecceWall';
   static const String addWallObject = '/addWallObject';
+  static const String videoPlayer = '/videoPlayer';
+  static const String imageViewer = '/imageViewer';
 }
 
 class Head {

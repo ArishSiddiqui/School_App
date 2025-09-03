@@ -89,9 +89,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         if (val == null || val.isEmpty) {
                           return 'Please enter password';
                         }
-                        if (val.length < 8) {
-                          return 'Please enter valid password';
-                        }
+                        // if (val.length < 8) {
+                        //   return 'Please enter valid password';
+                        // }
                         return null;
                       },
                     ),
@@ -147,12 +147,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       name: 'Sign in',
                       onTap: () {
                         if (loginKey.currentState!.validate()) {
-                          ref
-                              .read(loginProvider.notifier)
-                              .login(
-                                cred: credController.text,
-                                password: passwordController.text,
-                              );
+                          notifier.login(
+                            cred: credController.text,
+                            password: passwordController.text,
+                          );
                         }
                         return;
                       },

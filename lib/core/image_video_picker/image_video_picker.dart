@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -70,6 +71,34 @@ class ImageVideoPicker {
     return null;
   }
 
+  // Call this function to generate Video Thumbnail
+  Future<File?> generateVideoThumbnail({
+    required File videoFile,
+    String? fileName,
+  }) async {
+    File? newThumbFile;
+    final File tempThumb = await VideoCompress.getFileThumbnail(
+      videoFile.path,
+      quality: 50,
+      position: -1,
+    );
+    final String customPath = "${AppConst.appStoragePath}/Videos/.thumbnail";
+    final Directory thumbCustomDir = Directory(customPath);
+    // Create folder if it doesn't exist
+    if (!await thumbCustomDir.exists()) {
+      await thumbCustomDir.create(recursive: true);
+    }
+    final String tFileName = fileName ?? videoFile.path.split("/").last;
+    final String thumbFileName = "${tFileName}_thumb";
+    final String thumbExtension = tempThumb.path.split(".").last;
+    final newThumbPath =
+        '${thumbCustomDir.path}/$thumbFileName.$thumbExtension';
+
+    newThumbFile = await tempThumb.copy(newThumbPath);
+    await tempThumb.delete();
+    return newThumbFile;
+  }
+
   // Call this function before attempting to write to external storage
   Future<String?> _saveFile({
     required File sourceFile,
@@ -98,24 +127,10 @@ class ImageVideoPicker {
     final newPath = '${customDir.path}/$fileName.$extension';
 
     if (isVideo) {
-      final File tempThumb = await VideoCompress.getFileThumbnail(
-        compressedFile.path,
-        quality: 50,
-        position: -1,
+      newThumbFile = await generateVideoThumbnail(
+        videoFile: compressedFile,
+        fileName: fileName,
       );
-
-      final Directory thumbCustomDir = Directory("$customPath/.thumbnail");
-      // Create folder if it doesn't exist
-      if (!await thumbCustomDir.exists()) {
-        await thumbCustomDir.create(recursive: true);
-      }
-
-      final String thumbFileName = "${fileName}_thumb";
-      final String thumbExtension = tempThumb.path.split(".").last;
-      final newThumbPath =
-          '${thumbCustomDir.path}/$thumbFileName.$thumbExtension';
-
-      newThumbFile = await tempThumb.copy(newThumbPath);
     }
 
     // Copy file
@@ -162,6 +177,42 @@ class ImageVideoPicker {
       return newPath;
     } else {
       showCustomSnackBar(message: 'Please allow permission to record videos.');
+      return null;
+    }
+  }
+
+  Future<String?> createAndSaveDXF({required String content}) async {
+    if (await _requestStoragePermission()) {
+      final Directory directory = Directory("${AppConst.appStoragePath}/DXF");
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+      final String fileName = "CI_DXF_${DateTime.now().toUniqueID()}.dxf";
+      final String newPath = "${directory.path}/$fileName";
+      File file = File(newPath);
+      await file.writeAsString(content);
+      return newPath;
+    } else {
+      showCustomSnackBar(message: 'Please allow permission to save DXF files.');
+      return null;
+    }
+  }
+
+  Future<String?> saveAIImage({required Uint8List bytes}) async {
+    if (await _requestStoragePermission()) {
+      final Directory directory = Directory(
+        "${AppConst.appStoragePath}/Images",
+      );
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+      final String fileName = "CI_AI_${DateTime.now().toUniqueID()}.png";
+      final String newPath = "${directory.path}/$fileName";
+      File file = File(newPath);
+      await file.writeAsBytes(bytes);
+      return newPath;
+    } else {
+      showCustomSnackBar(message: 'Please allow permission to save DXF files.');
       return null;
     }
   }

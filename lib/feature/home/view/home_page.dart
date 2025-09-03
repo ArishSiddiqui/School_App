@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../core/appChecker/app_checker.dart';
 // import '../../../core/const/app_const.dart';
+import '../../../core/const/app_const.dart';
 import '../../../core/custom/custom.dart';
 import 'widgets/widgets.dart';
 // import '../presentor/home_riverpod.dart';
@@ -102,11 +103,14 @@ class _HomePageState extends ConsumerState<HomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20.0, horizontal: 16.0),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: 20.0,
+                horizontal: 16.0,
+              ),
               child: Text(
-                "Hi, User Name",
-                style: TextStyle(
+                "Hi, $userName",
+                style: const TextStyle(
                   fontSize: 20.0,
                   color: ColorsConst.textBlack,
                   fontWeight: FontWeight.bold,

@@ -11,3 +11,7 @@ abstract class Failure extends Equatable {
 class ServerFailure extends Failure {
   const ServerFailure([super.message]);
 }
+
+class LocalDBFailure extends Failure {
+  const LocalDBFailure([super.message]);
+}

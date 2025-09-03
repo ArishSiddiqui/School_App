@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,11 +7,33 @@ import '../../../../core/custom/custom.dart';
 import '../presentor/room_riverpod.dart';
 import 'widgets/widgets.dart';
 
-class RoomDetailPage extends StatelessWidget {
+class RoomDetailPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> roomData;
-  RoomDetailPage({required this.roomData, super.key});
+  const RoomDetailPage({required this.roomData, super.key});
 
+  @override
+  ConsumerState<RoomDetailPage> createState() => _RoomDetailPageState();
+}
+
+class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
   final List<String> wallNames = ["Front", "Back", "Right", "Left"];
+
+  @override
+  void initState() {
+    super.initState();
+    initialize();
+  }
+
+  initialize() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final notifier = ref.read(roomProvider.notifier);
+      notifier.updateVideoAndThumbnailPath(
+        thumbnailPath: widget.roomData["roomvideoThumbnail"],
+        videoPath: widget.roomData["roomvideo"] ?? "",
+      );
+      notifier.getWalls(widget.roomData["wallIDs"] as List<String>);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +53,7 @@ class RoomDetailPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "${roomData["roomtype"]} - ${roomData["roomname"]}",
+                        "${widget.roomData["roomtype"]} - ${widget.roomData["roomname"]}",
                         style: const TextStyle(
                           fontSize: 20.0,
                           color: ColorsConst.textDarkBlack,
@@ -42,11 +65,30 @@ class RoomDetailPage extends StatelessWidget {
                       AspectRatio(
                         aspectRatio: 16 / 9,
                         child: GestureDetector(
-                          onTap: () => notifier.pickVideo(roomData),
+                          onTap:
+                              widget.roomData["roomvideo"] != null &&
+                                  widget.roomData["roomvideo"].isNotEmpty
+                              ? () => notifier.viewVideo(
+                                  path: widget.roomData["roomvideo"],
+                                )
+                              : state.uploadingVideo
+                              ? null
+                              : () => notifier.pickVideo(widget.roomData),
                           child: Container(
                             margin: const EdgeInsets.symmetric(vertical: 16.0),
+                            padding: EdgeInsets.all(
+                              state.thumbnailPath.isNotEmpty ? 4.0 : 16.0,
+                            ),
                             width: double.infinity,
                             decoration: BoxDecoration(
+                              image: state.thumbnailPath.isNotEmpty
+                                  ? DecorationImage(
+                                      image: FileImage(
+                                        File(state.thumbnailPath),
+                                      ),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : null,
                               borderRadius: BorderRadius.circular(10.0),
                               border: Border.all(
                                 color: ColorsConst.primary.withValues(
@@ -57,25 +99,84 @@ class RoomDetailPage extends StatelessWidget {
                                 alpha: 0.125,
                               ),
                             ),
-                            child: const Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.videocam_rounded,
-                                  color: ColorsConst.primary,
-                                  size: 36.0,
-                                ),
-                                SizedBox(height: 8.0),
-                                Text(
-                                  "Video Upload",
-                                  style: TextStyle(
-                                    color: ColorsConst.primary,
-                                    fontWeight: FontWeight.w500,
+                            child: state.thumbnailPath.isNotEmpty
+                                ? Stack(
+                                    children: [
+                                      Positioned(
+                                        right: 0.0,
+                                        child: IconButton(
+                                          style: IconButton.styleFrom(
+                                            backgroundColor: ColorsConst.black
+                                                .withValues(alpha: 0.4),
+                                          ),
+                                          onPressed: () {},
+                                          icon: const Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: ColorsConst.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : state.compressionProgress != null
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      LinearProgressIndicator(
+                                        value:
+                                            (state.compressionProgress!
+                                                .toInt()) /
+                                            100,
+                                        color: ColorsConst.primary,
+                                      ),
+                                      const SizedBox(height: 8.0),
+                                      Row(
+                                        children: [
+                                          const Expanded(
+                                            child: Text(
+                                              "Compressing...",
+                                              style: TextStyle(
+                                                color:
+                                                    ColorsConst.textDarkBlack,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                          Text(
+                                            "${state.compressionProgress?.toInt()}%",
+                                            style: const TextStyle(
+                                              color: ColorsConst.primary,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  )
+                                : state.uploadingVideo
+                                ? const CustomLoader()
+                                : const Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.videocam_rounded,
+                                        color: ColorsConst.primary,
+                                        size: 36.0,
+                                      ),
+                                      SizedBox(height: 8.0),
+                                      Text(
+                                        "Video Upload",
+                                        style: TextStyle(
+                                          color: ColorsConst.primary,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ],
-                            ),
                           ),
                         ),
                       ),
@@ -85,16 +186,17 @@ class RoomDetailPage extends StatelessWidget {
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: roomData["noofwalls"],
+                  itemCount: state.walls.length,
                   itemBuilder: (context, index) {
-                    final String wallName = index < 4
-                        ? wallNames[index]
-                        : "Wall ${index - 3}";
                     return WallTile(
-                      name: wallName,
+                      wall: state.walls[index],
+                      onDeleteTap: () => notifier.deleteWall(
+                        id: state.walls[index]["mobilewallcode"],
+                        roomData: widget.roomData,
+                      ),
                       onTileTap: () => notifier.goToWallPage(
-                        roomData: roomData,
-                        wallName: wallName,
+                        roomData: widget.roomData,
+                        wallData: state.walls[index],
                       ),
                     );
                   },

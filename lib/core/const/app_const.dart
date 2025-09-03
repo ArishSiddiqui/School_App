@@ -17,6 +17,8 @@ enum ApiStatus { initial, loading, success, error }
 double? screenHeight;
 double? pendingScreenHeight;
 double? screenWidth;
+String userID = "";
+String userName = "";
 
 const String userBox = "userBox";
 const String preRecceProjectBox = "preRecceProjectBox";
@@ -25,6 +27,7 @@ const String preRecceWallBox = "preRecceWallBox";
 const String preRecceRoomBox = "preRecceRoomBox";
 const String preRecceObjectBox = "preRecceObjectBox";
 const String userLanguage = "userLanguage";
+const String userDataKey = "userData";
 const String tempUserID = "12";
 
 class AppConst {
