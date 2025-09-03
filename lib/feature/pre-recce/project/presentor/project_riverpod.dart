@@ -37,7 +37,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
   Future<void> _loadProjects({bool isRefreshing = false}) async {
     final isConnected = await NetworkChecker.hasInternetConnection();
     if (isConnected) {
-      final result = await repository.getProjects(tempUserID);
+      final result = await repository.getProjects(userID);
       await result.fold(
         (failure) {
           state = state.copywith(status: ApiStatus.error);
@@ -80,7 +80,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
   Future<void> _loadPlans({bool isRefreshing = false}) async {
     final isConnected = await NetworkChecker.hasInternetConnection();
     if (isConnected) {
-      final result = await repository.getPlans(tempUserID);
+      final result = await repository.getPlans(userID);
       await result.fold(
         (failure) {
           state = state.copywith(status: ApiStatus.error);
