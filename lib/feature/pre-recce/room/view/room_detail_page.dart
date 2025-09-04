@@ -53,7 +53,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "${widget.roomData["roomtype"]} - ${widget.roomData["roomname"]}",
+                        "${widget.roomData["roomtype"]["name"]} - ${widget.roomData["roomname"]}",
                         style: const TextStyle(
                           fontSize: 20.0,
                           color: ColorsConst.textDarkBlack,
@@ -202,8 +202,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                       ),
                     );
                   },
-                  separatorBuilder: (_, __) =>
-                      const SizedBox(height: 8.0,),
+                  separatorBuilder: (_, __) => const SizedBox(height: 8.0),
                 ),
               ],
             );

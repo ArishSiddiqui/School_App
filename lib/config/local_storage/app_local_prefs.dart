@@ -15,9 +15,20 @@ class AppLocalPrefs {
     }
   }
 
+  /// Create or Update with Type by ID
+  Future<void> createOrUpdateWithType<T>(String id, T data) async {
+    await box.put(id, data);
+  }
+
   /// Create or Update by ID
   Future<void> createOrUpdate(String id, Map<String, dynamic> data) async {
     await box.put(id, data);
+  }
+
+  /// Read by ID with Type
+  dynamic readWithType(String id) {
+    final data = box.get(id);
+    return data;
   }
 
   /// Read by ID

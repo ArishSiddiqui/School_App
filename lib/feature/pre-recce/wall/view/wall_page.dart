@@ -137,7 +137,7 @@ class WallPageState extends ConsumerState<WallPage> {
                     ),
                     const SizedBox(height: 8.0),
                     Text(
-                      "${widget.roomData["roomtype"]} - ${widget.roomData["roomname"]}",
+                      "${widget.roomData["roomtype"]["name"]} - ${widget.roomData["roomname"]}",
                       style: const TextStyle(
                         fontSize: 16.0,
                         color: ColorsConst.textBlack,

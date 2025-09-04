@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/const/app_const.dart';
-import '../../../core/custom/custom_logger.dart';
+import '../../../core/networkChecker/network_checker.dart';
+import '../../../core/utils/custom_utils.dart';
 import '../../../injection_container.dart';
-import '../data/model/character_model.dart';
 import 'home_repository.dart';
 import 'home_state.dart';
 
@@ -11,36 +11,108 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
   final HomeRepository repository;
   HomeStateNotifier({required this.repository}) : super(const HomeState());
 
-  Future<void> getAllCharacters() async {
-    // state = state.copywith(
-    //   status: ApiStatus.loading,
-    // );
-    final charsData = await repository.getCharacters();
-    charsData.fold(
-      (failure) => state = state.copywith(
-        status: ApiStatus.error,
-        errorMessage: failure.message,
-        allCharacters: <CharacterModel>[],
-      ),
-      (data) {
-        CustomLogger.pP(data);
-        return state = state.copywith(
-          status: ApiStatus.success,
-          allCharacters: data,
-        );
-      },
-    );
+  Future<void> _getObstacle() async {
+    final isConnected = await NetworkChecker.hasInternetConnection();
+    if (isConnected) {
+      final charsData = await repository.getMasterData("OBSTACLETYPE");
+      await charsData.fold(
+        (failure) {
+          showCustomSnackBar(
+            message: failure.message ?? "Failed to get obstacle type.",
+          );
+        },
+        (data) async {
+          await repository.storeMasterDataLocally(
+            id: objectTypeKey,
+            data: data,
+          );
+          objects = data;
+        },
+      );
+    } else {
+      final localData = repository.getLocalMasterData(objectTypeKey);
+      localData.fold(
+        (failure) {
+          showCustomSnackBar(
+            message: failure.message ?? "Failed to get local obstacle type.",
+          );
+        },
+        (data) async {
+          objects = data;
+        },
+      );
+    }
   }
 
-  void updateActiveTab(int index) {
-    state = state.copywith(activeTab: index);
+  Future<void> _getRoomType() async {
+    final isConnected = await NetworkChecker.hasInternetConnection();
+    if (isConnected) {
+      final charsData = await repository.getMasterData("RoomType");
+      await charsData.fold(
+        (failure) {
+          showCustomSnackBar(
+            message: failure.message ?? "Failed to get room type.",
+          );
+        },
+        (data) async {
+          await repository.storeMasterDataLocally(id: roomTypeKey, data: data);
+          roomTypes = data;
+        },
+      );
+    } else {
+      final localData = repository.getLocalMasterData(roomTypeKey);
+      localData.fold(
+        (failure) {
+          showCustomSnackBar(
+            message: failure.message ?? "Failed to get local room type.",
+          );
+        },
+        (data) async {
+          roomTypes = data;
+        },
+      );
+    }
+  }
+
+  Future<void> _getWallCondition() async {
+    final isConnected = await NetworkChecker.hasInternetConnection();
+    if (isConnected) {
+      final charsData = await repository.getMasterData("WALLCONDITION");
+      await charsData.fold(
+        (failure) {
+          showCustomSnackBar(
+            message: failure.message ?? "Failed to get wall condition type.",
+          );
+        },
+        (data) async {
+          await repository.storeMasterDataLocally(
+            id: conditionTypeKey,
+            data: data,
+          );
+          wallConditions = data;
+        },
+      );
+    } else {
+      final localData = repository.getLocalMasterData(conditionTypeKey);
+      localData.fold(
+        (failure) {
+          showCustomSnackBar(
+            message:
+                failure.message ?? "Failed to get local wall condition type.",
+          );
+        },
+        (data) async {
+          wallConditions = data;
+        },
+      );
+    }
+  }
+
+  Future<void> getAllMasterData() async {
+    await Future.wait([_getRoomType(), _getWallCondition(), _getObstacle()]);
   }
 }
 
 final homeProvider = StateNotifierProvider<HomeStateNotifier, HomeState>(
   (ref) => sl<HomeStateNotifier>(),
-);
-
-final getCharactersProvider = FutureProvider(
-  (ref) => ref.read(homeProvider.notifier).getAllCharacters(),
 );

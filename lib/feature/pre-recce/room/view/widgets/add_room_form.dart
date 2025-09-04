@@ -23,23 +23,10 @@ class _AddRoomFormState extends State<AddRoomForm> {
   final ValueNotifier<String?> _roomTypeNotifier = ValueNotifier<String?>(null);
   final TextEditingController floorController = TextEditingController();
   final TextEditingController roomNameController = TextEditingController();
+  Map<String, dynamic> roomTypeData = {};
   final TextEditingController wallNumberController = TextEditingController(
     text: "4",
   );
-  final List<String> roomsType = [
-    "Classroom",
-    "Staff Room",
-    "Principal’s Office",
-    "Vice Principal’s Office",
-    "Library",
-    "Computer Lab",
-    "Science Lab",
-    "Mathematics Lab",
-    "Auditorium",
-    "Conference Room",
-    "Canteen",
-    "Others",
-  ];
 
   @override
   void initState() {
@@ -49,7 +36,8 @@ class _AddRoomFormState extends State<AddRoomForm> {
 
   void initialize() {
     if (widget.room != null) {
-      _roomTypeNotifier.value = widget.room?["roomtype"];
+      roomTypeData = widget.room?["roomtype"] ?? {};
+      _roomTypeNotifier.value = roomTypeData["name"] ?? "";
       floorController.text = widget.room?["floor"].toString() ?? "";
       roomNameController.text = widget.room?["roomname"];
       wallNumberController.text = widget.room?["noofwalls"].toString() ?? "";
@@ -111,7 +99,7 @@ class _AddRoomFormState extends State<AddRoomForm> {
                               final Map<String, dynamic> roomData = {
                                 "mobileroomcode": roomID,
                                 "floor": int.parse(floorController.text),
-                                "roomtype": _roomTypeNotifier.value,
+                                "roomtype": roomTypeData,
                                 "roomname": roomNameController.text,
                                 "noofwalls": int.parse(
                                   wallNumberController.text,
@@ -184,16 +172,21 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                   }
                                   return null;
                                 },
-                                items: roomsType
+                                items: roomTypes
                                     .map<DropdownMenuItem<String>>(
-                                      (String o) => DropdownMenuItem(
-                                        value: o,
-                                        child: Text(o),
-                                      ),
+                                      (Map<String, dynamic> r) =>
+                                          DropdownMenuItem(
+                                            value: r["name"],
+                                            child: Text(r["name"]),
+                                          ),
                                     )
                                     .toList(),
                                 onChanged: (v) {
                                   _roomTypeNotifier.value = v;
+                                  roomTypeData = roomTypes.firstWhere(
+                                    (r) => r["name"] == v,
+                                    orElse: () => {},
+                                  );
                                 },
                               );
                             },
