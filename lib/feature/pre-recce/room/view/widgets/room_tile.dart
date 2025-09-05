@@ -3,17 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../../../core/const/color_const.dart';
 
 class RoomTile extends StatelessWidget {
-  final String name;
-  // final double plannedSqft;
-  // final double preRecceSqft;
+  final Map<String, dynamic> room;
   final void Function()? onUploadTap;
   final void Function()? onDeleteTap;
   final void Function()? onEditTap;
   final void Function()? onTileTap;
   const RoomTile({
-    required this.name,
-    // required this.plannedSqft,
-    // required this.preRecceSqft,
+    required this.room,
     this.onEditTap,
     this.onUploadTap,
     this.onDeleteTap,
@@ -23,6 +19,9 @@ class RoomTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String name = "${room["roomtype"]["name"]} - ${room["roomname"]}";
+    final bool isSynced = room["isSynced"];
+    print(isSynced);
     return InkWell(
       onTap: onTileTap,
       child: Container(
@@ -44,84 +43,63 @@ class RoomTile extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  // RichText(
-                  //   text: TextSpan(
-                  //     children: [
-                  //       const TextSpan(
-                  //         text: 'Planned SqFt: ',
-                  //         style: TextStyle(
-                  //           color: ColorsConst.textGrey,
-                  //           fontWeight: FontWeight.w500,
-                  //         ),
-                  //       ),
-                  //       TextSpan(
-                  //         text: "$plannedSqft sqft",
-                  //         style: const TextStyle(
-                  //           color: ColorsConst.textGrey2, // different color
-                  //           fontWeight: FontWeight.w600,
-                  //         ),
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
-                  // RichText(
-                  //   text: TextSpan(
-                  //     children: [
-                  //       const TextSpan(
-                  //         text: 'Pre Recce SqFt: ',
-                  //         style: TextStyle(
-                  //           color: ColorsConst.textGrey,
-                  //           fontWeight: FontWeight.w500,
-                  //         ),
-                  //       ),
-                  //       TextSpan(
-                  //         text: "$preRecceSqft sqft",
-                  //         style: const TextStyle(
-                  //           color: ColorsConst.textGrey2, // different color
-                  //           fontWeight: FontWeight.w600,
-                  //         ),
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
                 ],
               ),
             ),
-            IconButton(
-              style: IconButton.styleFrom(
-                backgroundColor: ColorsConst.primary.withValues(alpha: 0.125),
-                minimumSize: const Size(50.0, 50.0),
-              ),
-              onPressed: onEditTap,
-              tooltip: "Edit",
-              icon: const Icon(Icons.edit_outlined, color: ColorsConst.primary),
-            ),
-            IconButton(
-              style: IconButton.styleFrom(
-                backgroundColor: ColorsConst.warningRed.withValues(
-                  alpha: 0.125,
+            if (isSynced) ...[
+              IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: ColorsConst.primary.withValues(alpha: 0.125),
+                  minimumSize: const Size(50.0, 50.0),
                 ),
-                minimumSize: const Size(50.0, 50.0),
+                onPressed: onTileTap,
+                icon: const Icon(
+                  Icons.keyboard_arrow_right_rounded,
+                  color: ColorsConst.primary,
+                ),
               ),
-              onPressed: onDeleteTap,
-              tooltip: "Delete",
-              icon: const Icon(
-                Icons.delete_outline_rounded,
-                color: ColorsConst.warningRed,
+            ] else ...[
+              IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: ColorsConst.primary.withValues(alpha: 0.125),
+                  minimumSize: const Size(50.0, 50.0),
+                ),
+                onPressed: onEditTap,
+                tooltip: "Edit",
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  color: ColorsConst.primary,
+                ),
               ),
-            ),
-            IconButton(
-              style: IconButton.styleFrom(
-                backgroundColor: ColorsConst.coolGreen.withValues(alpha: 0.125),
-                minimumSize: const Size(50.0, 50.0),
+              IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: ColorsConst.warningRed.withValues(
+                    alpha: 0.125,
+                  ),
+                  minimumSize: const Size(50.0, 50.0),
+                ),
+                onPressed: onDeleteTap,
+                tooltip: "Delete",
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: ColorsConst.warningRed,
+                ),
               ),
-              onPressed: onUploadTap,
-              tooltip: "Upload",
-              icon: const Icon(
-                Icons.file_upload_outlined,
-                color: ColorsConst.coolGreen,
+              IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: ColorsConst.coolGreen.withValues(
+                    alpha: 0.125,
+                  ),
+                  minimumSize: const Size(50.0, 50.0),
+                ),
+                onPressed: onUploadTap,
+                tooltip: "Upload",
+                icon: const Icon(
+                  Icons.file_upload_outlined,
+                  color: ColorsConst.coolGreen,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

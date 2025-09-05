@@ -26,6 +26,7 @@ import 'feature/auth/verify_otp/data/verify_otp_repository_impl.dart';
 import 'feature/auth/verify_otp/presentor/verify_otp_repository.dart';
 import 'feature/auth/verify_otp/presentor/verify_otp_riverpod.dart';
 import 'feature/home/data/home_data_source.dart';
+import 'feature/home/data/home_local_data_source.dart';
 import 'feature/home/data/home_repository_impl.dart';
 import 'feature/home/presentor/home_repository.dart';
 import 'feature/home/presentor/home_riverpod.dart';
@@ -83,7 +84,7 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<HomeRepository>(
-    () => HomeRepositoryImpl(dataSource: sl()),
+    () => HomeRepositoryImpl(dataSource: sl(), localDataSource: sl()),
   );
 
   sl.registerLazySingleton<ForgotPasswordRepository>(
@@ -131,6 +132,9 @@ Future<void> init() async {
   sl.registerLazySingleton<HomeDataSource>(
     () => HomeDataSourceImpl(dioClient: sl()),
   );
+  sl.registerLazySingleton<HomeLocalDataSource>(
+    () => HomeLocalDataSourceImpl(masterDBPref: sl(instanceName: masterBox)),
+  );
   sl.registerLazySingleton<ForgotPasswordDataSource>(
     () => ForgotPasswordDataSourceImpl(dioClient: sl()),
   );
@@ -170,6 +174,13 @@ Future<void> init() async {
   );
 
   // Config
+  //! User DB
+  final masterDB = AppLocalPrefs(masterBox);
+  await masterDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => masterDB,
+    instanceName: masterBox,
+  );
   //! User DB
   final userDB = AppLocalPrefs(userBox);
   await userDB.init();

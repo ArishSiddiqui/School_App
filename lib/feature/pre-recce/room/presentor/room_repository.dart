@@ -10,6 +10,13 @@ abstract class RoomRepository {
     required String path,
     required Map<String, dynamic> postData,
   });
+  Future<Either<Failure, Map<String, dynamic>>> uploadDXF({
+    required String path,
+    required Map<String, dynamic> postData,
+  });
+  Future<Either<Failure, Map<String, dynamic>>> uploadRoomData({
+    required Map<String, dynamic> roomData,
+  });
   Either<Failure, Map<String, dynamic>> getLocalRoomByRoomId(String roomID);
   Either<Failure, List<Map<String, dynamic>>> getLocalRoomsBySchoolId(
     int schoolID,

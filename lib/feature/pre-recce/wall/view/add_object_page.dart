@@ -9,7 +9,8 @@ import 'widgets/widgets.dart';
 
 class AddObjectPage extends ConsumerWidget {
   final Map<String, dynamic> wallData;
-  AddObjectPage({required this.wallData, super.key});
+  final bool isSynced;
+  AddObjectPage({required this.wallData, required this.isSynced, super.key});
 
   final GlobalKey aiAreaKey = GlobalKey();
 
@@ -22,23 +23,27 @@ class AddObjectPage extends ConsumerWidget {
     return Scaffold(
       appBar: CustomAppBar(
         showBackButton: true,
-        actions: [
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: ColorsConst.primary),
-            onPressed: state.status == ApiStatus.loading
-                ? null
-                : () => notifier.updateAdditionalWallData(
-                    wallData: wallData,
-                    widgetKey: aiAreaKey,
+        actions: isSynced
+            ? null
+            : [
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: ColorsConst.primary,
                   ),
-            child: const Text(
-              "Update",
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
+                  onPressed: state.status == ApiStatus.loading
+                      ? null
+                      : () => notifier.updateAdditionalWallData(
+                          wallData: wallData,
+                          widgetKey: aiAreaKey,
+                        ),
+                  child: const Text(
+                    "Update",
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
       ),
-      floatingActionButton: state.status == ApiStatus.loading
+      floatingActionButton: state.status == ApiStatus.loading || isSynced
           ? null
           : FloatingActionButton.extended(
               onPressed: () => showModalBottomSheet(
@@ -100,7 +105,6 @@ class AddObjectPage extends ConsumerWidget {
                             parentWidth / rectWidth,
                             parentHeight / rectHeight,
                           ].reduce((a, b) => a < b ? a : b);
-                          print(scale);
                           final scaledWidth = rectWidth * scale;
                           final scaledHeight = rectHeight * scale;
 
@@ -150,7 +154,7 @@ class AddObjectPage extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
-                            
+
                                     // --- Width Label ---
                                     Positioned(
                                       top: -20,
@@ -193,7 +197,7 @@ class AddObjectPage extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
-                            
+
                                     // --- Height Label ---
                                     Positioned(
                                       left: -20,
@@ -253,6 +257,7 @@ class AddObjectPage extends ConsumerWidget {
               child: ListView.separated(
                 padding: const EdgeInsets.only(bottom: 80.0),
                 itemBuilder: (context, index) => ObjectTile(
+                  isSynced: isSynced,
                   object: state.objects[index],
                   onDeleteTap: () => notifier.deleteObject(
                     object: state.objects[index],

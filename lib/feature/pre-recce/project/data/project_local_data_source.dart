@@ -49,10 +49,7 @@ class ProjectLocalDataSourceImpl implements ProjectLocalDataSource {
     required String id,
     required Map<String, dynamic> project,
   }) async {
-    final data = projectDBPref.read(id);
-    if (data == null || data.isEmpty) {
-      await projectDBPref.createOrUpdate(id, project);
-    }
+    await projectDBPref.createOrUpdate(id, project);
   }
 
   @override
@@ -60,9 +57,6 @@ class ProjectLocalDataSourceImpl implements ProjectLocalDataSource {
     required String id,
     required Map<String, dynamic> plan,
   }) async {
-    final data = planDBPref.read(id);
-    if (data == null || data.isEmpty) {
-      await planDBPref.createOrUpdate(id, plan);
-    }
+    await planDBPref.createOrUpdate(id, plan);
   }
 }

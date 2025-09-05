@@ -50,7 +50,7 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
                 itemCount: state.projects.length,
                 itemBuilder: (context, index) => ListTile(
                   onTap: () => notifier.goToPlanPage(
-                    projectID: state.projects[index]["planId"],
+                    projectID: state.projects[index]["projectId"],
                     projectName: state.projects[index]["projectName"],
                   ),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),

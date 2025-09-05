@@ -5,16 +5,22 @@ import '../../../core/error/exceptions.dart';
 import '../../../core/error/failure.dart';
 import '../presentor/home_repository.dart';
 import 'home_data_source.dart';
-import 'model/character_model.dart';
+import 'home_local_data_source.dart';
 
 class HomeRepositoryImpl implements HomeRepository {
   final HomeDataSource dataSource;
-  const HomeRepositoryImpl({required this.dataSource});
+  final HomeLocalDataSource localDataSource;
+  const HomeRepositoryImpl({
+    required this.dataSource,
+    required this.localDataSource,
+  });
   @override
-  Future<Either<Failure, List<CharacterModel>>> getCharacters() async {
+  Future<Either<Failure, List<Map<String, dynamic>>>> getMasterData(
+    String name,
+  ) async {
     try {
-      final characters = await dataSource.fetchCharacters();
-      return Right(characters);
+      final data = await dataSource.getMasterData(name);
+      return Right(data);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } on DioException catch (e) {
@@ -24,9 +30,36 @@ class HomeRepositoryImpl implements HomeRepository {
           ServerFailure('Connection timed out. Please try again.'),
         );
       }
-      return Left(ServerFailure(e.message));
+      final message =
+          e.response?.data['message'] ??
+          e.message ??
+          'Failed to get master data.';
+      return Left(ServerFailure(message));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> storeMasterDataLocally({
+    required String id,
+    required List<Map<String, dynamic>> data,
+  }) async {
+    try {
+      await localDataSource.storeMasterData(id: id, data: data);
+      return const Right(null);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
+  Either<Failure, List<Map<String, dynamic>>> getLocalMasterData(String id) {
+    try {
+      final List<Map<String, dynamic>> data = localDataSource.getMasterData(id);
+      return Right(data);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
     }
   }
 }

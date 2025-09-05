@@ -24,6 +24,7 @@ class WallPageState extends ConsumerState<WallPage> {
   final TextEditingController widthController = TextEditingController();
   final TextEditingController remarkController = TextEditingController();
   final GlobalKey<FormState> _wallKey = GlobalKey<FormState>();
+  List<Map<String, dynamic>> selectedConditions = [];
   @override
   initState() {
     super.initState();
@@ -34,6 +35,9 @@ class WallPageState extends ConsumerState<WallPage> {
     heightController.text = widget.wallData["wallHeight"]?.toString() ?? "";
     widthController.text = widget.wallData["wallWidth"]?.toString() ?? "";
     remarkController.text = widget.wallData["wallCondition"];
+    selectedConditions = (widget.wallData["wallConditions"] as List? ?? [])
+        .map<Map<String, dynamic>>((c) => Map<String, dynamic>.from(c))
+        .toList();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final notifier = ref.read(wallProvider.notifier);
       await notifier.getWallData(wallID: widget.wallData["mobilewallcode"]);
@@ -50,42 +54,48 @@ class WallPageState extends ConsumerState<WallPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isSynced = widget.roomData["isSynced"];
     final state = ref.watch(wallProvider);
     final notifier = ref.read(wallProvider.notifier);
     return Scaffold(
       appBar: CustomAppBar(
         showBackButton: true,
-        actions: [
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: ColorsConst.primary),
-            onPressed: () async {
-              if (_wallKey.currentState?.validate() ?? false) {
-                if (state.wallImages.isEmpty) {
-                  showCustomSnackBar(
-                    message:
-                        'Please add at least one image of the wall to proceed.',
-                  );
-                  return;
-                }
-                final Map<String, dynamic> updatedWall = widget.wallData;
-                updatedWall["wallCondition"] = remarkController.text;
-                updatedWall["wallExecution"] = state.isExecutable;
-                updatedWall["wallPhoto"] = state.wallImages;
-                updatedWall["wallHeight"] = state.height;
-                updatedWall["wallWidth"] = state.width;
-                updatedWall["wallAreaSqft"] = state.area;
-                await notifier.updateWallData(
-                  id: updatedWall["mobilewallcode"],
-                  wall: updatedWall,
-                );
-              }
-            },
-            child: const Text(
-              "Update",
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
+        actions: isSynced
+            ? null
+            : [
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: ColorsConst.primary,
+                  ),
+                  onPressed: () async {
+                    if (_wallKey.currentState?.validate() ?? false) {
+                      if (state.wallImages.isEmpty) {
+                        showCustomSnackBar(
+                          message:
+                              'Please add at least one image of the wall to proceed.',
+                        );
+                        return;
+                      }
+                      final Map<String, dynamic> updatedWall = widget.wallData;
+                      updatedWall["wallCondition"] = remarkController.text;
+                      updatedWall["wallConditions"] = selectedConditions;
+                      updatedWall["wallExecution"] = state.isExecutable;
+                      updatedWall["wallPhoto"] = state.wallImages;
+                      updatedWall["wallHeight"] = state.height;
+                      updatedWall["wallWidth"] = state.width;
+                      updatedWall["wallAreaSqft"] = state.area;
+                      await notifier.updateWallData(
+                        id: updatedWall["mobilewallcode"],
+                        wall: updatedWall,
+                      );
+                    }
+                  },
+                  child: const Text(
+                    "Update",
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
@@ -104,19 +114,24 @@ class WallPageState extends ConsumerState<WallPage> {
             updatedWall["wallHeight"] = state.height;
             updatedWall["wallWidth"] = state.width;
             updatedWall["wallAreaSqft"] = state.area;
-            await notifier.updateWallData(
-              id: updatedWall["mobilewallcode"],
-              wall: updatedWall,
+            if (!isSynced) {
+              await notifier.updateWallData(
+                id: updatedWall["mobilewallcode"],
+                wall: updatedWall,
+              );
+            }
+            notifier.goToAddObjectPage(
+              wallData: updatedWall,
+              isSynced: isSynced,
             );
-            notifier.goToAddObjectPage(updatedWall);
           }
         },
         backgroundColor: ColorsConst.primary,
         foregroundColor: ColorsConst.white,
         icon: const Icon(Icons.arrow_forward_rounded),
-        label: const Text(
-          "Add Objects",
-          style: TextStyle(fontWeight: FontWeight.w600),
+        label: Text(
+          "${isSynced ? "View" : "Add"} Objects",
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: SafeArea(
@@ -137,7 +152,7 @@ class WallPageState extends ConsumerState<WallPage> {
                     ),
                     const SizedBox(height: 8.0),
                     Text(
-                      "${widget.roomData["roomtype"]} - ${widget.roomData["roomname"]}",
+                      "${widget.roomData["roomtype"]["name"]} - ${widget.roomData["roomname"]}",
                       style: const TextStyle(
                         fontSize: 16.0,
                         color: ColorsConst.textBlack,
@@ -152,6 +167,44 @@ class WallPageState extends ConsumerState<WallPage> {
                     ),
                     const SizedBox(height: 8.0),
                     CustomTextField(
+                      canEdit: false,
+                      onTap: isSynced
+                          ? null
+                          : () async {
+                              final List<Map<String, dynamic>>? result =
+                                  await showDialog<List<Map<String, dynamic>>>(
+                                    context:
+                                        navigatorKey.currentContext ?? context,
+                                    barrierDismissible: false,
+                                    builder: (context) {
+                                      return AlertDialog(
+                                        backgroundColor: ColorsConst.white,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadiusGeometry.circular(
+                                                12.0,
+                                              ),
+                                          side: const BorderSide(
+                                            color: ColorsConst.borderGrey,
+                                          ),
+                                        ),
+                                        contentPadding: const EdgeInsets.all(
+                                          16.0,
+                                        ),
+                                        content: SelectWallConditionDialog(
+                                          selectedItems: selectedConditions,
+                                        ),
+                                      );
+                                    },
+                                  );
+                              if (result != null) {
+                                selectedConditions = result;
+                                final List<String> conditions = result
+                                    .map<String>((r) => r["name"])
+                                    .toList();
+                                remarkController.text = conditions.join(", ");
+                              }
+                            },
                       label: "Remark",
                       maxLines: 3,
                       controller: remarkController,
@@ -168,7 +221,7 @@ class WallPageState extends ConsumerState<WallPage> {
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: state.wallImages.length < 6
+                      itemCount: state.wallImages.length < 6 && !isSynced
                           ? state.wallImages.length + 1
                           : state.wallImages.length,
                       gridDelegate:
@@ -229,25 +282,27 @@ class WallPageState extends ConsumerState<WallPage> {
                                   fit: BoxFit.cover,
                                 ),
                               ),
-                              child: Stack(
-                                children: [
-                                  Positioned(
-                                    right: 0.0,
-                                    child: IconButton(
-                                      style: IconButton.styleFrom(
-                                        backgroundColor: ColorsConst.black
-                                            .withValues(alpha: 0.4),
-                                      ),
-                                      onPressed: () =>
-                                          notifier.deleteImage(index),
-                                      icon: const Icon(
-                                        Icons.delete_outline_rounded,
-                                        color: ColorsConst.white,
-                                      ),
+                              child: isSynced
+                                  ? null
+                                  : Stack(
+                                      children: [
+                                        Positioned(
+                                          right: 0.0,
+                                          child: IconButton(
+                                            style: IconButton.styleFrom(
+                                              backgroundColor: ColorsConst.black
+                                                  .withValues(alpha: 0.4),
+                                            ),
+                                            onPressed: () =>
+                                                notifier.deleteImage(index),
+                                            icon: const Icon(
+                                              Icons.delete_outline_rounded,
+                                              color: ColorsConst.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ],
-                              ),
                             ),
                     ),
                     const SizedBox(height: 16.0),
@@ -257,6 +312,7 @@ class WallPageState extends ConsumerState<WallPage> {
                       children: [
                         Expanded(
                           child: CustomTextField(
+                            canEdit: !isSynced,
                             controller: heightController,
                             onChanged: (height) => notifier.calculateArea(
                               height: height,
@@ -275,6 +331,7 @@ class WallPageState extends ConsumerState<WallPage> {
                         ),
                         Expanded(
                           child: CustomTextField(
+                            canEdit: !isSynced,
                             controller: widthController,
                             onChanged: (width) => notifier.calculateArea(
                               width: width,

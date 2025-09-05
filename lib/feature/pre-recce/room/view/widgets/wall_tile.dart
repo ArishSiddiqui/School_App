@@ -4,10 +4,12 @@ import '../../../../../core/const/color_const.dart';
 
 class WallTile extends StatelessWidget {
   final Map<String, dynamic> wall;
+  final bool isSynced;
   final void Function()? onTileTap;
   final void Function()? onDeleteTap;
   const WallTile({
     required this.wall,
+    required this.isSynced,
     this.onTileTap,
     this.onDeleteTap,
     super.key,
@@ -41,30 +43,20 @@ class WallTile extends StatelessWidget {
             ),
             IconButton(
               style: IconButton.styleFrom(
-                backgroundColor: ColorsConst.warningRed.withValues(
-                  alpha: 0.125,
-                ),
+                backgroundColor: isSynced
+                    ? ColorsConst.primary.withValues(alpha: 0.125)
+                    : ColorsConst.warningRed.withValues(alpha: 0.125),
                 minimumSize: const Size(50.0, 50.0),
               ),
-              onPressed: onDeleteTap,
-              tooltip: "Delete",
-              icon: const Icon(
-                Icons.delete_outline_rounded,
-                color: ColorsConst.warningRed,
+              onPressed: isSynced ? onTileTap : onDeleteTap,
+              tooltip: isSynced ? null : "Delete",
+              icon: Icon(
+                isSynced
+                    ? Icons.keyboard_arrow_right_rounded
+                    : Icons.delete_outline_rounded,
+                color: isSynced ? ColorsConst.primary : ColorsConst.warningRed,
               ),
             ),
-            // Container(
-            //   height: 30.0,
-            //   width: 30.0,
-            //   decoration: const BoxDecoration(
-            //     color: ColorsConst.white,
-            //     shape: BoxShape.circle,
-            //   ),
-            //   child: const Icon(
-            //     Icons.keyboard_arrow_right_rounded,
-            //     color: ColorsConst.iconGrey,
-            //   ),
-            // ),
           ],
         ),
       ),
