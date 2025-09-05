@@ -85,7 +85,10 @@ class WallStateNotifier extends StateNotifier<WallState> {
       );
       Uint8List pngBytes = byteData!.buffer.asUint8List();
       // Save file
-      String? imgPath = await picker.saveAIImage(bytes: pngBytes);
+      String? imgPath = await picker.saveAIImage(
+        bytes: pngBytes,
+        dimensions: "${state.height.toString()}x${state.width.toString()}",
+      );
       return imgPath;
     } catch (e) {
       return null;
@@ -354,7 +357,10 @@ class WallStateNotifier extends StateNotifier<WallState> {
     }
   }
 
-  void goToAddObjectPage(Map<String, dynamic> wallData) {
+  void goToAddObjectPage({
+    required Map<String, dynamic> wallData,
+    required bool isSynced,
+  }) {
     final double? area = state.area;
     if (area == null || area <= 0.0) {
       showCustomSnackBar(
@@ -362,7 +368,13 @@ class WallStateNotifier extends StateNotifier<WallState> {
       );
       return;
     }
-    Head.to(AppPages.addWallObject, arguments: wallData);
+    Head.to(
+      AppPages.addWallObject,
+      arguments: PreRecceAddObjectPageData(
+        wallData: wallData,
+        isSynced: isSynced,
+      ),
+    );
   }
 }
 

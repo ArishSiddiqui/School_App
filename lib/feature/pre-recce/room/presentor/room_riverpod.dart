@@ -7,7 +7,7 @@ import 'package:video_compress/video_compress.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
-import '../../../../core/custom/custom.dart';
+// import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
@@ -92,6 +92,18 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
       if (videoPath != null) {
         final List<String> vPaths = videoPath.split(",");
         final String id = roomData["mobileroomcode"];
+        if (state.videoPath.isNotEmpty) {
+          final File video = File(state.videoPath);
+          if (await video.exists()) {
+            await video.delete();
+          }
+        }
+        if (state.thumbnailPath.isNotEmpty) {
+          final File thumbnail = File(state.thumbnailPath);
+          if (await thumbnail.exists()) {
+            await thumbnail.delete();
+          }
+        }
         roomData["roomvideo"] = vPaths[0];
         roomData["roomvideoThumbnail"] = vPaths[1];
         final Map<String, dynamic> room = roomData;
@@ -183,6 +195,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
             ? "Wall ${addedWallNos - 3}"
             : wallNames[x + addedWallNos],
         "wallCondition": "",
+        "wallConditions": [],
         "wallExecution": true,
         "wallDXFFile": {"filePath": "", "uploadedAt": "", "serverUrl": ""},
         "wallMeasurementphoto": {
@@ -292,7 +305,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         },
       );
     } else {
-      showCustomSnackBar(message: 'Please uploqad object image');
+      showCustomSnackBar(message: 'Please upload object image');
     }
   }
 
@@ -315,7 +328,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     final String dxfFilePath = wall["wallDXFFile"]?["filePath"] ?? '';
     final String dxfServerUrl = wall["wallDXFFile"]?["serverUrl"] ?? '';
     if (dxfServerUrl.isEmpty && dxfFilePath.isNotEmpty) {
-      final wallDxfResult = await repository.uploadDXF(
+      final wallDxfResult = await repository.uploadImage(
         path: dxfFilePath,
         postData: wallPostData,
       );
@@ -522,6 +535,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           return;
         }
         final Map<String, dynamic> roomData = {
+          "userId": userID,
           "projectid": schoolData["projectId"],
           "planid": schoolData["planId"],
           "schoolid": schoolData["schoolId"],
@@ -553,10 +567,14 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
             }
             List<Map<String, dynamic>> wallsData = [];
             for (Map<String, dynamic> wall in walls) {
+              final List<String> wallConditionsIds =
+                  (wall["wallConditions"] as List? ?? [])
+                      .map<String>((wC) => wC["id"])
+                      .toList();
               Map<String, dynamic> wallData = {
                 "wallDirection": wall["wallDirection"],
-                "wallCondition": wall["wallCondition"],
-                "wallExecution": wall["wallExecution"] ?? true ? "Yes" : "No",
+                "wallCondition": wallConditionsIds.join(", "),
+                "wallExecution": wall["wallExecution"] ?? true ? 1 : 2,
                 "wallDXFFile": wall["wallDXFFile"]["serverUrl"],
                 "wallMeasurementphoto":
                     wall["wallMeasurementphoto"]["serverUrl"],
@@ -593,8 +611,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                     final String objectName =
                         object["objectName"] == null ||
                             object["objectName"].isEmpty
-                        ? object["objectType"]
-                        : "${object["objectType"]} - ${object["objectName"]}";
+                        ? object["objectType"]["name"]
+                        : "${object["objectType"]["name"]} - ${object["objectName"]}";
                     Map<String, dynamic> objectData = {
                       "objectName": objectName,
                       "height": object["height"],
@@ -610,16 +628,16 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                     };
                     objectsData.add(objectData);
                   }
-                  wallData["obstacle"] = objectsData;
+                  wallData["mobileWallObstacles"] = objectsData;
                 },
               );
               wallsData.add(wallData);
             }
-            completeRoomData["roomwall"] = wallsData;
+            completeRoomData["mobileRoomWalls"] = wallsData;
           },
         );
         if (!hasError) {
-          CustomLogger.pP(completeRoomData);
+          // CustomLogger.pP(completeRoomData);
           final result = await repository.uploadRoomData(
             roomData: completeRoomData,
           );
@@ -629,13 +647,18 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                 message: failure.message ?? 'Failed to upload object image',
               );
             },
-            (_) async {
+            (apiData) async {
               final String syncedAt = DateTime.now().toIso8601String();
               data["syncedAt"] = syncedAt;
               data["isSynced"] = true;
               await repository.storeRoomLocally(
                 id: data["mobileroomcode"],
                 room: data,
+              );
+              getRoomsBySchoolID(data["schoolID"]);
+              showCustomSnackBar(
+                message:
+                    apiData["message"] ?? 'Room data uploaded successfully.',
               );
             },
           );

@@ -1,6 +1,20 @@
 {
     "wallID": "",
-    "objectType": "",
+    "objectType": {
+        "id": "",
+        "name": "",
+        "key": null,
+        "isActive": false,
+        "userId": null,
+        "roleId": null,
+        "isActiveFilter": null,
+        "searchText": null,
+        "sortColumn": null,
+        "sortOrder": null,
+        "pageSize": null,
+        "offset": null,
+        "isDeleted": null
+    },
     "objectName": "",
     "height": 0.0,
     "Width": 0.0,

@@ -14,6 +14,8 @@ class CustomTextField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatter;
   final int? minLines;
   final int? maxLines;
+  final bool canEdit;
+  final void Function()? onTap;
   const CustomTextField({
     required this.label,
     this.hint,
@@ -25,6 +27,8 @@ class CustomTextField extends StatefulWidget {
     this.inputFormatter,
     this.minLines = 1,
     this.maxLines = 1,
+    this.canEdit = true,
+    this.onTap,
     super.key,
   });
 
@@ -77,46 +81,51 @@ class _CustomTextFieldState extends State<CustomTextField> {
           ),
         ),
         const SizedBox(height: 7.0),
-        TextFormField(
-          minLines: widget.minLines,
-          maxLines: widget.maxLines,
-          focusNode: _focusNode,
-          controller: widget.controller,
-          validator: widget.validator,
-          onChanged: widget.onChanged,
-          obscureText: obscureText,
-          inputFormatters: widget.inputFormatter,
-          style: const TextStyle(color: ColorsConst.textBlack),
-          keyboardType: widget.keyboardType,
-          decoration: InputDecoration(
-            isCollapsed: true,
-            suffixIcon: widget.isPasswordField
-                ? GestureDetector(
-                    onTap: () => setState(() {
-                      obscureText = !obscureText;
-                    }),
-                    child: Icon(
-                      obscureText
-                          ? Icons.visibility_rounded
-                          : Icons.visibility_off_rounded,
-                      color: hasFocus
-                          ? ColorsConst.violet
-                          : ColorsConst.iconGrey,
-                    ),
-                  )
-                : null,
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 11.0,
-              horizontal: 15.0,
+        GestureDetector(
+          onTap: widget.canEdit ? null : widget.onTap,
+          child: TextFormField(
+            enabled: widget.canEdit,
+            onTap: widget.onTap,
+            minLines: widget.minLines,
+            maxLines: widget.maxLines,
+            focusNode: _focusNode,
+            controller: widget.controller,
+            validator: widget.validator,
+            onChanged: widget.onChanged,
+            obscureText: obscureText,
+            inputFormatters: widget.inputFormatter,
+            style: const TextStyle(color: ColorsConst.textBlack),
+            keyboardType: widget.keyboardType,
+            decoration: InputDecoration(
+              isCollapsed: true,
+              suffixIcon: widget.isPasswordField
+                  ? GestureDetector(
+                      onTap: () => setState(() {
+                        obscureText = !obscureText;
+                      }),
+                      child: Icon(
+                        obscureText
+                            ? Icons.visibility_rounded
+                            : Icons.visibility_off_rounded,
+                        color: hasFocus
+                            ? ColorsConst.violet
+                            : ColorsConst.iconGrey,
+                      ),
+                    )
+                  : null,
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 11.0,
+                horizontal: 15.0,
+              ),
+              hintText: widget.hint,
+              hintStyle: const TextStyle(color: ColorsConst.textGrey),
+              border: borderDeco,
+              enabledBorder: borderDeco,
+              disabledBorder: borderDeco,
+              errorBorder: errorBorderDeco,
+              focusedErrorBorder: errorBorderDeco,
+              focusedBorder: focusedBorderDeco,
             ),
-            hintText: widget.hint,
-            hintStyle: const TextStyle(color: ColorsConst.textGrey),
-            border: borderDeco,
-            enabledBorder: borderDeco,
-            disabledBorder: borderDeco,
-            errorBorder: errorBorderDeco,
-            focusedErrorBorder: errorBorderDeco,
-            focusedBorder: focusedBorderDeco,
           ),
         ),
       ],

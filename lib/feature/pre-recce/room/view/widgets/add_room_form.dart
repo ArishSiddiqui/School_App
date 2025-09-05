@@ -36,8 +36,8 @@ class _AddRoomFormState extends State<AddRoomForm> {
 
   void initialize() {
     if (widget.room != null) {
-      roomTypeData = widget.room?["roomtype"] ?? {};
-      _roomTypeNotifier.value = roomTypeData["name"] ?? "";
+      roomTypeData = Map<String, dynamic>.from(widget.room?["roomtype"] ?? {});
+      _roomTypeNotifier.value = roomTypeData["name"];
       floorController.text = widget.room?["floor"].toString() ?? "";
       roomNameController.text = widget.room?["roomname"];
       wallNumberController.text = widget.room?["noofwalls"].toString() ?? "";

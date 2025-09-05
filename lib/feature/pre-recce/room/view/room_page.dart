@@ -161,8 +161,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
                 itemCount: state.rooms.length,
                 itemBuilder: (context, index) {
                   return RoomTile(
-                    name:
-                        "${state.rooms[index]["roomtype"]["name"]} - ${state.rooms[index]["roomname"]}",
+                    room: state.rooms[index],
                     onTileTap: () => notifier.goToRoomDetailPage(
                       roomData: state.rooms[index],
                     ),

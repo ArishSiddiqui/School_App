@@ -2,6 +2,23 @@
     "roomID": "",
     "wallDirection": "",
     "wallCondition": "",
+    "wallConditions": [
+        {
+            "id": "",
+            "name": "",
+            "key": null,
+            "isActive": false,
+            "userId": null,
+            "roleId": null,
+            "isActiveFilter": null,
+            "searchText": null,
+            "sortColumn": null,
+            "sortOrder": null,
+            "pageSize": null,
+            "offset": null,
+            "isDeleted": null
+        }
+    ],
     "wallExecution": true,
     "wallDXFFile": {
         "filePath": "",
