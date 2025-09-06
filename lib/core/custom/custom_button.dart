@@ -35,7 +35,6 @@
 //   }
 // }
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 enum ButtonVariant { filled, outlined }
@@ -62,6 +61,7 @@ class CustomButton extends StatelessWidget {
       onTap: disable ? null : onTap,
       child: Container(
         width: double.infinity,
+        height: 60.0,
         padding: const EdgeInsets.symmetric(vertical: 13),
         decoration: BoxDecoration(
           color: isOutlined

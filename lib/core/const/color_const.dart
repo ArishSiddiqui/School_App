@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 class ColorsConst {
   /// #FFFFFF
   static const Color white = Colors.white;
+  /// #EFE7FF
+  static const Color lightIndigo = Color(0xFFEFE7FF);
+  /// #FFF6ED
+  static const Color lightYellow = Color(0xFFFFF6ED);
 
   /// #000000
   static const Color black = Colors.black;
@@ -46,11 +50,13 @@ class ColorsConst {
  ///#5C038C
  static const Color violet = Color(0xFF5C038C);
 
+ ///#F5F0FF
+ static const Color lightPurple = Color(0xFFF5F0FF);
  ///#896FBC
  static const Color purple = Color(0xFF896FBC);
 
  ///#1B1734
- static const Color darkblue = Color(0xFF1B1734);
+ static const Color iconBlack = Color(0xFF1B1734);
 
  ///#FFF2F2
   static const Color lightPink = Color(0xFFFFF2F2);
