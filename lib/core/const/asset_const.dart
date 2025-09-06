@@ -31,6 +31,14 @@ class AssetImages {
 
   static const String room = "assets/images/room.png";
 
+  static const String wall = "assets/images/Class.png";
+
+  static const String school = "assets/images/School.png";
+
+  static const String SmallVideo =  "assets/images/SmallVideo.png";
+
+  //static  const String
+
 
 }
 
