@@ -31,10 +31,6 @@ import 'feature/home/data/home_repository_impl.dart';
 import 'feature/home/presentor/home_repository.dart';
 import 'feature/home/presentor/home_riverpod.dart';
 import 'feature/language/presentor/language_riverpod.dart';
-import 'feature/pre-recce/plan/data/plan_local_data_source.dart';
-import 'feature/pre-recce/plan/data/plan_repository_impl.dart';
-import 'feature/pre-recce/plan/presentor/plan_repository.dart';
-import 'feature/pre-recce/plan/presentor/plan_riverpod.dart';
 import 'feature/pre-recce/project/data/project_data_source.dart';
 import 'feature/pre-recce/project/data/project_local_data_source.dart';
 import 'feature/pre-recce/project/data/project_repository_impl.dart';
@@ -63,7 +59,6 @@ Future<void> init() async {
   sl.registerFactory(() => SetPasswordStateNotifier(repository: sl()));
   sl.registerFactory(() => VerfiyOtpStateNotifier(repository: sl()));
   sl.registerFactory(() => ProjectStateNotifier(repository: sl()));
-  sl.registerFactory(() => PlanStateNotifier(repository: sl()));
   sl.registerFactory(
     () =>
         RoomStateNotifier(repository: sl(), wallRepository: sl(), picker: sl()),
@@ -109,10 +104,6 @@ Future<void> init() async {
 
   sl.registerLazySingleton<RoomRepository>(
     () => RoomRepositoryImpl(dataSource: sl(), localDataSource: sl()),
-  );
-
-  sl.registerLazySingleton<PlanRepository>(
-    () => PlanRepositoryImpl(localDataSource: sl()),
   );
 
   sl.registerLazySingleton<WallRepository>(
@@ -161,10 +152,6 @@ Future<void> init() async {
       roomDBPref: sl(instanceName: preRecceRoomBox),
       wallDBPref: sl(instanceName: preRecceWallBox),
     ),
-  );
-  sl.registerLazySingleton<PlanLocalDataSource>(
-    () =>
-        PlanLocalDataSourceImpl(planDBPref: sl(instanceName: preReccePlanBox)),
   );
   sl.registerLazySingleton<WallLocalDataSource>(
     () => WallLocalDataSourceImpl(

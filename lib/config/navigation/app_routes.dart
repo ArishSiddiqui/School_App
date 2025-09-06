@@ -8,7 +8,6 @@ import '../../feature/auth/signUp/view/sign_up_page.dart';
 import '../../feature/auth/verify_otp/view/verify_otp_page.dart';
 import '../../feature/home/view/home_page.dart';
 import '../../feature/language/view/language_page.dart';
-import '../../feature/pre-recce/plan/view/plan_page.dart';
 import '../../feature/pre-recce/project/view/project_page.dart';
 import '../../feature/pre-recce/room/view/room_detail_page.dart';
 import '../../feature/pre-recce/room/view/room_page.dart';
@@ -83,17 +82,6 @@ class AppRoutes {
           );
         },
       ),
-      AppPages.preReccePlan => MaterialPageRoute(
-        settings: settings,
-        builder: (BuildContext context) {
-          final PreReccePlanPageData data =
-              settings.arguments as PreReccePlanPageData;
-          return PlanPage(
-            projectID: data.projectID,
-            projectName: data.projectName,
-          );
-        },
-      ),
       AppPages.preRecceRoom => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) {
@@ -144,15 +132,6 @@ class VerifyOtpPageData {
   final String mobileNo;
   final String userID;
   const VerifyOtpPageData({required this.mobileNo, required this.userID});
-}
-
-class PreReccePlanPageData {
-  final int projectID;
-  final String projectName;
-  const PreReccePlanPageData({
-    required this.projectID,
-    required this.projectName,
-  });
 }
 
 class PreRecceAddObjectPageData {

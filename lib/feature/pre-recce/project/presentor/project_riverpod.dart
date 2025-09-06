@@ -14,16 +14,37 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
   ProjectStateNotifier({required this.repository})
     : super(const ProjectState());
 
-  void goToPlanPage({
-    required int projectID,
-    required String projectName,
-  }) async {
+  void goToConsentFormPage() {
+    // Head.to(
+    //   AppPages.preReccePlan,
+    // );
+  }
+
+  void goToRoomPage({required Map<String, dynamic> school}) {
     Head.to(
-      AppPages.preReccePlan,
-      arguments: PreReccePlanPageData(
-        projectID: projectID,
-        projectName: projectName,
-      ),
+      AppPages.preRecceRoom,
+      arguments: PreRecceRoomPageData(school: school),
+    );
+  }
+
+  void updateSelectedProjectName(String name) {
+    state = state.copywith(selectedProjectName: name);
+  }
+
+  void loadPlansByProjectID({required int projectID}) {
+    state = state.copywith(status: ApiStatus.loading);
+    final localResult = repository.getLocalPlans();
+    localResult.fold(
+      (failure) {
+        state = state.copywith(status: ApiStatus.error);
+        showCustomSnackBar(message: failure.message ?? 'An error occurred');
+      },
+      (apiData) {
+        final List<Map<String, dynamic>> plansByID = apiData
+            .where((p) => p["projectId"] == projectID)
+            .toList();
+        state = state.copywith(status: ApiStatus.success, plans: plansByID);
+      },
     );
   }
 
@@ -108,16 +129,6 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
     if (isRefreshing && !isConnected) {
       showCustomSnackBar(message: 'No internet. Please check your connection.');
     }
-    final localResult = repository.getLocalPlans();
-    localResult.fold(
-      (failure) {
-        state = state.copywith(status: ApiStatus.error);
-        showCustomSnackBar(message: failure.message ?? 'An error occurred');
-      },
-      (apiData) {
-        state = state.copywith(plans: apiData);
-      },
-    );
   }
 }
 
