@@ -34,19 +34,7 @@ class SplashStateNotifier extends StateNotifier<void> {
       Head.offAll(AppPages.home);
       return;
     } else {
-
       Head.offAll(AppPages.login);
-
-      // Head.to(
-      //   AppPages.preRecceRoom,
-      //   arguments: PreRecceRoomPageData(
-      //     school: {
-      //       "id": "12",
-      //       "name": "Delhi Public School",
-      //     },
-      //   ),
-      // );
-
       return;
     }
   }

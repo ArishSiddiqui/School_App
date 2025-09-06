@@ -126,6 +126,34 @@ class RoomRepositoryImpl implements RoomRepository {
   }
 
   @override
+  Future<Either<Failure, Map<String, dynamic>>> uploadDXF({
+    required String path,
+    required Map<String, dynamic> postData,
+  }) async {
+    try {
+      final response = await dataSource.uploadDXF(
+        path: path,
+        postData: postData,
+      );
+      return Right(response);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        return const Left(
+          ServerFailure('Connection timed out. Please try again.'),
+        );
+      }
+      final message =
+          e.response?.data['message'] ?? e.message ?? 'Failed to Upload Image';
+      return Left(ServerFailure(message));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, Map<String, dynamic>>> uploadVideo({
     required String path,
     required Map<String, dynamic> postData,
@@ -147,6 +175,32 @@ class RoomRepositoryImpl implements RoomRepository {
       }
       final message =
           e.response?.data['message'] ?? e.message ?? 'Failed to Upload Image';
+      return Left(ServerFailure(message));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Map<String, dynamic>>> uploadRoomData({
+    required Map<String, dynamic> roomData,
+  }) async {
+    try {
+      final response = await dataSource.uploadRoomData(roomData: roomData);
+      return Right(response);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        return const Left(
+          ServerFailure('Connection timed out. Please try again.'),
+        );
+      }
+      final message =
+          e.response?.data?['message'] ??
+          e.message ??
+          'Failed to Upload Room Data';
       return Left(ServerFailure(message));
     } catch (e) {
       return Left(ServerFailure(e.toString()));

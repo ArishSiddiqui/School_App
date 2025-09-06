@@ -19,7 +19,18 @@ double? pendingScreenHeight;
 double? screenWidth;
 String userID = "";
 String userName = "";
+//! Master DB Data
+List<Map<String, dynamic>> roomTypes = [];
+List<Map<String, dynamic>> wallConditions = [];
+List<Map<String, dynamic>> objects = [];
+//* End
 
+const String masterBox = "masterBox";
+//! Keys in master DB
+const String roomTypeKey = "roomType";
+const String conditionTypeKey = "conditionType";
+const String objectTypeKey = "objectType";
+//* End
 const String userBox = "userBox";
 const String preRecceProjectBox = "preRecceProjectBox";
 const String preReccePlanBox = "preReccePlanBox";
@@ -28,7 +39,6 @@ const String preRecceRoomBox = "preRecceRoomBox";
 const String preRecceObjectBox = "preRecceObjectBox";
 const String userLanguage = "userLanguage";
 const String userDataKey = "userData";
-const String tempUserID = "12";
 
 class AppConst {
   AppConst._();

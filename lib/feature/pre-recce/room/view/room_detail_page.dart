@@ -16,8 +16,6 @@ class RoomDetailPage extends ConsumerStatefulWidget {
 }
 
 class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
-  final List<String> wallNames = ["Front", "Back", "Right", "Left"];
-
   @override
   void initState() {
     super.initState();
@@ -37,6 +35,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isSynced = widget.roomData["isSynced"];
     return Scaffold(
       appBar: const CustomAppBar(showBackButton: true),
       body: SafeArea(
@@ -53,7 +52,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "${widget.roomData["roomtype"]} - ${widget.roomData["roomname"]}",
+                        "${widget.roomData["roomtype"]["name"]} - ${widget.roomData["roomname"]}",
                         style: const TextStyle(
                           fontSize: 20.0,
                           color: ColorsConst.textDarkBlack,
@@ -77,11 +76,16 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                           child: Container(
                             margin: const EdgeInsets.symmetric(vertical: 16.0),
                             padding: EdgeInsets.all(
-                              state.thumbnailPath.isNotEmpty ? 4.0 : 16.0,
+                              state.thumbnailPath.isNotEmpty &&
+                                      !state.uploadingVideo
+                                  ? 4.0
+                                  : 16.0,
                             ),
                             width: double.infinity,
                             decoration: BoxDecoration(
-                              image: state.thumbnailPath.isNotEmpty
+                              image:
+                                  state.thumbnailPath.isNotEmpty &&
+                                      !state.uploadingVideo
                                   ? DecorationImage(
                                       image: FileImage(
                                         File(state.thumbnailPath),
@@ -99,26 +103,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                                 alpha: 0.125,
                               ),
                             ),
-                            child: state.thumbnailPath.isNotEmpty
-                                ? Stack(
-                                    children: [
-                                      Positioned(
-                                        right: 0.0,
-                                        child: IconButton(
-                                          style: IconButton.styleFrom(
-                                            backgroundColor: ColorsConst.black
-                                                .withValues(alpha: 0.4),
-                                          ),
-                                          onPressed: () {},
-                                          icon: const Icon(
-                                            Icons.delete_outline_rounded,
-                                            color: ColorsConst.white,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : state.compressionProgress != null
+                            child: state.compressionProgress != null
                                 ? Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
@@ -157,6 +142,29 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                                   )
                                 : state.uploadingVideo
                                 ? const CustomLoader()
+                                : state.thumbnailPath.isNotEmpty
+                                ? isSynced
+                                      ? null
+                                      : Stack(
+                                          children: [
+                                            Positioned(
+                                              right: 0.0,
+                                              child: IconButton(
+                                                style: IconButton.styleFrom(
+                                                  backgroundColor: ColorsConst
+                                                      .black
+                                                      .withValues(alpha: 0.4),
+                                                ),
+                                                onPressed: () => notifier
+                                                    .pickVideo(widget.roomData),
+                                                icon: const Icon(
+                                                  Icons.cached_rounded,
+                                                  color: ColorsConst.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        )
                                 : const Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
@@ -183,7 +191,6 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                     ],
                   ),
                 ),
-
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -192,6 +199,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                   itemBuilder: (context, index) {
                     return WallTile(
                       wall: state.walls[index],
+                      isSynced: isSynced,
                       onDeleteTap: () => notifier.deleteWall(
                         id: state.walls[index]["mobilewallcode"],
                         roomData: widget.roomData,
@@ -202,8 +210,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                       ),
                     );
                   },
-                  separatorBuilder: (_, __) =>
-                      const SizedBox(height: 8.0,),
+                  separatorBuilder: (_, __) => const SizedBox(height: 8.0),
                 ),
               ],
             );

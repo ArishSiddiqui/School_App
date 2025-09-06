@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../../../config/dio/dio_config.dart';
 import '../../../../core/error/exceptions.dart';
 import 'package:dio/dio.dart';
@@ -11,6 +13,13 @@ abstract class RoomDataSource {
     required String path,
     required Map<String, dynamic> postData,
   });
+  Future<Map<String, dynamic>> uploadDXF({
+    required String path,
+    required Map<String, dynamic> postData,
+  });
+  Future<Map<String, dynamic>> uploadRoomData({
+    required Map<String, dynamic> roomData,
+  });
 }
 
 class RoomDataSourceImpl implements RoomDataSource {
@@ -23,7 +32,7 @@ class RoomDataSourceImpl implements RoomDataSource {
     required Map<String, dynamic> postData,
   }) async {
     Map<String, dynamic> formData = {
-      'files': [
+      'File': [
         await MultipartFile.fromFile(path, filename: path.split("/").last),
       ],
     };
@@ -43,7 +52,7 @@ class RoomDataSourceImpl implements RoomDataSource {
         );
       }
     } else {
-      throw const ServerException('Failed to get Projects');
+      throw const ServerException('Failed to Upload Video');
     }
   }
 
@@ -53,7 +62,7 @@ class RoomDataSourceImpl implements RoomDataSource {
     required Map<String, dynamic> postData,
   }) async {
     Map<String, dynamic> formData = {
-      'files': [
+      'File': [
         await MultipartFile.fromFile(path, filename: path.split("/").last),
       ],
     };
@@ -73,7 +82,60 @@ class RoomDataSourceImpl implements RoomDataSource {
         );
       }
     } else {
-      throw const ServerException('Failed to get Plans');
+      throw const ServerException('Failed to Upload Image');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadDXF({
+    required String path,
+    required Map<String, dynamic> postData,
+  }) async {
+    Map<String, dynamic> formData = {
+      'File': [
+        await MultipartFile.fromFile(path, filename: path.split("/").last),
+      ],
+    };
+    formData.addAll(postData);
+    var data = FormData.fromMap(formData);
+    final response = await dioClient.dio.request(
+      'Upload/UploadDxf',
+      options: Options(method: 'POST'),
+      data: data,
+    );
+    if (response.statusCode == 200) {
+      if (response.data["status"] == 200) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(
+          response.data["message"] ?? "Failed to upload DXF File",
+        );
+      }
+    } else {
+      throw const ServerException('Failed to Upload DXF Fild');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadRoomData({
+    required Map<String, dynamic> roomData,
+  }) async {
+    var data = json.encode(roomData);
+    final response = await dioClient.dio.request(
+      'MobileApp/RegisterRoomData',
+      options: Options(method: 'POST'),
+      data: data,
+    );
+    if (response.statusCode == 200) {
+      if (response.data["status"] == 201) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(
+          response.data["message"] ?? "Failed to upload room data",
+        );
+      }
+    } else {
+      throw const ServerException('Failed to Upload Room Data');
     }
   }
 }

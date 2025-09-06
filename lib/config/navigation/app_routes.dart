@@ -74,8 +74,14 @@ class AppRoutes {
       ),
       AppPages.addWallObject => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) =>
-            AddObjectPage(wallData: settings.arguments as Map<String, dynamic>),
+        builder: (BuildContext context) {
+          final PreRecceAddObjectPageData data =
+              settings.arguments as PreRecceAddObjectPageData;
+          return AddObjectPage(
+            wallData: data.wallData,
+            isSynced: data.isSynced,
+          );
+        },
       ),
       AppPages.preReccePlan => MaterialPageRoute(
         settings: settings,
@@ -149,11 +155,18 @@ class PreReccePlanPageData {
   });
 }
 
+class PreRecceAddObjectPageData {
+  final Map<String, dynamic> wallData;
+  final bool isSynced;
+  const PreRecceAddObjectPageData({
+    required this.wallData,
+    required this.isSynced,
+  });
+}
+
 class PreRecceRoomPageData {
   final Map<String, dynamic> school;
-  const PreRecceRoomPageData({
-    required this.school,
-  });
+  const PreRecceRoomPageData({required this.school});
 }
 
 class PreRecceWallPageData {

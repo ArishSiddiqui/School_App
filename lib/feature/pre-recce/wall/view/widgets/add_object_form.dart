@@ -30,7 +30,6 @@ class AddObjectForm extends StatefulWidget {
 }
 
 class _AddObjectFormState extends State<AddObjectForm> {
-  final List<String> objects = ["Door", "Window", "Beam", "Other"];
   final TextEditingController objectNameController = TextEditingController();
   final TextEditingController heightController = TextEditingController();
   final TextEditingController widthController = TextEditingController();
@@ -44,6 +43,7 @@ class _AddObjectFormState extends State<AddObjectForm> {
   );
   final ValueNotifier<double?> areaNotifier = ValueNotifier<double?>(null);
   final ValueNotifier<String?> imagePathNotifier = ValueNotifier<String?>(null);
+  Map<String, dynamic> objectTypeData = {};
 
   @override
   initState() {
@@ -59,7 +59,10 @@ class _AddObjectFormState extends State<AddObjectForm> {
     bottomController.text = widget.objectData?["bottom"].toString() ?? "";
     leftController.text = widget.objectData?["left"].toString() ?? "";
     rightController.text = widget.objectData?["right"].toString() ?? "";
-    objectTypeNotifier.value = widget.objectData?["objectType"];
+    objectTypeData = Map<String, dynamic>.from(
+      widget.objectData?["objectType"] ?? {},
+    );
+    objectTypeNotifier.value = objectTypeData["name"];
     areaNotifier.value = widget.objectData?["areaSqft"];
     imagePathNotifier.value = widget.objectData?["obstacleimage"]["imagePath"];
   }
@@ -129,7 +132,7 @@ class _AddObjectFormState extends State<AddObjectForm> {
                             "OB_${DateTime.now().toUniqueID()}";
                         final Map<String, dynamic> object = {
                           "wallID": widget.wallData["mobilewallcode"],
-                          "objectType": objectTypeNotifier.value,
+                          "objectType": objectTypeData,
                           "objectName": objectNameController.text,
                           "height": double.parse(heightController.text),
                           "Width": double.parse(widthController.text),
@@ -205,24 +208,25 @@ class _AddObjectFormState extends State<AddObjectForm> {
                               },
                               items: objects
                                   .map<DropdownMenuItem<String>>(
-                                    (String o) => DropdownMenuItem(
-                                      value: o,
-                                      child: Text(o),
-                                    ),
+                                    (Map<String, dynamic> o) =>
+                                        DropdownMenuItem(
+                                          value: o["name"],
+                                          child: Text(o["name"]),
+                                        ),
                                   )
                                   .toList(),
                               onChanged: (v) {
                                 objectTypeNotifier.value = v;
+                                objectTypeData = objects.firstWhere(
+                                  (o) => o["name"] == v,
+                                  orElse: () => {},
+                                );
                               },
                             ),
                             if (val == "Other") ...[
                               const SizedBox(height: 16.0),
                               CustomTextField(
                                 controller: objectNameController,
-                                // onChanged: (width) => notifier.calculateArea(
-                                //   width: width,
-                                //   height: heightController.text,
-                                // ),
                                 keyboardType: TextInputType.number,
                                 validator: (val) {
                                   if (val == null || val.isEmpty) {
@@ -448,13 +452,25 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                                                           0.4,
                                                                     ),
                                                           ),
-                                                          onPressed: () => notifier
-                                                              .deleteObjectImage(
-                                                                path,
-                                                              ),
+                                                          onPressed: () async {
+                                                            final String?
+                                                            imagePath =
+                                                                await notifier
+                                                                    .pickObjectImage();
+                                                            if (imagePath !=
+                                                                null) {
+                                                              notifier
+                                                                  .deleteObjectImage(
+                                                                    path,
+                                                                  );
+                                                              imagePathNotifier
+                                                                      .value =
+                                                                  imagePath;
+                                                            }
+                                                          },
                                                           icon: const Icon(
                                                             Icons
-                                                                .delete_outline_rounded,
+                                                                .cached_rounded,
                                                             color: ColorsConst
                                                                 .white,
                                                           ),

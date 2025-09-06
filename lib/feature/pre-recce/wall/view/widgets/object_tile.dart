@@ -4,10 +4,12 @@ import '../../../../../core/const/color_const.dart';
 
 class ObjectTile extends StatelessWidget {
   final Map<String, dynamic> object;
+  final bool isSynced;
   final void Function()? onDeleteTap;
   final void Function()? onEditTap;
   const ObjectTile({
     required this.object,
+    required this.isSynced,
     this.onEditTap,
     this.onDeleteTap,
     super.key,
@@ -27,7 +29,7 @@ class ObjectTile extends StatelessWidget {
               spacing: 4.0,
               children: [
                 Text(
-                  object["objectType"],
+                  object["objectType"]["name"] ?? "",
                   style: const TextStyle(
                     fontSize: 16.0,
                     color: ColorsConst.textDarkBlack,
@@ -37,29 +39,31 @@ class ObjectTile extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            style: IconButton.styleFrom(
-              backgroundColor: ColorsConst.primary.withValues(alpha: 0.125),
-              minimumSize: const Size(50.0, 50.0),
-            ),
-            onPressed: onEditTap,
-            tooltip: "Edit",
-            icon: const Icon(Icons.edit_outlined, color: ColorsConst.primary),
-          ),
-          IconButton(
-            style: IconButton.styleFrom(
-              backgroundColor: ColorsConst.warningRed.withValues(
-                alpha: 0.125,
+          if (!isSynced) ...[
+            IconButton(
+              style: IconButton.styleFrom(
+                backgroundColor: ColorsConst.primary.withValues(alpha: 0.125),
+                minimumSize: const Size(50.0, 50.0),
               ),
-              minimumSize: const Size(50.0, 50.0),
+              onPressed: onEditTap,
+              tooltip: "Edit",
+              icon: const Icon(Icons.edit_outlined, color: ColorsConst.primary),
             ),
-            onPressed: onDeleteTap,
-            tooltip: "Delete",
-            icon: const Icon(
-              Icons.delete_outline_rounded,
-              color: ColorsConst.warningRed,
+            IconButton(
+              style: IconButton.styleFrom(
+                backgroundColor: ColorsConst.warningRed.withValues(
+                  alpha: 0.125,
+                ),
+                minimumSize: const Size(50.0, 50.0),
+              ),
+              onPressed: onDeleteTap,
+              tooltip: "Delete",
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: ColorsConst.warningRed,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

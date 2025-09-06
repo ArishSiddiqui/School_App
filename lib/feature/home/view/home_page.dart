@@ -9,6 +9,7 @@ import '../../../core/appChecker/app_checker.dart';
 import '../../../core/const/asset_const.dart';
 import '../../../core/const/app_const.dart';
 import '../../../core/custom/custom.dart';
+import '../presentor/home_riverpod.dart';
 import 'widgets/widgets.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -31,6 +32,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   void initState() {
     super.initState();
+    initialize();
     // _subscription = DeviceChecksService.startMonitoring().listen((
     //   validationList,
     // ) async {
@@ -66,6 +68,10 @@ class _HomePageState extends ConsumerState<HomePage> {
     // });
   }
 
+  initialize() async {
+    ref.read(homeProvider.notifier).getAllMasterData();
+  }
+
   final List<Map<String, dynamic>> services = [
     {
       "name": "Pre-Recce",
@@ -97,9 +103,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       "name": "Help & Support",
       "image": AssetImages.help,
       "color": ColorsConst.veryPale,
-    }
+    },
   ];
-
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +120,10 @@ class _HomePageState extends ConsumerState<HomePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 25.0),
+              padding: const EdgeInsets.symmetric(
+                vertical: 20.0,
+                horizontal: 25.0,
+              ),
               child: Row(
                 children: [
                   Container(
@@ -144,7 +152,10 @@ class _HomePageState extends ConsumerState<HomePage> {
 
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
                 itemCount: services.length,
                 itemBuilder: (context, index) => Padding(
                   padding: const EdgeInsets.only(bottom: 16.0),
