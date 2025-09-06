@@ -27,10 +27,7 @@ class QuestionText extends StatelessWidget {
             ),
           ),
         ),
-        IconButton(
-          icon: const Icon(Icons.videocam, color: Colors.deepPurple),
-          onPressed: onVideoTap ?? () {},
-        ),
+        const Icon(Icons.videocam, color: ColorsConst.violet),
       ],
     );
   }

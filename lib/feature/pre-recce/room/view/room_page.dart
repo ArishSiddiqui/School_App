@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/const/app_const.dart';
-import '../../../../core/const/asset_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../presentor/room_riverpod.dart';
@@ -33,16 +32,10 @@ class _RoomPageState extends ConsumerState<RoomPage> {
       isScrollControlled: true,
       constraints: BoxConstraints(maxHeight: screenHeight! * 0.8),
       isDismissible: false,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadiusGeometry.circular(24.0),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.0)),
       context: context,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: AddRoomForm(schoolID: widget.school["schoolId"], room: room),
-      ),
+      builder: (context) =>
+          AddRoomForm(schoolID: widget.school["schoolId"], room: room),
     );
   }
 
@@ -51,137 +44,127 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     final state = ref.watch(roomProvider);
     final notifier = ref.read(roomProvider.notifier);
     return Scaffold(
-      floatingActionButton: state.uploadingRoom
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: showAddRoomBottomSheet,
-              backgroundColor: ColorsConst.primary,
-              foregroundColor: ColorsConst.white,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text(
-                "Add Room",
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-      appBar: const CustomAppBar(showBackButton: true),
+      appBar: const CustomAppBar(showBackButton: true, title: "Add Class"),
       body: SafeArea(
-        child: state.status == ApiStatus.loading
-            ? const CustomLoader()
-            : state.rooms.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(15.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: 24),
-                      const Text(
-                        "No rooms Found.",
-                        style: TextStyle(
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        "Please add a room to continue",
-                        style: TextStyle(
-                          fontSize: 20,
-                          color: ColorsConst.violet,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      Image.asset(AssetImages.room, width: 300, height: 300),
-                    ],
-                  ),
-                ),
-              )
-            : state.uploadingRoom
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      spacing: 12.0,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12.0),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: ColorsConst.indigo.withValues(alpha: 0.15),
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [ColorsConst.white, ColorsConst.lightIndigo],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+          child: state.status == ApiStatus.loading
+              ? const CustomLoader()
+              : state.uploadingRoom
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        spacing: 12.0,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(12.0),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: ColorsConst.indigo.withValues(alpha: 0.15),
+                            ),
+                            child: const Icon(
+                              Icons.file_upload_outlined,
+                              color: ColorsConst.indigo,
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.file_upload_outlined,
-                            color: ColorsConst.indigo,
-                          ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            spacing: 12.0,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      state.roomName,
-                                      style: const TextStyle(
-                                        color: ColorsConst.textDarkBlack,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16.0,
+                          Expanded(
+                            child: Column(
+                              spacing: 12.0,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        state.roomName,
+                                        style: const TextStyle(
+                                          color: ColorsConst.textDarkBlack,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16.0,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Text(
-                                    "Uploading ${state.uploadingFiles ? "Files" : "Data"}",
-                                    style: const TextStyle(
-                                      color: ColorsConst.textGrey2,
-                                      fontWeight: FontWeight.w500,
+                                    Text(
+                                      "Uploading ${state.uploadingFiles ? "Files" : "Data"}",
+                                      style: const TextStyle(
+                                        color: ColorsConst.textGrey2,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const LinearProgressIndicator(
-                                color: ColorsConst.indigo,
-                              ),
-                            ],
+                                  ],
+                                ),
+                                const LinearProgressIndicator(
+                                  color: ColorsConst.indigo,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.symmetric(vertical: 16.0),
-                itemCount: state.rooms.length,
-                itemBuilder: (context, index) {
-                  return RoomTile(
-                    room: state.rooms[index],
-                    onTileTap: () => notifier.goToRoomDetailPage(
-                      roomData: state.rooms[index],
+                  ],
+                )
+              : Column(
+                  children: [
+                    state.rooms.isEmpty
+                        ? const NoRoomWidget()
+                        : Expanded(
+                            child: ListView.separated(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 16.0,
+                              ),
+                              itemCount: state.rooms.length,
+                              itemBuilder: (context, index) {
+                                return RoomTile(
+                                  room: state.rooms[index],
+                                  onTileTap: () => notifier.goToRoomDetailPage(
+                                    roomData: state.rooms[index],
+                                  ),
+                                  onDeleteTap: () async {
+                                    await notifier.deleteRoom(
+                                      state.rooms[index]["mobileroomcode"],
+                                    );
+                                    notifier.getRoomsBySchoolID(
+                                      widget.school["schoolId"],
+                                    );
+                                  },
+                                  onEditTap: () => showAddRoomBottomSheet(
+                                    room: state.rooms[index],
+                                  ),
+                                  onUploadTap: () => notifier.postCompleteData(
+                                    room: state.rooms[index],
+                                    schoolData: widget.school,
+                                  ),
+                                );
+                              },
+                              separatorBuilder: (_, __) => const Divider(
+                                height: 0.0,
+                                color: ColorsConst.borderGrey,
+                              ),
+                            ),
+                          ),
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: CustomButton(
+                        name: "Add Class",
+                        onTap: showAddRoomBottomSheet,
+                      ),
                     ),
-                    onDeleteTap: () async {
-                      await notifier.deleteRoom(
-                        state.rooms[index]["mobileroomcode"],
-                      );
-                      notifier.getRoomsBySchoolID(widget.school["schoolId"]);
-                    },
-                    onEditTap: () =>
-                        showAddRoomBottomSheet(room: state.rooms[index]),
-                    onUploadTap: () => notifier.postCompleteData(
-                      room: state.rooms[index],
-                      schoolData: widget.school,
-                    ),
-                  );
-                },
-                separatorBuilder: (_, __) =>
-                    const Divider(height: 0.0, color: ColorsConst.borderGrey),
-              ),
+                  ],
+                ),
+        ),
       ),
     );
   }

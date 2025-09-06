@@ -27,7 +27,7 @@ class AssetImages {
 
   static const String otp = 'assets/images/OptPassword.png';
 
-  static  const String SetPassword = 'assets/images/SetPassword.png';
+  static const String SetPassword = 'assets/images/SetPassword.png';
 
   static const String room = "assets/images/room.png";
 
@@ -35,13 +35,14 @@ class AssetImages {
 
   static const String school = "assets/images/School.png";
 
-  static const String SmallVideo =  "assets/images/SmallVideo.png";
+  static const String SmallVideo = "assets/images/SmallVideo.png";
 
   //static  const String
-
-
 }
 
 class AssetIcons {
   static const String router = 'assets/icons/router.svg';
+  static const String wallDetails = 'assets/icons/wall_details.svg';
+  static const String images = 'assets/icons/images.svg';
+  static const String wall = 'assets/icons/wall.svg';
 }

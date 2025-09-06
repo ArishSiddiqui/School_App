@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/const/app_const.dart';
+import '../../../../core/const/asset_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../../../../core/utils/custom_utils.dart';
@@ -60,6 +62,7 @@ class WallPageState extends ConsumerState<WallPage> {
     return Scaffold(
       appBar: CustomAppBar(
         showBackButton: true,
+        title: "Edit ${widget.wallData["wallDirection"]} Wall",
         actions: isSynced
             ? null
             : [
@@ -135,107 +138,187 @@ class WallPageState extends ConsumerState<WallPage> {
         ),
       ),
       body: SafeArea(
-        child: state.status == ApiStatus.loading
-            ? const CustomLoader()
-            : Form(
-                key: _wallKey,
-                child: ListView(
-                  padding: const EdgeInsets.all(16.0),
-                  children: [
-                    Text(
-                      "${widget.wallData["wallDirection"]}",
-                      style: const TextStyle(
-                        fontSize: 20.0,
-                        color: ColorsConst.textDarkBlack,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8.0),
-                    Text(
-                      "${widget.roomData["roomtype"]["name"]} - ${widget.roomData["roomname"]}",
-                      style: const TextStyle(
-                        fontSize: 16.0,
-                        color: ColorsConst.textBlack,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 16.0),
-                    const QuestionText(text: "Is Wall Executable"),
-                    ExecutableOptions(
-                      groupValue: state.isExecutable,
-                      onChanged: notifier.updateIsExecutable,
-                    ),
-                    const SizedBox(height: 8.0),
-                    CustomTextField(
-                      canEdit: false,
-                      onTap: isSynced
-                          ? null
-                          : () async {
-                              final List<Map<String, dynamic>>? result =
-                                  await showDialog<List<Map<String, dynamic>>>(
-                                    context:
-                                        navigatorKey.currentContext ?? context,
-                                    barrierDismissible: false,
-                                    builder: (context) {
-                                      return AlertDialog(
-                                        backgroundColor: ColorsConst.white,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadiusGeometry.circular(
-                                                12.0,
-                                              ),
-                                          side: const BorderSide(
-                                            color: ColorsConst.borderGrey,
-                                          ),
-                                        ),
-                                        contentPadding: const EdgeInsets.all(
-                                          16.0,
-                                        ),
-                                        content: SelectWallConditionDialog(
-                                          selectedItems: selectedConditions,
-                                        ),
-                                      );
-                                    },
-                                  );
-                              if (result != null) {
-                                selectedConditions = result;
-                                final List<String> conditions = result
-                                    .map<String>((r) => r["name"])
-                                    .toList();
-                                remarkController.text = conditions.join(", ");
-                              }
-                            },
-                      label: "Remark",
-                      maxLines: 3,
-                      controller: remarkController,
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) {
-                          return "Required";
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16.0),
-                    const QuestionText(text: "Wall Photos"),
-                    const SizedBox(height: 16.0),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: state.wallImages.length < 6 && !isSynced
-                          ? state.wallImages.length + 1
-                          : state.wallImages.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            crossAxisSpacing: 4.0,
-                            mainAxisSpacing: 4.0,
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [ColorsConst.white, ColorsConst.lightIndigo],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+          child: state.status == ApiStatus.loading
+              ? const CustomLoader()
+              : Form(
+                  key: _wallKey,
+                  child: ListView(
+                    padding: const EdgeInsets.all(16.0),
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16.0),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16.0),
+                          border: const Border(
+                            bottom: BorderSide(
+                              color: ColorsConst.purple,
+                              width: 2.0,
+                            ),
                           ),
-                      itemBuilder: (context, index) =>
-                          state.wallImages.length < 6 &&
-                              index == state.wallImages.length
-                          ? GestureDetector(
-                              onTap: notifier.pickImage,
-                              child: Container(
+                          color: ColorsConst.lightPurple,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    "${widget.wallData["wallDirection"]}",
+                                    style: const TextStyle(
+                                      fontSize: 20.0,
+                                      color: ColorsConst.textDarkBlack,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                SvgPicture.asset(AssetIcons.wall),
+                              ],
+                            ),
+                            const SizedBox(height: 8.0),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    "${widget.roomData["roomtype"]["name"]} - ${widget.roomData["roomname"]}",
+                                    style: const TextStyle(
+                                      fontSize: 16.0,
+                                      color: ColorsConst.textBlack,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                Image.asset(AssetImages.wall),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16.0),
+                      const QuestionText(text: "Is Wall Executable?"),
+                      ExecutableOptions(
+                        groupValue: state.isExecutable,
+                        onChanged: notifier.updateIsExecutable,
+                      ),
+                      const SizedBox(height: 8.0),
+                      CustomTextField(
+                        canEdit: false,
+                        onTap: isSynced
+                            ? null
+                            : () async {
+                                final List<Map<String, dynamic>>? result =
+                                    await showDialog<
+                                      List<Map<String, dynamic>>
+                                    >(
+                                      context:
+                                          navigatorKey.currentContext ??
+                                          context,
+                                      barrierDismissible: false,
+                                      builder: (context) {
+                                        return AlertDialog(
+                                          backgroundColor: ColorsConst.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadiusGeometry.circular(
+                                                  12.0,
+                                                ),
+                                            side: const BorderSide(
+                                              color: ColorsConst.borderGrey,
+                                            ),
+                                          ),
+                                          contentPadding: const EdgeInsets.all(
+                                            16.0,
+                                          ),
+                                          content: SelectWallConditionDialog(
+                                            selectedItems: selectedConditions,
+                                          ),
+                                        );
+                                      },
+                                    );
+                                if (result != null) {
+                                  selectedConditions = result;
+                                  final List<String> conditions = result
+                                      .map<String>((r) => r["name"])
+                                      .toList();
+                                  remarkController.text = conditions.join(", ");
+                                }
+                              },
+                        label: "Remark",
+                        maxLines: 3,
+                        controller: remarkController,
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) {
+                            return "Required";
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16.0),
+                      const QuestionText(text: "Wall Photos"),
+                      const SizedBox(height: 16.0),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: state.wallImages.length < 6 && !isSynced
+                            ? state.wallImages.length + 1
+                            : state.wallImages.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              crossAxisSpacing: 4.0,
+                              mainAxisSpacing: 4.0,
+                            ),
+                        itemBuilder: (context, index) =>
+                            state.wallImages.length < 6 &&
+                                index == state.wallImages.length
+                            ? GestureDetector(
+                                onTap: notifier.pickImage,
+                                child: Container(
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8.0),
+                                    border: Border.all(
+                                      width: 0.5,
+                                      color: ColorsConst.purple,
+                                    ),
+                                    color: ColorsConst.lightPurple,
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.add,
+                                        color: ColorsConst.violet.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4.0),
+                                      Text(
+                                        "Add Image",
+                                        style: TextStyle(
+                                          color: ColorsConst.violet.withValues(
+                                            alpha: 0.5,
+                                          ),
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            : Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8.0),
                                   border: Border.all(
@@ -243,140 +326,113 @@ class WallPageState extends ConsumerState<WallPage> {
                                       alpha: 0.15,
                                     ),
                                   ),
-                                  color: ColorsConst.primary.withValues(
-                                    alpha: 0.125,
-                                  ),
-                                ),
-                                child: const Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.image,
-                                      color: ColorsConst.primary,
-                                    ),
-                                    SizedBox(height: 8.0),
-                                    Text(
-                                      "Add Image",
-                                      style: TextStyle(
-                                        color: ColorsConst.textGrey2,
-                                        fontWeight: FontWeight.w600,
+                                  image: DecorationImage(
+                                    image: FileImage(
+                                      File(
+                                        state.wallImages[index]["imagePath"],
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                            )
-                          : Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8.0),
-                                border: Border.all(
-                                  color: ColorsConst.primary.withValues(
-                                    alpha: 0.15,
+                                    fit: BoxFit.cover,
                                   ),
                                 ),
-                                image: DecorationImage(
-                                  image: FileImage(
-                                    File(state.wallImages[index]["imagePath"]),
-                                  ),
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              child: isSynced
-                                  ? null
-                                  : Stack(
-                                      children: [
-                                        Positioned(
-                                          right: 0.0,
-                                          child: IconButton(
-                                            style: IconButton.styleFrom(
-                                              backgroundColor: ColorsConst.black
-                                                  .withValues(alpha: 0.4),
-                                            ),
-                                            onPressed: () =>
-                                                notifier.deleteImage(index),
-                                            icon: const Icon(
-                                              Icons.delete_outline_rounded,
-                                              color: ColorsConst.white,
+                                child: isSynced
+                                    ? null
+                                    : Stack(
+                                        children: [
+                                          Positioned(
+                                            right: 0.0,
+                                            child: IconButton(
+                                              style: IconButton.styleFrom(
+                                                backgroundColor: ColorsConst
+                                                    .black
+                                                    .withValues(alpha: 0.4),
+                                              ),
+                                              onPressed: () =>
+                                                  notifier.deleteImage(index),
+                                              icon: const Icon(
+                                                Icons.delete_outline_rounded,
+                                                color: ColorsConst.white,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                    ),
-                    const SizedBox(height: 16.0),
-                    Row(
-                      spacing: 16.0,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: CustomTextField(
-                            canEdit: !isSynced,
-                            controller: heightController,
-                            onChanged: (height) => notifier.calculateArea(
-                              height: height,
-                              width: widthController.text,
-                            ),
-                            keyboardType: TextInputType.number,
-                            validator: (val) {
-                              if (val == null || val.isEmpty) {
-                                return "Required";
-                              }
-                              return null;
-                            },
-                            label: "Height",
-                            hint: "in",
-                          ),
-                        ),
-                        Expanded(
-                          child: CustomTextField(
-                            canEdit: !isSynced,
-                            controller: widthController,
-                            onChanged: (width) => notifier.calculateArea(
-                              width: width,
-                              height: heightController.text,
-                            ),
-                            keyboardType: TextInputType.number,
-                            validator: (val) {
-                              if (val == null || val.isEmpty) {
-                                return "Required";
-                              }
-                              return null;
-                            },
-                            label: "Width",
-                            hint: "in",
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16.0),
-                    RichText(
-                      text: TextSpan(
+                                        ],
+                                      ),
+                              ),
+                      ),
+                      const SizedBox(height: 16.0),
+                      Row(
+                        spacing: 16.0,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const TextSpan(
-                            text: 'Area: ',
+                          Expanded(
+                            child: CustomTextField(
+                              canEdit: !isSynced,
+                              controller: heightController,
+                              onChanged: (height) => notifier.calculateArea(
+                                height: height,
+                                width: widthController.text,
+                              ),
+                              keyboardType: TextInputType.number,
+                              validator: (val) {
+                                if (val == null || val.isEmpty) {
+                                  return "Required";
+                                }
+                                return null;
+                              },
+                              label: "Height",
+                              hint: "in",
+                            ),
+                          ),
+                          Expanded(
+                            child: CustomTextField(
+                              canEdit: !isSynced,
+                              controller: widthController,
+                              onChanged: (width) => notifier.calculateArea(
+                                width: width,
+                                height: heightController.text,
+                              ),
+                              keyboardType: TextInputType.number,
+                              validator: (val) {
+                                if (val == null || val.isEmpty) {
+                                  return "Required";
+                                }
+                                return null;
+                              },
+                              label: "Width",
+                              hint: "in",
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16.0),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total Area:',
                             style: TextStyle(
-                              color: ColorsConst.textGrey,
-                              fontWeight: FontWeight.w500,
+                              color: ColorsConst.iconBlack,
+                              fontSize: 18.0,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           if (state.area != null && state.area! > 0.0) ...[
-                            TextSpan(
-                              text: "${state.area} sqft",
+                            Text(
+                              "${state.area} Sq. Ft",
                               style: const TextStyle(
-                                color: ColorsConst.textGrey2,
-                                fontWeight: FontWeight.w600,
+                                color: ColorsConst.violet,
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ],
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 70.0),
-                  ],
+                      const SizedBox(height: 70.0),
+                    ],
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }
