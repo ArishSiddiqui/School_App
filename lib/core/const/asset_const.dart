@@ -45,4 +45,7 @@ class AssetIcons {
   static const String wallDetails = 'assets/icons/wall_details.svg';
   static const String images = 'assets/icons/images.svg';
   static const String wall = 'assets/icons/wall.svg';
+  static const String school = 'assets/icons/school.svg';
+  static const String project = 'assets/icons/project.svg';
+  static const String arrowDownUp = 'assets/icons/arrow_down_up.svg';
 }

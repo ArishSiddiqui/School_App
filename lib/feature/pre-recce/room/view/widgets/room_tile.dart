@@ -21,7 +21,6 @@ class RoomTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final String name = "${room["roomtype"]["name"]} - ${room["roomname"]}";
     final bool isSynced = room["isSynced"];
-    print(isSynced);
     return InkWell(
       onTap: onTileTap,
       child: Container(
