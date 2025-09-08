@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -68,7 +69,7 @@ class WallPageState extends ConsumerState<WallPage> {
             : [
                 TextButton(
                   style: TextButton.styleFrom(
-                    foregroundColor: ColorsConst.primary,
+                    foregroundColor: ColorsConst.violet,
                   ),
                   onPressed: () async {
                     if (_wallKey.currentState?.validate() ?? false) {
@@ -129,11 +130,11 @@ class WallPageState extends ConsumerState<WallPage> {
             );
           }
         },
-        backgroundColor: ColorsConst.primary,
+        backgroundColor: ColorsConst.violet,
         foregroundColor: ColorsConst.white,
         icon: const Icon(Icons.arrow_forward_rounded),
         label: Text(
-          "${isSynced ? "View" : "Add"} Objects",
+          "${isSynced ? "View" : "Add"} Obstacle",
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
@@ -141,13 +142,7 @@ class WallPageState extends ConsumerState<WallPage> {
         child: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [ColorsConst.white, ColorsConst.lightIndigo],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-          ),
+          decoration: const BoxDecoration(gradient: lightIndigoGradient),
           child: state.status == ApiStatus.loading
               ? const CustomLoader()
               : Form(
@@ -198,14 +193,17 @@ class WallPageState extends ConsumerState<WallPage> {
                                     ),
                                   ),
                                 ),
-                                Image.asset(AssetImages.wall),
+                                SvgPicture.asset(AssetIcons.classRoom),
                               ],
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(height: 16.0),
-                      const QuestionText(text: "Is Wall Executable?"),
+                      QuestionText(
+                        text: "Is Wall Executable?",
+                        sndWidget: SvgPicture.asset(AssetIcons.execution),
+                      ),
                       ExecutableOptions(
                         groupValue: state.isExecutable,
                         onChanged: notifier.updateIsExecutable,
@@ -226,19 +224,12 @@ class WallPageState extends ConsumerState<WallPage> {
                                       barrierDismissible: false,
                                       builder: (context) {
                                         return AlertDialog(
-                                          backgroundColor: ColorsConst.white,
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadiusGeometry.circular(
-                                                  12.0,
-                                                ),
-                                            side: const BorderSide(
-                                              color: ColorsConst.borderGrey,
+                                            borderRadius: BorderRadius.circular(
+                                              12.0,
                                             ),
                                           ),
-                                          contentPadding: const EdgeInsets.all(
-                                            16.0,
-                                          ),
+                                          contentPadding: EdgeInsets.zero,
                                           content: SelectWallConditionDialog(
                                             selectedItems: selectedConditions,
                                           ),
@@ -264,7 +255,10 @@ class WallPageState extends ConsumerState<WallPage> {
                         },
                       ),
                       const SizedBox(height: 16.0),
-                      const QuestionText(text: "Wall Photos"),
+                      QuestionText(
+                        text: "Wall Photos",
+                        sndWidget: SvgPicture.asset(AssetIcons.images),
+                      ),
                       const SizedBox(height: 16.0),
                       GridView.builder(
                         shrinkWrap: true,
@@ -283,80 +277,87 @@ class WallPageState extends ConsumerState<WallPage> {
                                 index == state.wallImages.length
                             ? GestureDetector(
                                 onTap: notifier.pickImage,
-                                child: Container(
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8.0),
-                                    border: Border.all(
-                                      width: 0.5,
-                                      color: ColorsConst.purple,
+                                child: DottedBorder(
+                                  radius: const Radius.circular(8.0),
+                                  borderType: BorderType.RRect,
+                                  strokeWidth: 0.5,
+                                  color: ColorsConst.purple,
+                                  dashPattern: const [8, 2],
+                                  child: Container(
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8.0),
+                                      color: ColorsConst.lightPurple,
                                     ),
-                                    color: ColorsConst.lightPurple,
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.add,
-                                        color: ColorsConst.violet.withValues(
-                                          alpha: 0.5,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4.0),
-                                      Text(
-                                        "Add Image",
-                                        style: TextStyle(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.add,
                                           color: ColorsConst.violet.withValues(
                                             alpha: 0.5,
                                           ),
-                                          fontWeight: FontWeight.w600,
                                         ),
-                                      ),
-                                    ],
+                                        Text(
+                                          "Add Photo",
+                                          style: TextStyle(
+                                            color: ColorsConst.violet
+                                                .withValues(alpha: 0.5),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               )
-                            : Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8.0),
-                                  border: Border.all(
-                                    color: ColorsConst.primary.withValues(
-                                      alpha: 0.15,
-                                    ),
-                                  ),
-                                  image: DecorationImage(
-                                    image: FileImage(
-                                      File(
-                                        state.wallImages[index]["imagePath"],
+                            : GestureDetector(
+                                onTap: () => notifier.goToImageViewerPage(
+                                  state.wallImages[index]["imagePath"],
+                                ),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8.0),
+                                    border: Border.all(
+                                      color: ColorsConst.violet.withValues(
+                                        alpha: 0.15,
                                       ),
                                     ),
-                                    fit: BoxFit.cover,
+                                    image: DecorationImage(
+                                      image: FileImage(
+                                        File(
+                                          state.wallImages[index]["imagePath"],
+                                        ),
+                                      ),
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
-                                ),
-                                child: isSynced
-                                    ? null
-                                    : Stack(
-                                        children: [
-                                          Positioned(
-                                            right: 0.0,
-                                            child: IconButton(
-                                              style: IconButton.styleFrom(
-                                                backgroundColor: ColorsConst
-                                                    .black
-                                                    .withValues(alpha: 0.4),
-                                              ),
-                                              onPressed: () =>
-                                                  notifier.deleteImage(index),
-                                              icon: const Icon(
-                                                Icons.delete_outline_rounded,
-                                                color: ColorsConst.white,
+                                  child: isSynced
+                                      ? null
+                                      : Stack(
+                                          children: [
+                                            Positioned(
+                                              right: 0.0,
+                                              child: IconButton(
+                                                style: IconButton.styleFrom(
+                                                  backgroundColor: ColorsConst
+                                                      .black
+                                                      .withValues(alpha: 0.4),
+                                                ),
+                                                onPressed: () =>
+                                                    notifier.deleteImage(index),
+                                                icon: const Icon(
+                                                  Icons.delete_outline_rounded,
+                                                  color: ColorsConst.white,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ],
-                                      ),
+                                          ],
+                                        ),
+                                ),
                               ),
                       ),
                       const SizedBox(height: 16.0),

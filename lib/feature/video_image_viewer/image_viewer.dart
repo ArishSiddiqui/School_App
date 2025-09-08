@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 
+import '../../config/navigation/navigator.dart';
+import '../../core/const/color_const.dart';
+
 class ImageViewerPage extends StatefulWidget {
   final String path;
   final bool isNetwork;
@@ -48,8 +51,14 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text("Image Viewer"),
         backgroundColor: Colors.black,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.keyboard_backspace_rounded,
+            color: ColorsConst.white,
+          ),
+          onPressed: () => Head.back(),
+        ),
       ),
       body: GestureDetector(
         onDoubleTapDown: (details) => _doubleTapDetails = details,

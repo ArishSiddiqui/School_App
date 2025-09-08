@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../../core/const/app_const.dart';
+import '../../../../../core/const/asset_const.dart';
 import '../../../../../core/const/color_const.dart';
 
 class WallTile extends StatelessWidget {
@@ -20,41 +23,43 @@ class WallTile extends StatelessWidget {
     return InkWell(
       onTap: onTileTap,
       child: Container(
-        color: ColorsConst.bgGrey,
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        decoration: BoxDecoration(
+          gradient: lightYellowGradient,
+          border: const Border(
+            bottom: BorderSide(width: 2.0, color: ColorsConst.purple),
+            top: BorderSide(width: 0.5, color: ColorsConst.purple),
+            left: BorderSide(width: 0.5, color: ColorsConst.purple),
+            right: BorderSide(width: 0.5, color: ColorsConst.purple),
+          ),
+          borderRadius: BorderRadius.circular(8.0),
+        ),
         child: Row(
           spacing: 8.0,
           children: [
+            SvgPicture.asset(AssetIcons.wall, width: 18.0),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4.0,
-                children: [
-                  Text(
-                    wall["wallDirection"],
-                    style: const TextStyle(
-                      fontSize: 16.0,
-                      color: ColorsConst.textDarkBlack,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+              child: Text(
+                wall["wallDirection"],
+                style: const TextStyle(
+                  fontSize: 16.0,
+                  color: ColorsConst.textDarkBlack,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             IconButton(
               style: IconButton.styleFrom(
-                backgroundColor: isSynced
-                    ? ColorsConst.primary.withValues(alpha: 0.125)
-                    : ColorsConst.warningRed.withValues(alpha: 0.125),
-                minimumSize: const Size(50.0, 50.0),
+                backgroundColor: ColorsConst.lightPurple,
+                minimumSize: const Size(40.0, 40.0),
               ),
               onPressed: isSynced ? onTileTap : onDeleteTap,
               tooltip: isSynced ? null : "Delete",
               icon: Icon(
                 isSynced
                     ? Icons.keyboard_arrow_right_rounded
-                    : Icons.delete_outline_rounded,
-                color: isSynced ? ColorsConst.primary : ColorsConst.warningRed,
+                    : Icons.delete_rounded,
+                color: ColorsConst.violet,
               ),
             ),
           ],

@@ -37,6 +37,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../const/color_const.dart';
+
 enum ButtonVariant { filled, outlined }
 
 class CustomButton extends StatelessWidget {
@@ -66,7 +68,16 @@ class CustomButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: isOutlined
               ? Colors.white
-              : (disable ? Colors.grey : Colors.deepPurple),
+              : disable
+              ? Colors.grey
+              : null,
+          gradient: disable || isOutlined
+              ? null
+              : const LinearGradient(
+                  colors: [ColorsConst.violet, ColorsConst.indigo],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
           borderRadius: BorderRadius.circular(8),
           border: isOutlined
               ? Border.all(color: Colors.deepPurple, width: 1.2)

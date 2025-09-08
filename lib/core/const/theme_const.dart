@@ -7,7 +7,7 @@ class ThemeConst {
   static ThemeData appTheme = ThemeData(
     fontFamily: FontConst.inter,
     scaffoldBackgroundColor: ColorsConst.white,
-    colorScheme: ColorScheme.fromSeed(seedColor: ColorsConst.primary),
+    colorScheme: ColorScheme.fromSeed(seedColor: ColorsConst.violet),
     useMaterial3: true,
   );
 }

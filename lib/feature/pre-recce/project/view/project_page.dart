@@ -40,7 +40,7 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
           : FloatingActionButton(
               onPressed: () =>
                   notifier.loadProjectsandPlans(isRefreshing: true),
-              backgroundColor: ColorsConst.primary,
+              backgroundColor: ColorsConst.violet,
               child: const Icon(
                 Icons.refresh_rounded,
                 color: ColorsConst.white,
@@ -51,13 +51,7 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
         child: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [ColorsConst.white, ColorsConst.lightIndigo],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-          ),
+          decoration: const BoxDecoration(gradient: lightIndigoGradient),
           child: state.status == ApiStatus.loading
               ? const CustomLoader()
               : state.projects.isEmpty

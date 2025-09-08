@@ -1,3 +1,4 @@
+import 'package:can_image/core/const/app_const.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -28,11 +29,7 @@ class PlanTile extends StatelessWidget {
             ),
           ],
           borderRadius: BorderRadius.circular(20.0),
-          gradient: const LinearGradient(
-            colors: [ColorsConst.white, ColorsConst.lightYellow],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
+          gradient: lightYellowGradient,
         ),
         padding: const EdgeInsets.all(16.0),
         child: ValueListenableBuilder(

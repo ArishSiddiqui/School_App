@@ -42,12 +42,12 @@ class ObjectTile extends StatelessWidget {
           if (!isSynced) ...[
             IconButton(
               style: IconButton.styleFrom(
-                backgroundColor: ColorsConst.primary.withValues(alpha: 0.125),
+                backgroundColor: ColorsConst.violet.withValues(alpha: 0.125),
                 minimumSize: const Size(50.0, 50.0),
               ),
               onPressed: onEditTap,
               tooltip: "Edit",
-              icon: const Icon(Icons.edit_outlined, color: ColorsConst.primary),
+              icon: const Icon(Icons.edit_outlined, color: ColorsConst.violet),
             ),
             IconButton(
               style: IconButton.styleFrom(
