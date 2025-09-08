@@ -376,6 +376,13 @@ class WallStateNotifier extends StateNotifier<WallState> {
       ),
     );
   }
+
+  void goToImageViewerPage(String imgPath) {
+    Head.to(
+      AppPages.imageViewer,
+      arguments: VideoImageViewerData(path: imgPath, isNetwork: false),
+    );
+  }
 }
 
 final wallProvider = StateNotifierProvider<WallStateNotifier, WallState>(

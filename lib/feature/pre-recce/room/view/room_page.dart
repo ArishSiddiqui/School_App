@@ -49,13 +49,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
         child: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [ColorsConst.white, ColorsConst.lightIndigo],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-          ),
+          decoration: const BoxDecoration(gradient: lightIndigoGradient),
           child: state.status == ApiStatus.loading
               ? const CustomLoader()
               : state.uploadingRoom
@@ -158,7 +152,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
                     Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: CustomButton(
-                        name: "Add Class",
+                        name: "+ Add Class",
                         onTap: showAddRoomBottomSheet,
                       ),
                     ),

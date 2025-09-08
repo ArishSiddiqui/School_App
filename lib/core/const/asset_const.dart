@@ -31,10 +31,6 @@ class AssetImages {
 
   static const String room = "assets/images/room.png";
 
-  static const String wall = "assets/images/Class.png";
-
-  static const String school = "assets/images/School.png";
-
   static const String SmallVideo = "assets/images/SmallVideo.png";
 
   //static  const String
@@ -48,4 +44,10 @@ class AssetIcons {
   static const String school = 'assets/icons/school.svg';
   static const String project = 'assets/icons/project.svg';
   static const String arrowDownUp = 'assets/icons/arrow_down_up.svg';
+  static const String execution = 'assets/icons/execution.svg';
+  static const String objects = 'assets/icons/objects.svg';
+  static const String uploadVieo = 'assets/icons/upload_video.svg';
+  static const String video = 'assets/icons/video.svg';
+  static const String schoolBuilding = 'assets/icons/school_building.svg';
+  static const String classRoom = 'assets/icons/class.svg';
 }

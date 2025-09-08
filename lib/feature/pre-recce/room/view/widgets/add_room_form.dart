@@ -58,11 +58,7 @@ class _AddRoomFormState extends State<AddRoomForm> {
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24.0),
-          gradient: const LinearGradient(
-            colors: [ColorsConst.white, ColorsConst.lightYellow],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
+          gradient: lightYellowGradient,
         ),
         child: Consumer(
           builder: (context, ref, _) {

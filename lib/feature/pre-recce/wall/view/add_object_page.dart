@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/const/app_const.dart';
+import '../../../../core/const/asset_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../presentor/wall_riverpod.dart';
@@ -18,7 +20,6 @@ class AddObjectPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(wallProvider);
     final notifier = ref.read(wallProvider.notifier);
-    // CustomLogger.pP(state.objects);
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -28,7 +29,7 @@ class AddObjectPage extends ConsumerWidget {
             : [
                 TextButton(
                   style: TextButton.styleFrom(
-                    foregroundColor: ColorsConst.primary,
+                    foregroundColor: ColorsConst.violet,
                   ),
                   onPressed: state.status == ApiStatus.loading
                       ? null
@@ -55,22 +56,17 @@ class AddObjectPage extends ConsumerWidget {
                   borderRadius: BorderRadiusGeometry.circular(24.0),
                 ),
                 context: context,
-                builder: (context) => Padding(
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.of(context).viewInsets.bottom,
-                  ),
-                  child: AddObjectForm(
-                    wallData: wallData,
-                    wallHeight: state.height!,
-                    wallWidth: state.width!,
-                  ),
+                builder: (context) => AddObjectForm(
+                  wallData: wallData,
+                  wallHeight: state.height!,
+                  wallWidth: state.width!,
                 ),
               ),
-              backgroundColor: ColorsConst.primary,
+              backgroundColor: ColorsConst.violet,
               foregroundColor: ColorsConst.white,
               icon: const Icon(Icons.add_rounded),
               label: const Text(
-                "Add Objects",
+                "Add Obstacle",
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -78,9 +74,12 @@ class AddObjectPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.all(16.0),
-              child: QuestionText(text: "Wall Measurements"),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: QuestionText(
+                text: "Wall Measurement Photo",
+                sndWidget: SvgPicture.asset(AssetIcons.images),
+              ),
             ),
             AspectRatio(
               aspectRatio: 1,
@@ -272,16 +271,11 @@ class AddObjectPage extends ConsumerWidget {
                       borderRadius: BorderRadiusGeometry.circular(24.0),
                     ),
                     context: context,
-                    builder: (context) => Padding(
-                      padding: EdgeInsets.only(
-                        bottom: MediaQuery.of(context).viewInsets.bottom,
-                      ),
-                      child: AddObjectForm(
-                        wallData: wallData,
-                        wallHeight: state.height!,
-                        wallWidth: state.width!,
-                        objectData: state.objects[index],
-                      ),
+                    builder: (context) => AddObjectForm(
+                      wallData: wallData,
+                      wallHeight: state.height!,
+                      wallWidth: state.width!,
+                      objectData: state.objects[index],
                     ),
                   ),
                 ),

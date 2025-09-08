@@ -24,8 +24,8 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   ChewieController? _chewieController;
 
   final ChewieProgressColors colorData = ChewieProgressColors(
-    handleColor: ColorsConst.primary,
-    playedColor: ColorsConst.primary,
+    handleColor: ColorsConst.violet,
+    playedColor: ColorsConst.violet,
   );
 
   @override

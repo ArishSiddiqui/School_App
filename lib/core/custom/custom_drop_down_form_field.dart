@@ -32,7 +32,7 @@ class _CustomDropDownFormFieldState extends State<CustomDropDownFormField> {
 
   final OutlineInputBorder focusedBorderDeco = OutlineInputBorder(
     borderRadius: BorderRadius.circular(8.0),
-    borderSide: const BorderSide(color: ColorsConst.primary, width: 1.0),
+    borderSide: const BorderSide(color: ColorsConst.violet, width: 1.0),
   );
 
   final OutlineInputBorder errorBorderDeco = OutlineInputBorder(

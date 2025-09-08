@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'color_const.dart';
+
 // Declare variables that can globally used through out the App.
 
 final GlobalKey<ScaffoldMessengerState> messangerKey =
@@ -39,6 +41,17 @@ const String preRecceRoomBox = "preRecceRoomBox";
 const String preRecceObjectBox = "preRecceObjectBox";
 const String userLanguage = "userLanguage";
 const String userDataKey = "userData";
+
+const LinearGradient lightYellowGradient = LinearGradient(
+  colors: [ColorsConst.white, ColorsConst.lightYellow],
+  begin: Alignment.centerLeft,
+  end: Alignment.centerRight,
+);
+const LinearGradient lightIndigoGradient = LinearGradient(
+  colors: [ColorsConst.white, ColorsConst.lightIndigo],
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+);
 
 class AppConst {
   AppConst._();

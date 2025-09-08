@@ -27,8 +27,13 @@ class _SelectWallConditionDialogState extends State<SelectWallConditionDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
       width: screenWidth! * 0.6,
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.0),
+        gradient: lightYellowGradient,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -94,7 +99,11 @@ class _SelectWallConditionDialogState extends State<SelectWallConditionDialog> {
             spacing: 12.0,
             children: [
               Expanded(
-                child: CustomButton(name: "Cancel", onTap: () => Head.back()),
+                child: CustomButton(
+                  name: "Cancel",
+                  onTap: () => Head.back(),
+                  variant: ButtonVariant.outlined,
+                ),
               ),
               Expanded(
                 child: CustomButton(

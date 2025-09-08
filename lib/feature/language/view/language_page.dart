@@ -66,7 +66,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
                                     ? Icons.radio_button_checked_rounded
                                     : Icons.radio_button_off_rounded,
                                 color: isSelected
-                                    ? ColorsConst.primary
+                                    ? ColorsConst.violet
                                     : ColorsConst.iconGrey,
                                 size: 20.0,
                               ),

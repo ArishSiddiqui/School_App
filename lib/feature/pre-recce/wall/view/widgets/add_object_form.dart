@@ -1,11 +1,14 @@
 import 'dart:io';
 
 import 'package:can_image/core/extensions/custom_extensions.dart';
+import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../config/navigation/navigator.dart';
 import '../../../../../core/const/app_const.dart';
+import '../../../../../core/const/asset_const.dart';
 import '../../../../../core/const/color_const.dart';
 import '../../../../../core/custom/custom.dart';
 import '../../../../../core/utils/custom_utils.dart';
@@ -104,430 +107,476 @@ class _AddObjectFormState extends State<AddObjectForm> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer(
-      builder: (context, ref, _) {
-        final notifier = ref.read(wallProvider.notifier);
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      foregroundColor: ColorsConst.primary,
-                    ),
-                    onPressed: () async {
-                      if (_formKey.currentState?.validate() ?? false) {
-                        if (imagePathNotifier.value == null) {
-                          showCustomSnackBar(
-                            message:
-                                'Please add image of the object to proceed.',
-                          );
-                          return;
-                        }
-                        final String objectID =
-                            widget.objectData?["mobileobstaclecode"] ??
-                            "OB_${DateTime.now().toUniqueID()}";
-                        final Map<String, dynamic> object = {
-                          "wallID": widget.wallData["mobilewallcode"],
-                          "objectType": objectTypeData,
-                          "objectName": objectNameController.text,
-                          "height": double.parse(heightController.text),
-                          "Width": double.parse(widthController.text),
-                          "areaSqft": areaNotifier.value,
-                          "obstacleimage": {
-                            "imagePath": imagePathNotifier.value,
-                            "uploadedAt": "",
-                            "serverUrl": "",
-                          },
-                          "top": double.parse(topController.text),
-                          "bottom": double.parse(bottomController.text),
-                          "left": double.parse(leftController.text),
-                          "right": double.parse(rightController.text),
-                          "mobileobstaclecode": objectID,
-                          "isCompleted": true,
-                        };
-                        await notifier.addObject(id: objectID, object: object);
-                        if (widget.objectData == null) {
-                          List<String> objectIds = List<String>.from(
-                            widget.wallData["objectIDs"],
-                          );
-                          objectIds.add(objectID);
-                          Map<String, dynamic> updatedWall = widget.wallData;
-                          updatedWall["objectIDs"] = objectIds;
-                          notifier.updateWallData(
-                            id: widget.wallData["mobilewallcode"],
-                            wall: updatedWall,
-                          );
-                        } else {
-                          await notifier.getWallData(
-                            wallID: widget.wallData["mobilewallcode"],
-                          );
-                        }
-                        Head.back();
-                        CustomLogger.pP(object);
-                      }
-                    },
-                    child: const Text(
-                      "Save",
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Head.back(),
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      color: ColorsConst.iconGrey,
-                      size: 22.0,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Form(
-                key: _formKey,
-                child: ListView(
-                  padding: const EdgeInsets.all(16.0),
+    return SafeArea(
+      child: Container(
+        padding: EdgeInsets.only(
+          top: 16.0,
+          right: 16.0,
+          left: 16.0,
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24.0),
+          gradient: lightYellowGradient,
+        ),
+        child: Consumer(
+          builder: (context, ref, _) {
+            final notifier = ref.read(wallProvider.notifier);
+            return Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    ValueListenableBuilder(
-                      valueListenable: objectTypeNotifier,
-                      builder: (context, val, _) {
-                        return Column(
-                          children: [
-                            CustomDropDownFormField(
-                              value: val,
-                              label: "Object Type",
-                              validator: (val) {
-                                if (val == null || val.isEmpty) {
-                                  return "Required";
-                                }
-                                return null;
-                              },
-                              items: objects
-                                  .map<DropdownMenuItem<String>>(
-                                    (Map<String, dynamic> o) =>
-                                        DropdownMenuItem(
-                                          value: o["name"],
-                                          child: Text(o["name"]),
-                                        ),
-                                  )
-                                  .toList(),
-                              onChanged: (v) {
-                                objectTypeNotifier.value = v;
-                                objectTypeData = objects.firstWhere(
-                                  (o) => o["name"] == v,
-                                  orElse: () => {},
-                                );
-                              },
-                            ),
-                            if (val == "Other") ...[
-                              const SizedBox(height: 16.0),
-                              CustomTextField(
-                                controller: objectNameController,
-                                keyboardType: TextInputType.number,
-                                validator: (val) {
-                                  if (val == null || val.isEmpty) {
-                                    return "Required";
-                                  }
-                                  return null;
-                                },
-                                label: "Object name",
-                              ),
-                            ],
-                          ],
-                        );
-                      },
+                    Text(
+                      "${widget.objectData == null ? "Add" : "Update"} Obstacle",
+                      style: const TextStyle(
+                        fontSize: 20.0,
+                        color: ColorsConst.iconBlack,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                    const SizedBox(height: 16.0),
-                    Row(
-                      spacing: 16.0,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    SvgPicture.asset(AssetIcons.objects, width: 25.0),
+                  ],
+                ),
+                const SizedBox(height: 16.0),
+                Expanded(
+                  child: Form(
+                    key: _formKey,
+                    child: ListView(
                       children: [
-                        Expanded(
-                          child: CustomTextField(
-                            controller: heightController,
-                            onChanged: (height) => calculateArea(
-                              height: height,
-                              width: widthController.text,
-                            ),
-                            keyboardType: TextInputType.number,
-                            validator: (val) {
-                              if (val == null || val.isEmpty) {
-                                return "Required";
-                              } else if (double.parse(val) < 1.0) {
-                                return "Invalid height";
-                              }
-                              return null;
-                            },
-                            label: "Height",
-                            hint: "in",
-                          ),
-                        ),
-                        Expanded(
-                          child: CustomTextField(
-                            controller: widthController,
-                            onChanged: (width) => calculateArea(
-                              width: width,
-                              height: heightController.text,
-                            ),
-                            keyboardType: TextInputType.number,
-                            validator: (val) {
-                              if (val == null || val.isEmpty) {
-                                return "Required";
-                              } else if (double.parse(val) < 1.0) {
-                                return "Invalid width";
-                              }
-                              return null;
-                            },
-                            label: "Width",
-                            hint: "in",
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16.0),
-                    ValueListenableBuilder(
-                      valueListenable: areaNotifier,
-                      builder: (context, area, _) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            RichText(
-                              text: TextSpan(
-                                children: [
-                                  const TextSpan(
-                                    text: 'Area: ',
-                                    style: TextStyle(
-                                      color: ColorsConst.textGrey,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  if (area != null && area > 0.0) ...[
-                                    TextSpan(
-                                      text: "$area sqft",
-                                      // text: "${state.area} sqft",
-                                      style: const TextStyle(
-                                        color: ColorsConst.textGrey2,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 16.0),
-                            // CustomDropDownFormField(
-                            //   label: "From Object",
-                            //   items: objects
-                            //       .map<DropdownMenuItem<String>>(
-                            //         (String o) =>
-                            //             DropdownMenuItem(value: o, child: Text(o)),
-                            //       )
-                            //       .toList(),
-                            //   onChanged: (v) {},
-                            // ),
-                            // const SizedBox(height: 16.0),
-                            const QuestionText(text: "Position"),
-                            const SizedBox(height: 7.0),
-                            Row(
-                              spacing: 12.0,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
+                        ValueListenableBuilder(
+                          valueListenable: objectTypeNotifier,
+                          builder: (context, val, _) {
+                            return Column(
                               children: [
-                                PositionTextField(
-                                  canEdit: area != null && area > 0.0,
-                                  icon: Icons.east_rounded,
-                                  controller: leftController,
-                                  onChanged: (val) {
-                                    rightController.text =
-                                        getHorizontalDifference(val);
-                                  },
+                                CustomDropDownFormField(
+                                  value: val,
+                                  label: "Object Type",
                                   validator: (val) {
                                     if (val == null || val.isEmpty) {
                                       return "Required";
                                     }
                                     return null;
                                   },
+                                  items: objects
+                                      .map<DropdownMenuItem<String>>(
+                                        (Map<String, dynamic> o) =>
+                                            DropdownMenuItem(
+                                              value: o["name"],
+                                              child: Text(o["name"]),
+                                            ),
+                                      )
+                                      .toList(),
+                                  onChanged: (v) {
+                                    objectTypeNotifier.value = v;
+                                    objectTypeData = objects.firstWhere(
+                                      (o) => o["name"] == v,
+                                      orElse: () => {},
+                                    );
+                                  },
                                 ),
-                                Column(
+                                if (val == "Other") ...[
+                                  const SizedBox(height: 16.0),
+                                  CustomTextField(
+                                    controller: objectNameController,
+                                    keyboardType: TextInputType.number,
+                                    validator: (val) {
+                                      if (val == null || val.isEmpty) {
+                                        return "Required";
+                                      }
+                                      return null;
+                                    },
+                                    label: "Object name",
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16.0),
+                        Row(
+                          spacing: 16.0,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: CustomTextField(
+                                controller: heightController,
+                                onChanged: (height) => calculateArea(
+                                  height: height,
+                                  width: widthController.text,
+                                ),
+                                keyboardType: TextInputType.number,
+                                validator: (val) {
+                                  if (val == null || val.isEmpty) {
+                                    return "Required";
+                                  } else if (double.parse(val) < 1.0) {
+                                    return "Invalid height";
+                                  }
+                                  return null;
+                                },
+                                label: "Height",
+                                hint: "in",
+                              ),
+                            ),
+                            Expanded(
+                              child: CustomTextField(
+                                controller: widthController,
+                                onChanged: (width) => calculateArea(
+                                  width: width,
+                                  height: heightController.text,
+                                ),
+                                keyboardType: TextInputType.number,
+                                validator: (val) {
+                                  if (val == null || val.isEmpty) {
+                                    return "Required";
+                                  } else if (double.parse(val) < 1.0) {
+                                    return "Invalid width";
+                                  }
+                                  return null;
+                                },
+                                label: "Width",
+                                hint: "in",
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16.0),
+                        ValueListenableBuilder(
+                          valueListenable: areaNotifier,
+                          builder: (context, area, _) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                RichText(
+                                  text: TextSpan(
+                                    children: [
+                                      const TextSpan(
+                                        text: 'Area: ',
+                                        style: TextStyle(
+                                          color: ColorsConst.textGrey,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      if (area != null && area > 0.0) ...[
+                                        TextSpan(
+                                          text: "$area sqft",
+                                          // text: "${state.area} sqft",
+                                          style: const TextStyle(
+                                            color: ColorsConst.textGrey2,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 16.0),
+                                // CustomDropDownFormField(
+                                //   label: "From Object",
+                                //   items: objects
+                                //       .map<DropdownMenuItem<String>>(
+                                //         (String o) =>
+                                //             DropdownMenuItem(value: o, child: Text(o)),
+                                //       )
+                                //       .toList(),
+                                //   onChanged: (v) {},
+                                // ),
+                                // const SizedBox(height: 16.0),
+                                const QuestionText(text: "Position"),
+                                const SizedBox(height: 7.0),
+                                Row(
                                   spacing: 12.0,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     PositionTextField(
                                       canEdit: area != null && area > 0.0,
+                                      icon: Icons.east_rounded,
+                                      controller: leftController,
+                                      onChanged: (val) {
+                                        rightController.text =
+                                            getHorizontalDifference(val);
+                                      },
                                       validator: (val) {
                                         if (val == null || val.isEmpty) {
                                           return "Required";
                                         }
                                         return null;
                                       },
-                                      icon: Icons.south_rounded,
-                                      onChanged: (val) {
-                                        bottomController.text =
-                                            getVerticalDifference(val);
-                                      },
-                                      controller: topController,
                                     ),
-                                    ValueListenableBuilder(
-                                      valueListenable: imagePathNotifier,
-                                      builder: (context, path, _) {
-                                        return GestureDetector(
-                                          onTap: path != null
-                                              ? null
-                                              : () async {
-                                                  final String? imagePath =
-                                                      await notifier
-                                                          .pickObjectImage();
-                                                  if (imagePath != null) {
-                                                    imagePathNotifier.value =
-                                                        imagePath;
-                                                  }
-                                                },
-                                          child: Container(
-                                            height: screenWidth! * 0.3,
-                                            width: screenWidth! * 0.3,
-                                            decoration: BoxDecoration(
-                                              image: path == null
-                                                  ? null
-                                                  : DecorationImage(
-                                                      image: FileImage(
-                                                        File(path),
-                                                      ),
-                                                      fit: BoxFit.cover,
-                                                    ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.0),
-                                              border: Border.all(
-                                                color: ColorsConst.primary
-                                                    .withValues(alpha: 0.15),
-                                              ),
-                                              color: path == null
-                                                  ? ColorsConst.primary
-                                                        .withValues(
-                                                          alpha: 0.125,
+                                    Column(
+                                      spacing: 12.0,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        PositionTextField(
+                                          canEdit: area != null && area > 0.0,
+                                          validator: (val) {
+                                            if (val == null || val.isEmpty) {
+                                              return "Required";
+                                            }
+                                            return null;
+                                          },
+                                          icon: Icons.south_rounded,
+                                          onChanged: (val) {
+                                            bottomController.text =
+                                                getVerticalDifference(val);
+                                          },
+                                          controller: topController,
+                                        ),
+                                        ValueListenableBuilder(
+                                          valueListenable: imagePathNotifier,
+                                          builder: (context, path, _) {
+                                            return GestureDetector(
+                                              onTap: path != null
+                                                  ? () => notifier
+                                                        .goToImageViewerPage(
+                                                          path,
                                                         )
-                                                  : null,
-                                            ),
-                                            child: path == null
-                                                ? const Column(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Icon(
-                                                        Icons.image,
-                                                        color:
-                                                            ColorsConst.primary,
-                                                      ),
-                                                      SizedBox(height: 8.0),
-                                                      Text(
-                                                        "Add Image",
-                                                        style: TextStyle(
-                                                          color: ColorsConst
-                                                              .textGrey2,
-                                                          fontWeight:
-                                                              FontWeight.w600,
+                                                  : () async {
+                                                      final String?
+                                                      imagePath = await notifier
+                                                          .pickObjectImage();
+                                                      if (imagePath != null) {
+                                                        imagePathNotifier
+                                                                .value =
+                                                            imagePath;
+                                                      }
+                                                    },
+                                              child: DottedBorder(
+                                                radius: const Radius.circular(
+                                                  8.0,
+                                                ),
+                                                borderType: BorderType.RRect,
+                                                strokeWidth: 0.5,
+                                                color: ColorsConst.purple,
+                                                dashPattern: const [8, 2],
+                                                child: Container(
+                                                  height: screenWidth! * 0.3,
+                                                  width: screenWidth! * 0.3,
+                                                  decoration: BoxDecoration(
+                                                    image: path == null
+                                                        ? null
+                                                        : DecorationImage(
+                                                            image: FileImage(
+                                                              File(path),
+                                                            ),
+                                                            fit: BoxFit.cover,
+                                                          ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          8.0,
                                                         ),
-                                                      ),
-                                                    ],
-                                                  )
-                                                : Stack(
-                                                    children: [
-                                                      Positioned(
-                                                        right: 0.0,
-                                                        child: IconButton(
-                                                          style: IconButton.styleFrom(
-                                                            backgroundColor:
-                                                                ColorsConst
-                                                                    .black
+                                                    color: path == null
+                                                        ? ColorsConst
+                                                              .lightPurple
+                                                        : null,
+                                                  ),
+                                                  child: path == null
+                                                      ? Column(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .center,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .center,
+                                                          children: [
+                                                            Icon(
+                                                              Icons.add,
+                                                              color: ColorsConst
+                                                                  .violet
+                                                                  .withValues(
+                                                                    alpha: 0.5,
+                                                                  ),
+                                                            ),
+                                                            Text(
+                                                              "Add Photo",
+                                                              style: TextStyle(
+                                                                color: ColorsConst
+                                                                    .violet
                                                                     .withValues(
                                                                       alpha:
-                                                                          0.4,
+                                                                          0.5,
                                                                     ),
-                                                          ),
-                                                          onPressed: () async {
-                                                            final String?
-                                                            imagePath =
-                                                                await notifier
-                                                                    .pickObjectImage();
-                                                            if (imagePath !=
-                                                                null) {
-                                                              notifier
-                                                                  .deleteObjectImage(
-                                                                    path,
-                                                                  );
-                                                              imagePathNotifier
-                                                                      .value =
-                                                                  imagePath;
-                                                            }
-                                                          },
-                                                          icon: const Icon(
-                                                            Icons
-                                                                .cached_rounded,
-                                                            color: ColorsConst
-                                                                .white,
-                                                          ),
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        )
+                                                      : Stack(
+                                                          children: [
+                                                            Positioned(
+                                                              right: 0.0,
+                                                              child: IconButton(
+                                                                style: IconButton.styleFrom(
+                                                                  backgroundColor:
+                                                                      ColorsConst
+                                                                          .black
+                                                                          .withValues(
+                                                                            alpha:
+                                                                                0.4,
+                                                                          ),
+                                                                ),
+                                                                onPressed: () async {
+                                                                  final String?
+                                                                  imagePath =
+                                                                      await notifier
+                                                                          .pickObjectImage();
+                                                                  if (imagePath !=
+                                                                      null) {
+                                                                    notifier
+                                                                        .deleteObjectImage(
+                                                                          path,
+                                                                        );
+                                                                    imagePathNotifier
+                                                                            .value =
+                                                                        imagePath;
+                                                                  }
+                                                                },
+                                                                icon: const Icon(
+                                                                  Icons
+                                                                      .cached_rounded,
+                                                                  color:
+                                                                      ColorsConst
+                                                                          .white,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
                                                         ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                          ),
-                                        );
-                                      },
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                        PositionTextField(
+                                          canEdit: area != null && area > 0.0,
+                                          validator: (val) {
+                                            if (val == null || val.isEmpty) {
+                                              return "Required";
+                                            }
+                                            return null;
+                                          },
+                                          icon: Icons.north_rounded,
+                                          onChanged: (val) {
+                                            topController.text =
+                                                getVerticalDifference(val);
+                                          },
+                                          controller: bottomController,
+                                        ),
+                                      ],
                                     ),
                                     PositionTextField(
                                       canEdit: area != null && area > 0.0,
+                                      onChanged: (val) {
+                                        leftController.text =
+                                            getHorizontalDifference(val);
+                                      },
                                       validator: (val) {
                                         if (val == null || val.isEmpty) {
                                           return "Required";
                                         }
                                         return null;
                                       },
-                                      icon: Icons.north_rounded,
-                                      onChanged: (val) {
-                                        topController.text =
-                                            getVerticalDifference(val);
-                                      },
-                                      controller: bottomController,
+                                      icon: Icons.west_rounded,
+                                      controller: rightController,
                                     ),
                                   ],
                                 ),
-                                PositionTextField(
-                                  canEdit: area != null && area > 0.0,
-                                  onChanged: (val) {
-                                    leftController.text =
-                                        getHorizontalDifference(val);
-                                  },
-                                  validator: (val) {
-                                    if (val == null || val.isEmpty) {
-                                      return "Required";
-                                    }
-                                    return null;
-                                  },
-                                  icon: Icons.west_rounded,
-                                  controller: rightController,
-                                ),
                               ],
-                            ),
-                          ],
-                        );
-                      },
+                            );
+                          },
+                        ),
+                      ],
                     ),
-                    SizedBox(height: MediaQuery.of(context).viewPadding.bottom),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ],
-        );
-      },
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16.0),
+                  child: Row(
+                    spacing: 12.0,
+                    children: [
+                      Expanded(
+                        child: CustomButton(
+                          name: "Cancel",
+                          onTap: () => Head.back(),
+                          variant: ButtonVariant.outlined,
+                        ),
+                      ),
+                      Expanded(
+                        child: CustomButton(
+                          name:
+                              "${widget.objectData == null ? "Add" : "Update"} Obstacle",
+                          onTap: () async {
+                            if (_formKey.currentState?.validate() ?? false) {
+                              if (imagePathNotifier.value == null) {
+                                showCustomSnackBar(
+                                  message:
+                                      'Please add image of the object to proceed.',
+                                );
+                                return;
+                              }
+                              final String objectID =
+                                  widget.objectData?["mobileobstaclecode"] ??
+                                  "OB_${DateTime.now().toUniqueID()}";
+                              final Map<String, dynamic> object = {
+                                "wallID": widget.wallData["mobilewallcode"],
+                                "objectType": objectTypeData,
+                                "objectName": objectNameController.text,
+                                "height": double.parse(heightController.text),
+                                "Width": double.parse(widthController.text),
+                                "areaSqft": areaNotifier.value,
+                                "obstacleimage": {
+                                  "imagePath": imagePathNotifier.value,
+                                  "uploadedAt": "",
+                                  "serverUrl": "",
+                                },
+                                "top": double.parse(topController.text),
+                                "bottom": double.parse(bottomController.text),
+                                "left": double.parse(leftController.text),
+                                "right": double.parse(rightController.text),
+                                "mobileobstaclecode": objectID,
+                                "isCompleted": true,
+                              };
+                              await notifier.addObject(
+                                id: objectID,
+                                object: object,
+                              );
+                              if (widget.objectData == null) {
+                                List<String> objectIds = List<String>.from(
+                                  widget.wallData["objectIDs"],
+                                );
+                                objectIds.add(objectID);
+                                Map<String, dynamic> updatedWall =
+                                    widget.wallData;
+                                updatedWall["objectIDs"] = objectIds;
+                                notifier.updateWallData(
+                                  id: widget.wallData["mobilewallcode"],
+                                  wall: updatedWall,
+                                );
+                              } else {
+                                await notifier.getWallData(
+                                  wallID: widget.wallData["mobilewallcode"],
+                                );
+                              }
+                              Head.back();
+                              CustomLogger.pP(object);
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

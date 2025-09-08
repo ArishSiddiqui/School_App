@@ -3,13 +3,9 @@ import '../const/color_const.dart';
 
 class QuestionText extends StatelessWidget {
   final String text;
-  final VoidCallback? onVideoTap; // to handle video icon tap
+  final Widget? sndWidget;
 
-  const QuestionText({
-    required this.text,
-    this.onVideoTap,
-    super.key,
-  });
+  const QuestionText({required this.text, this.sndWidget, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +23,7 @@ class QuestionText extends StatelessWidget {
             ),
           ),
         ),
-        const Icon(Icons.videocam, color: ColorsConst.violet),
+        if (sndWidget != null) ...[sndWidget!],
       ],
     );
   }

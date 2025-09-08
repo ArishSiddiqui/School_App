@@ -7,7 +7,7 @@ class CustomLoader extends StatelessWidget {
   final Color color;
   const CustomLoader({
     this.size = 30.0,
-    this.color = ColorsConst.primary,
+    this.color = ColorsConst.violet,
     super.key,
   });
 
