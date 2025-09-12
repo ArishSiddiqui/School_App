@@ -36,35 +36,34 @@ class _HomePageState extends ConsumerState<HomePage> {
     // _subscription = DeviceChecksService.startMonitoring().listen((
     //   validationList,
     // ) async {
-    // if (showingPopUp) {
-    //   showingPopUp = false;
-    //   Head.back();
-    // }
-    // if (validationList.isNotEmpty) {
-    //   await showDialog(
-    //     context: navigatorKey.currentContext ?? context,
-    //     barrierDismissible: false,
-    //     builder: (context) {
-    //       showingPopUp = true;
-    //       return AlertDialog(
-    //         backgroundColor: ColorsConst.white,
-    //         shape: RoundedRectangleBorder(
-    //           borderRadius: BorderRadiusGeometry.circular(12.0),
-    //           side: const BorderSide(color: ColorsConst.borderGrey),
-    //         ),
-    //         contentPadding: const EdgeInsets.all(16.0),
-    //         content: ValidationErrorDialog(
-    //           errors: validationList,
-    //           onOkTap: () {
-    //             showingPopUp = false;
-    //             Head.back();
-    //           },
-    //         ),
-    //       );
-    //     },
-    //   );
-    //   showingPopUp = false;
-    // }
+    //   if (showingPopUp) {
+    //     showingPopUp = false;
+    //     Head.back();
+    //   }
+    //   if (validationList.isNotEmpty) {
+    //     await showDialog(
+    //       context: navigatorKey.currentContext ?? context,
+    //       barrierDismissible: false,
+    //       builder: (context) {
+    //         showingPopUp = true;
+    //         return AlertDialog(
+    //           backgroundColor: ColorsConst.white,
+    //           shape: RoundedRectangleBorder(
+    //             borderRadius: BorderRadius.circular(12.0),
+    //           ),
+    //           contentPadding: EdgeInsets.zero,
+    //           content: ValidationErrorDialog(
+    //             errors: validationList,
+    //             onOkTap: () {
+    //               showingPopUp = false;
+    //               Head.back();
+    //             },
+    //           ),
+    //         );
+    //       },
+    //     );
+    //     showingPopUp = false;
+    //   }
     // });
   }
 
@@ -82,6 +81,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     {
       "name": "Execution",
       "image": AssetImages.execution,
+      "pageName": AppPages.executionProject,
       "color": ColorsConst.veryPale,
     },
     {
@@ -149,7 +149,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ],
               ),
             ),
-
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.symmetric(

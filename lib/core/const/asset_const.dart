@@ -50,4 +50,5 @@ class AssetIcons {
   static const String video = 'assets/icons/video.svg';
   static const String schoolBuilding = 'assets/icons/school_building.svg';
   static const String classRoom = 'assets/icons/class.svg';
+  static const String location = 'assets/icons/location.svg';
 }

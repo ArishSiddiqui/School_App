@@ -6,6 +6,12 @@ import '../../feature/auth/login/view/login_page.dart';
 import '../../feature/auth/set_password/view/set_password_page.dart';
 import '../../feature/auth/signUp/view/sign_up_page.dart';
 import '../../feature/auth/verify_otp/view/verify_otp_page.dart';
+import '../../feature/execution/project/view/execution_project_page.dart';
+import '../../feature/execution/room/view/execution_room_detail_page.dart';
+import '../../feature/execution/room/view/execution_room_page.dart';
+import '../../feature/execution/wall/view/execution_panel_page.dart';
+import '../../feature/execution/wall/view/execution_wall_page.dart';
+import '../../feature/execution/wall/view/qr_scanner_page.dart';
 import '../../feature/home/view/home_page.dart';
 import '../../feature/language/view/language_page.dart';
 import '../../feature/pre-recce/project/view/project_page.dart';
@@ -113,6 +119,30 @@ class AppRoutes {
               settings.arguments as VideoImageViewerData;
           return ImageViewerPage(path: data.path, isNetwork: data.isNetwork);
         },
+      ),
+      AppPages.executionProject => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const ExecutionProjectPage(),
+      ),
+      AppPages.executionRoom => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const ExecutionRoomPage(),
+      ),
+      AppPages.executionRoomDetail => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const ExecutionRoomDetailPage(),
+      ),
+      AppPages.executionWall => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const ExecutionWallPage(),
+      ),
+      AppPages.qrScanner => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const QrScannerPage(),
+      ),
+      AppPages.executionPanel => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const ExecutionPanelPage(),
       ),
       _ => MaterialPageRoute(
         settings: settings,
