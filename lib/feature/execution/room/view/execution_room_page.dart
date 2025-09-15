@@ -111,7 +111,7 @@ class _ExecutionRoomPageState extends ConsumerState<ExecutionRoomPage> {
                   //     :
                   Expanded(
                     child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(vertical: 16.0),
+                      padding: const EdgeInsets.all(16.0),
                       itemCount: 3,
                       // itemCount: state.rooms.length,
                       itemBuilder: (context, index) {
@@ -125,10 +125,7 @@ class _ExecutionRoomPageState extends ConsumerState<ExecutionRoomPage> {
                           // ),
                         );
                       },
-                      separatorBuilder: (_, __) => const Divider(
-                        height: 0.0,
-                        color: ColorsConst.borderGrey,
-                      ),
+                      separatorBuilder: (_, __) => const SizedBox(height: 12.0),
                     ),
                   ),
                 ],

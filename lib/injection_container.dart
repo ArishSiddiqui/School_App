@@ -25,6 +25,11 @@ import 'feature/auth/verify_otp/data/verify_otp_data_source.dart';
 import 'feature/auth/verify_otp/data/verify_otp_repository_impl.dart';
 import 'feature/auth/verify_otp/presentor/verify_otp_repository.dart';
 import 'feature/auth/verify_otp/presentor/verify_otp_riverpod.dart';
+import 'feature/execution/project/data/project_data_source.dart';
+import 'feature/execution/project/data/project_local_data_source.dart';
+import 'feature/execution/project/data/project_repository_impl.dart';
+import 'feature/execution/project/presentor/execution_project_repository.dart';
+import 'feature/execution/project/presentor/execution_project_riverpod.dart';
 import 'feature/home/data/home_data_source.dart';
 import 'feature/home/data/home_local_data_source.dart';
 import 'feature/home/data/home_repository_impl.dart';
@@ -72,6 +77,7 @@ Future<void> init() async {
   );
 
   sl.registerFactory(() => HomeStateNotifier(repository: sl()));
+  sl.registerFactory(() => ExecutionProjectStateNotifier(repository: sl()));
 
   // Repository
   sl.registerLazySingleton<SignUpRepository>(
@@ -110,6 +116,11 @@ Future<void> init() async {
     () => WallRepositoryImpl(localDataSource: sl()),
   );
 
+  sl.registerLazySingleton<ExecutionProjectRepository>(
+    () =>
+        ExecutionProjectRepositoryImpl(localDataSource: sl(), dataSource: sl()),
+  );
+
   // Data Source
   sl.registerLazySingleton<SignUpDataSource>(
     () => SignUpDataSourceImpl(dioClient: sl()),
@@ -142,6 +153,18 @@ Future<void> init() async {
     () => ProjectLocalDataSourceImpl(
       planDBPref: sl(instanceName: preReccePlanBox),
       projectDBPref: sl(instanceName: preRecceProjectBox),
+    ),
+  );
+  sl.registerLazySingleton<ExecutionProjectDataSource>(
+    () => ExecutionProjectDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton<ExecutionProjectLocalDataSource>(
+    () => ExecutionProjectLocalDataSourceImpl(
+      planDBPref: sl(instanceName: executionPlanBox),
+      projectDBPref: sl(instanceName: executionProjectBox),
+      panelDBPref: sl(instanceName: executionPanelBox),
+      roomDBPref: sl(instanceName: executionRoomBox),
+      wallDBPref: sl(instanceName: executionWallBox),
     ),
   );
   sl.registerLazySingleton<RoomDataSource>(
@@ -206,6 +229,41 @@ Future<void> init() async {
   sl.registerLazySingleton<AppLocalPrefs>(
     () => preRecceOjectDB,
     instanceName: preRecceObjectBox,
+  );
+  //! Execution Prjoect DB
+  final executionProjectDB = AppLocalPrefs(executionProjectBox);
+  await executionProjectDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => executionProjectDB,
+    instanceName: executionProjectBox,
+  );
+  //! Execution Plan DB
+  final executionPlanDB = AppLocalPrefs(executionPlanBox);
+  await executionPlanDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => executionPlanDB,
+    instanceName: executionPlanBox,
+  );
+  //! Execution Room DB
+  final executionRoomDB = AppLocalPrefs(executionRoomBox);
+  await executionRoomDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => executionRoomDB,
+    instanceName: executionRoomBox,
+  );
+  //! Execution Wall DB
+  final executionWallDB = AppLocalPrefs(executionWallBox);
+  await executionWallDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => executionWallDB,
+    instanceName: executionWallBox,
+  );
+  //! Execution Panel DB
+  final executionPanelDB = AppLocalPrefs(executionPanelBox);
+  await executionPanelDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => executionPanelDB,
+    instanceName: executionPanelBox,
   );
 
   // Internal

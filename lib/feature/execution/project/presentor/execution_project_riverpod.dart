@@ -69,7 +69,7 @@ class ExecutionProjectStateNotifier
           final List<Map<String, dynamic>> allProjects =
               List<Map<String, dynamic>>.from(apiData["data"]);
           for (Map<String, dynamic> project in allProjects) {
-            final storeResult = await repository.storeProjectLocally(
+            final storeResult = await repository.createProjectLocally(
               id: project["projectId"].toString(),
               project: project,
             );
@@ -112,17 +112,7 @@ class ExecutionProjectStateNotifier
           final List<Map<String, dynamic>> allPlans =
               List<Map<String, dynamic>>.from(apiData["data"]);
           for (Map<String, dynamic> plan in allPlans) {
-            final storeResult = await repository.storePlanLocally(
-              id: plan["planId"].toString(),
-              plan: plan,
-            );
-            storeResult.fold((failure) {
-              showCustomSnackBar(
-                message:
-                    failure.message ??
-                    'Failed to store project with ID : ${plan["planId"]}',
-              );
-            }, (_) {});
+            _storePlan(plan);
           }
         },
       );
@@ -130,6 +120,94 @@ class ExecutionProjectStateNotifier
     if (isRefreshing && !isConnected) {
       showCustomSnackBar(message: 'No internet. Please check your connection.');
     }
+  }
+
+  Future<void> _storePlan(Map<String, dynamic> plan) async {
+    final List<Map<String, dynamic>> allRooms = List<Map<String, dynamic>>.from(
+      plan["roomDetails"],
+    );
+    for (Map<String, dynamic> room in allRooms) {
+      room.addAll({"schoolId": plan["schoolId"]});
+      await _storeRoom(room);
+    }
+    plan.addAll({
+      "wccPhoto": {"imagePath": "", "uploadedAt": "", "serverUrl": ""},
+    });
+    final storeResult = await repository.createPlanLocally(
+      id: plan["planId"].toString(),
+      plan: plan,
+    );
+    storeResult.fold((failure) {
+      showCustomSnackBar(
+        message:
+            failure.message ??
+            'Failed to store project with ID : ${plan["planId"]}',
+      );
+    }, (_) {});
+  }
+
+  Future<void> _storeRoom(Map<String, dynamic> room) async {
+    final List<Map<String, dynamic>> allWalls = List<Map<String, dynamic>>.from(
+      room["wallDetails"],
+    );
+    for (Map<String, dynamic> wall in allWalls) {
+      wall.addAll({"roomId": room["roomId"]});
+      await _storeWall(wall);
+    }
+    room.addAll({
+      "preVideo": {"videoPath": "", "uploadedAt": "", "serverUrl": ""},
+      "postVideo": {"videoPath": "", "uploadedAt": "", "serverUrl": ""},
+    });
+    final storeResult = await repository.createRoomLocally(
+      id: room["roomId"].toString(),
+      room: room,
+    );
+    storeResult.fold((failure) {
+      showCustomSnackBar(
+        message:
+            failure.message ??
+            'Failed to store project with ID : ${room["roomId"]}',
+      );
+    }, (_) {});
+  }
+
+  Future<void> _storeWall(Map<String, dynamic> wall) async {
+    final List<Map<String, dynamic>> allPanels =
+        List<Map<String, dynamic>>.from(wall["panelData"]);
+    for (Map<String, dynamic> panel in allPanels) {
+      panel.addAll({"wallId": wall["wallId"]});
+      await _storePanel(panel);
+    }
+    wall.addAll({
+      "monitoringVideo": {"videoPath": "", "uploadedAt": "", "serverUrl": ""},
+      "photos": [],
+    });
+    final storeResult = await repository.createWallLocally(
+      id: wall["wallId"].toString(),
+      wall: wall,
+    );
+    storeResult.fold((failure) {
+      showCustomSnackBar(
+        message:
+            failure.message ??
+            'Failed to store project with ID : ${wall["wallId"]}',
+      );
+    }, (_) {});
+  }
+
+  Future<void> _storePanel(Map<String, dynamic> panel) async {
+    panel.addAll({"wireLength": "", "remark": [], "photos": []});
+    final storeResult = await repository.createPanelLocally(
+      id: panel["panelId"].toString(),
+      panel: panel,
+    );
+    storeResult.fold((failure) {
+      showCustomSnackBar(
+        message:
+            failure.message ??
+            'Failed to store project with ID : ${panel["panelId"]}',
+      );
+    }, (_) {});
   }
 }
 

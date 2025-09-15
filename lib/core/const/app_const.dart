@@ -34,13 +34,20 @@ const String conditionTypeKey = "conditionType";
 const String objectTypeKey = "objectType";
 //* End
 const String userBox = "userBox";
+const String userLanguage = "userLanguage";
+const String userDataKey = "userData";
+//# Pre Recce Table
 const String preRecceProjectBox = "preRecceProjectBox";
 const String preReccePlanBox = "preReccePlanBox";
 const String preRecceWallBox = "preRecceWallBox";
 const String preRecceRoomBox = "preRecceRoomBox";
 const String preRecceObjectBox = "preRecceObjectBox";
-const String userLanguage = "userLanguage";
-const String userDataKey = "userData";
+//# Execution Table
+const String executionProjectBox = "executionProjectBox";
+const String executionPlanBox = "executionPlanBox";
+const String executionWallBox = "executionWallBox";
+const String executionRoomBox = "executionRoomBox";
+const String executionPanelBox = "executionPanelBox";
 
 const LinearGradient lightYellowGradient = LinearGradient(
   colors: [ColorsConst.white, ColorsConst.lightYellow],

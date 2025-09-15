@@ -6,12 +6,24 @@ abstract class ExecutionProjectRepository {
   Future<Either<Failure, Map<String, dynamic>>> getPlans(String userId);
   Either<Failure, List<Map<String, dynamic>>> getLocalProjects();
   Either<Failure, List<Map<String, dynamic>>> getLocalPlans();
-  Future<Either<Failure, void>> storeProjectLocally({
+  Future<Either<Failure, void>> createProjectLocally({
     required String id,
     required Map<String, dynamic> project,
   });
-  Future<Either<Failure, void>> storePlanLocally({
+  Future<Either<Failure, void>> createPlanLocally({
     required String id,
     required Map<String, dynamic> plan,
+  });
+  Future<Either<Failure, void>> createRoomLocally({
+    required String id,
+    required Map<String, dynamic> room,
+  });
+  Future<Either<Failure, void>> createWallLocally({
+    required String id,
+    required Map<String, dynamic> wall,
+  });
+  Future<Either<Failure, void>> createPanelLocally({
+    required String id,
+    required Map<String, dynamic> panel,
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/const/app_const.dart';
 import '../../../../../core/const/color_const.dart';
 
 class PanelTile extends StatelessWidget {
@@ -12,8 +13,17 @@ class PanelTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTileTap,
       child: Container(
-        color: ColorsConst.bgGrey,
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        decoration: BoxDecoration(
+          gradient: lightYellowGradient,
+          border: const Border(
+            bottom: BorderSide(width: 2.0, color: ColorsConst.purple),
+            top: BorderSide(width: 0.5, color: ColorsConst.purple),
+            left: BorderSide(width: 0.5, color: ColorsConst.purple),
+            right: BorderSide(width: 0.5, color: ColorsConst.purple),
+          ),
+          borderRadius: BorderRadius.circular(8.0),
+        ),
         child: Row(
           spacing: 8.0,
           children: [
@@ -32,6 +42,17 @@ class PanelTile extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+            IconButton(
+              style: IconButton.styleFrom(
+                backgroundColor: ColorsConst.lightPurple,
+                minimumSize: const Size(40.0, 40.0),
+              ),
+              onPressed: onTileTap,
+              icon: const Icon(
+                Icons.keyboard_arrow_right_rounded,
+                color: ColorsConst.violet,
               ),
             ),
           ],

@@ -14,7 +14,7 @@ class ExecutionProjectDataSourceImpl implements ExecutionProjectDataSource {
   @override
   Future<Map<String, dynamic>> getProjects(String userId) async {
     final response = await dioClient.dio.request(
-      'MobileApp/GetPasterProjectDetails?Id=$userId',
+      'MobileApp/GetExecPasterProjectDetails?Id=$userId',
       options: Options(method: 'POST'),
     );
     if (response.statusCode == 200) {
@@ -33,7 +33,7 @@ class ExecutionProjectDataSourceImpl implements ExecutionProjectDataSource {
   @override
   Future<Map<String, dynamic>> getPlans(String userId) async {
     final response = await dioClient.dio.request(
-      'MobileApp/GetPasterPlanDetails?Id=$userId',
+      'MobileApp/GetExecutionPlanDetails?PasterId=$userId',
       options: Options(method: 'POST'),
     );
     if (response.statusCode == 200) {

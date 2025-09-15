@@ -116,6 +116,8 @@ class PlanTile extends StatelessWidget {
                 ),
                 if (isExpanded) ...[
                   const SizedBox(height: 16.0),
+                  CustomButton(name: "Upload", onTap: onButtonTap),
+                  const SizedBox(height: 16.0),
                   QuestionText(
                     text: "WCC Photo",
                     sndWidget: SvgPicture.asset(AssetIcons.images),

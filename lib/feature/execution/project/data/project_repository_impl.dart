@@ -81,12 +81,12 @@ class ExecutionProjectRepositoryImpl implements ExecutionProjectRepository {
   }
 
   @override
-  Future<Either<Failure, void>> storeProjectLocally({
+  Future<Either<Failure, void>> createProjectLocally({
     required String id,
     required Map<String, dynamic> project,
   }) async {
     try {
-      await localDataSource.storeProject(id: id, project: project);
+      await localDataSource.createProject(id: id, project: project);
       return const Right(null);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
@@ -94,12 +94,51 @@ class ExecutionProjectRepositoryImpl implements ExecutionProjectRepository {
   }
 
   @override
-  Future<Either<Failure, void>> storePlanLocally({
+  Future<Either<Failure, void>> createPlanLocally({
     required String id,
     required Map<String, dynamic> plan,
   }) async {
     try {
-      await localDataSource.storePlan(id: id, plan: plan);
+      await localDataSource.createPlan(id: id, plan: plan);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> createPanelLocally({
+    required String id,
+    required Map<String, dynamic> panel,
+  }) async {
+    try {
+      await localDataSource.createPanel(id: id, panel: panel);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> createRoomLocally({
+    required String id,
+    required Map<String, dynamic> room,
+  }) async {
+    try {
+      await localDataSource.createRoom(id: id, room: room);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> createWallLocally({
+    required String id,
+    required Map<String, dynamic> wall,
+  }) async {
+    try {
+      await localDataSource.createWall(id: id, wall: wall);
       return const Right(null);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
