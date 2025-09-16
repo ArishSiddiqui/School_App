@@ -77,7 +77,9 @@ Future<void> init() async {
   );
 
   sl.registerFactory(() => HomeStateNotifier(repository: sl()));
-  sl.registerFactory(() => ExecutionProjectStateNotifier(repository: sl()));
+  sl.registerFactory(
+    () => ExecutionProjectStateNotifier(repository: sl(), picker: sl()),
+  );
 
   // Repository
   sl.registerLazySingleton<SignUpRepository>(

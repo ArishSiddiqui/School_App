@@ -9,11 +9,8 @@ import '../presentor/execution_room_riverpod.dart';
 import 'widgets/widgets.dart';
 
 class ExecutionRoomPage extends ConsumerStatefulWidget {
-  // final Map<String, dynamic> school;
-  const ExecutionRoomPage({
-    // required this.school,
-    super.key,
-  });
+  final Map<String, dynamic> school;
+  const ExecutionRoomPage({required this.school, super.key});
 
   @override
   ConsumerState<ExecutionRoomPage> createState() => _ExecutionRoomPageState();
@@ -32,6 +29,7 @@ class _ExecutionRoomPageState extends ConsumerState<ExecutionRoomPage> {
 
   @override
   Widget build(BuildContext context) {
+    CustomLogger.pP(widget.school, message: "School");
     // final state = ref.watch(executionRoomProvider);
     // final notifier = ref.read(executionRoomProvider.notifier);
     return Scaffold(

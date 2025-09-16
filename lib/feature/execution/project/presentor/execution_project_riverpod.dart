@@ -1,8 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// import '../../../../config/navigation/navigator.dart';
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -12,24 +14,61 @@ import 'execution_project_state.dart';
 class ExecutionProjectStateNotifier
     extends StateNotifier<ExecutionProjectState> {
   final ExecutionProjectRepository repository;
-  ExecutionProjectStateNotifier({required this.repository})
-    : super(const ExecutionProjectState());
-
-  void goToConsentFormPage() {
-    // Head.to(
-    //   AppPages.preReccePlan,
-    // );
-  }
+  final ImageVideoPicker picker;
+  ExecutionProjectStateNotifier({
+    required this.repository,
+    required this.picker,
+  }) : super(const ExecutionProjectState());
 
   void goToRoomPage({required Map<String, dynamic> school}) {
     Head.to(
-      AppPages.preRecceRoom,
-      arguments: PreRecceRoomPageData(school: school),
+      AppPages.executionRoom,
+      arguments: ExecutionRoomPageData(school: school),
     );
   }
 
+  Future<void> postCompleteData({required Map<String, dynamic> school}) async {}
+
   void updateSelectedProjectName(String name) {
     state = state.copywith(selectedProjectName: name);
+  }
+
+  Future<void> pickImage(Map<String, dynamic> planData) async {
+    final String wccImgPath = planData["wccPhoto"]?["imagePath"] ?? "";
+    try {
+      final imagePath = await picker.pickAndSaveImage();
+      if (imagePath != null) {
+        if (wccImgPath.isNotEmpty) {
+          final File image = File(wccImgPath);
+          if (await image.exists()) {
+            await image.delete();
+          }
+        }
+        planData["wccPhoto"] = {
+          "imagePath": imagePath,
+          "uploadedAt": "",
+          "serverUrl": "",
+        };
+        final storeResult = await repository.createPlanLocally(
+          id: planData["planId"].toString(),
+          plan: planData,
+        );
+        storeResult.fold(
+          (failure) {
+            showCustomSnackBar(
+              message:
+                  failure.message ??
+                  'Failed to store plan with ID : ${planData["planId"]}',
+            );
+          },
+          (_) {
+            loadPlansByProjectID(projectID: planData["projectId"]);
+          },
+        );
+      }
+    } catch (e) {
+      showCustomSnackBar(message: e.toString());
+    }
   }
 
   void loadPlansByProjectID({required int projectID}) {
@@ -126,13 +165,15 @@ class ExecutionProjectStateNotifier
     final List<Map<String, dynamic>> allRooms = List<Map<String, dynamic>>.from(
       plan["roomDetails"],
     );
+    final List<String> roomIDs = allRooms
+        .map<String>((r) => r["roomId"].toString())
+        .toList();
     for (Map<String, dynamic> room in allRooms) {
       room.addAll({"schoolId": plan["schoolId"]});
       await _storeRoom(room);
     }
-    plan.addAll({
-      "wccPhoto": {"imagePath": "", "uploadedAt": "", "serverUrl": ""},
-    });
+    plan.remove("roomDetails");
+    plan.addAll({"roomIDs": roomIDs});
     final storeResult = await repository.createPlanLocally(
       id: plan["planId"].toString(),
       plan: plan,
@@ -141,7 +182,7 @@ class ExecutionProjectStateNotifier
       showCustomSnackBar(
         message:
             failure.message ??
-            'Failed to store project with ID : ${plan["planId"]}',
+            'Failed to store plan with ID : ${plan["planId"]}',
       );
     }, (_) {});
   }
@@ -150,14 +191,15 @@ class ExecutionProjectStateNotifier
     final List<Map<String, dynamic>> allWalls = List<Map<String, dynamic>>.from(
       room["wallDetails"],
     );
+    final List<String> wallIDs = allWalls
+        .map<String>((w) => w["wallId"].toString())
+        .toList();
     for (Map<String, dynamic> wall in allWalls) {
       wall.addAll({"roomId": room["roomId"]});
       await _storeWall(wall);
     }
-    room.addAll({
-      "preVideo": {"videoPath": "", "uploadedAt": "", "serverUrl": ""},
-      "postVideo": {"videoPath": "", "uploadedAt": "", "serverUrl": ""},
-    });
+    room.remove("wallDetails");
+    room.addAll({"wallIDs": wallIDs});
     final storeResult = await repository.createRoomLocally(
       id: room["roomId"].toString(),
       room: room,
@@ -166,7 +208,7 @@ class ExecutionProjectStateNotifier
       showCustomSnackBar(
         message:
             failure.message ??
-            'Failed to store project with ID : ${room["roomId"]}',
+            'Failed to store room with ID : ${room["roomId"]}',
       );
     }, (_) {});
   }
@@ -174,14 +216,15 @@ class ExecutionProjectStateNotifier
   Future<void> _storeWall(Map<String, dynamic> wall) async {
     final List<Map<String, dynamic>> allPanels =
         List<Map<String, dynamic>>.from(wall["panelData"]);
+    final List<String> panelIDs = allPanels
+        .map<String>((p) => p["panelId"].toString())
+        .toList();
     for (Map<String, dynamic> panel in allPanels) {
       panel.addAll({"wallId": wall["wallId"]});
       await _storePanel(panel);
     }
-    wall.addAll({
-      "monitoringVideo": {"videoPath": "", "uploadedAt": "", "serverUrl": ""},
-      "photos": [],
-    });
+    wall.remove("panelData");
+    wall.addAll({"panelIDs": panelIDs});
     final storeResult = await repository.createWallLocally(
       id: wall["wallId"].toString(),
       wall: wall,
@@ -190,13 +233,12 @@ class ExecutionProjectStateNotifier
       showCustomSnackBar(
         message:
             failure.message ??
-            'Failed to store project with ID : ${wall["wallId"]}',
+            'Failed to store wall with ID : ${wall["wallId"]}',
       );
     }, (_) {});
   }
 
   Future<void> _storePanel(Map<String, dynamic> panel) async {
-    panel.addAll({"wireLength": "", "remark": [], "photos": []});
     final storeResult = await repository.createPanelLocally(
       id: panel["panelId"].toString(),
       panel: panel,
@@ -205,7 +247,7 @@ class ExecutionProjectStateNotifier
       showCustomSnackBar(
         message:
             failure.message ??
-            'Failed to store project with ID : ${panel["panelId"]}',
+            'Failed to store panel with ID : ${panel["panelId"]}',
       );
     }, (_) {});
   }

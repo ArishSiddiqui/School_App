@@ -68,10 +68,9 @@ class ExecutionProjectLocalDataSourceImpl
     required String id,
     required Map<String, dynamic> project,
   }) async {
-    final data = projectDBPref.read(id);
-    if (data == null || data.isEmpty) {
-      await projectDBPref.createOrUpdate(id, project);
-    }
+    Map<String, dynamic> data = projectDBPref.read(id) ?? {};
+    data.addAll(project);
+    await projectDBPref.createOrUpdate(id, data);
   }
 
   @override
@@ -79,10 +78,9 @@ class ExecutionProjectLocalDataSourceImpl
     required String id,
     required Map<String, dynamic> plan,
   }) async {
-    final data = planDBPref.read(id);
-    if (data == null || data.isEmpty) {
-      await planDBPref.createOrUpdate(id, plan);
-    }
+    Map<String, dynamic> data = planDBPref.read(id) ?? {};
+    data.addAll(plan);
+    await planDBPref.createOrUpdate(id, data);
   }
 
   @override
@@ -90,10 +88,9 @@ class ExecutionProjectLocalDataSourceImpl
     required String id,
     required Map<String, dynamic> panel,
   }) async {
-    final data = panelDBPref.read(id);
-    if (data == null || data.isEmpty) {
-      await panelDBPref.createOrUpdate(id, panel);
-    }
+    Map<String, dynamic> data = panelDBPref.read(id) ?? {};
+    data.addAll(panel);
+    await panelDBPref.createOrUpdate(id, data);
   }
 
   @override
@@ -101,10 +98,9 @@ class ExecutionProjectLocalDataSourceImpl
     required String id,
     required Map<String, dynamic> room,
   }) async {
-    final data = roomDBPref.read(id);
-    if (data == null || data.isEmpty) {
-      await roomDBPref.createOrUpdate(id, room);
-    }
+    Map<String, dynamic> data = roomDBPref.read(id) ?? {};
+    data.addAll(room);
+    await roomDBPref.createOrUpdate(id, data);
   }
 
   @override
@@ -112,9 +108,8 @@ class ExecutionProjectLocalDataSourceImpl
     required String id,
     required Map<String, dynamic> wall,
   }) async {
-    final data = wallDBPref.read(id);
-    if (data == null || data.isEmpty) {
-      await wallDBPref.createOrUpdate(id, wall);
-    }
+    Map<String, dynamic> data = wallDBPref.read(id) ?? {};
+    data.addAll(wall);
+    await wallDBPref.createOrUpdate(id, data);
   }
 }

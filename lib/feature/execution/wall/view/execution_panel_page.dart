@@ -38,7 +38,10 @@ class _ExecutionPanelPageState extends ConsumerState<ExecutionPanelPage> {
     return Scaffold(
       appBar: const CustomAppBar(showBackButton: true, title: "Panel"),
       body: SafeArea(
-        child: Padding(
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(gradient: lightIndigoGradient),
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

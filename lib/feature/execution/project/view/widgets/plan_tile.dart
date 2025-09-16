@@ -1,24 +1,48 @@
+import 'dart:io';
+
 import 'package:can_image/core/const/app_const.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../../config/navigation/navigator.dart';
 import '../../../../../core/const/asset_const.dart';
 import '../../../../../core/const/color_const.dart';
 import '../../../../../core/custom/custom.dart';
+import '../../../../../core/utils/custom_utils.dart';
 
 class PlanTile extends StatelessWidget {
   final Map<String, dynamic> plan;
   final void Function()? onButtonTap;
   final void Function()? onTileTap;
-  PlanTile({required this.plan, this.onButtonTap, this.onTileTap, super.key});
+  final void Function()? onImagePick;
+  PlanTile({
+    required this.plan,
+    this.onButtonTap,
+    this.onTileTap,
+    this.onImagePick,
+    super.key,
+  });
 
   final ValueNotifier<bool> expandNotifier = ValueNotifier<bool>(false);
 
   @override
   Widget build(BuildContext context) {
+    final String wccImgPath = plan["wccPhoto"]?["imagePath"] ?? "";
+    final double latitude = 19.444167;
+    final double longitude = 72.899167;
     return GestureDetector(
-      onTap: onTileTap,
+      onTap: () {
+        if (wccImgPath.isEmpty) {
+          expandNotifier.value = true;
+          showCustomSnackBar(
+            message: 'Please upload the WCC image before proceeding.',
+          );
+          return;
+        }
+        onTileTap?.call();
+      },
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16.0),
         decoration: BoxDecoration(
@@ -43,8 +67,7 @@ class PlanTile extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        "projectName",
-                        // '${plan["projectName"]}',
+                        '${plan["projectName"]}',
                         style: const TextStyle(
                           fontSize: 16.0,
                           color: ColorsConst.iconBlack,
@@ -65,8 +88,7 @@ class PlanTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 4.0),
                 Text(
-                  "villageName",
-                  // "${plan["villageName"]}",
+                  "${plan["villageName"]}",
                   style: const TextStyle(
                     fontSize: 20.0,
                     color: ColorsConst.violet,
@@ -86,8 +108,7 @@ class PlanTile extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        "schoolName",
-                        // "${plan["schoolName"]}",
+                        "${plan["schoolName"]}",
                         style: const TextStyle(
                           fontSize: 20.0,
                           color: ColorsConst.violet,
@@ -104,57 +125,104 @@ class PlanTile extends StatelessWidget {
                   children: [
                     _SqFtCard(
                       title: "Planned Sq. Ft:",
-                      value: "plannedSqft",
-                      // value: '${plan["plannedSqft"]}',
+                      value: '${plan["plannedSqft"]}',
                     ),
                     _SqFtCard(
                       title: "Completed Sq. Ft:",
-                      value: "preRecceSqft",
-                      // value: '${plan["preRecceSqft"]}',
+                      value: '${plan["executionSqft"]}',
                     ),
                   ],
                 ),
                 if (isExpanded) ...[
                   const SizedBox(height: 16.0),
-                  CustomButton(name: "Upload", onTap: onButtonTap),
+                  CustomButton(
+                    name: "Upload",
+                    onTap: () {
+                      if (wccImgPath.isEmpty) {
+                        showCustomSnackBar(
+                          message:
+                              'Please upload the WCC image before proceeding.',
+                        );
+                        return;
+                      }
+                      onButtonTap?.call();
+                    },
+                  ),
                   const SizedBox(height: 16.0),
                   QuestionText(
                     text: "WCC Photo",
                     sndWidget: SvgPicture.asset(AssetIcons.images),
                   ),
                   const SizedBox(height: 8.0),
-                  AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: DottedBorder(
-                      radius: const Radius.circular(8.0),
-                      borderType: BorderType.RRect,
-                      strokeWidth: 0.5,
-                      color: ColorsConst.purple,
-                      dashPattern: const [8, 2],
-                      child: Container(
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8.0),
-                          color: ColorsConst.lightPurple,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.add,
-                              color: ColorsConst.violet.withValues(alpha: 0.5),
-                            ),
-                            Text(
-                              "Add Photo",
-                              style: TextStyle(
-                                color: ColorsConst.violet.withValues(
-                                  alpha: 0.5,
+                  GestureDetector(
+                    onTap: wccImgPath.isEmpty
+                        ? onImagePick
+                        : () => Head.to(
+                            AppPages.imageViewer,
+                            arguments: VideoImageViewerData(path: wccImgPath),
+                          ),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: DottedBorder(
+                        radius: const Radius.circular(8.0),
+                        borderType: BorderType.RRect,
+                        strokeWidth: 0.5,
+                        color: ColorsConst.purple,
+                        dashPattern: const [8, 2],
+                        child: Container(
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8.0),
+                            image: wccImgPath.isEmpty
+                                ? null
+                                : DecorationImage(
+                                    image: FileImage(File(wccImgPath)),
+                                    fit: BoxFit.cover,
+                                  ),
+                            color: wccImgPath.isEmpty
+                                ? ColorsConst.lightPurple
+                                : null,
+                          ),
+                          child: wccImgPath.isEmpty
+                              ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.add,
+                                      color: ColorsConst.violet.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                    ),
+                                    Text(
+                                      "Add Photo",
+                                      style: TextStyle(
+                                        color: ColorsConst.violet.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Stack(
+                                  children: [
+                                    Positioned(
+                                      right: 0.0,
+                                      child: IconButton(
+                                        style: IconButton.styleFrom(
+                                          backgroundColor: ColorsConst.black
+                                              .withValues(alpha: 0.4),
+                                        ),
+                                        onPressed: onImagePick,
+                                        icon: const Icon(
+                                          Icons.cached_rounded,
+                                          color: ColorsConst.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ),
@@ -166,7 +234,7 @@ class PlanTile extends StatelessWidget {
                       SvgPicture.asset(AssetIcons.location),
                       Expanded(
                         child: Text(
-                          "19°26'39\" N, 72°53'57\" E",
+                          "$latitude, $longitude",
                           style: const TextStyle(
                             fontSize: 13.0,
                             fontWeight: FontWeight.w500,
@@ -182,7 +250,32 @@ class PlanTile extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8.0),
                           ),
                         ),
-                        onPressed: () {},
+                        onPressed: () async {
+                          Uri uri;
+
+                          if (Platform.isIOS) {
+                            // Apple Maps
+                            uri = Uri.parse(
+                              "http://maps.apple.com/?q=$latitude,$longitude",
+                            );
+                          } else {
+                            // Google Maps
+                            uri = Uri.parse(
+                              "https://www.google.com/maps/search/?api=1&query=$latitude,$longitude",
+                            );
+                          }
+
+                          if (await canLaunchUrl(uri)) {
+                            await launchUrl(
+                              uri,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          } else {
+                            showCustomSnackBar(
+                              message: "Could not open the map.",
+                            );
+                          }
+                        },
                         child: const Text(
                           "View Map",
                           style: TextStyle(

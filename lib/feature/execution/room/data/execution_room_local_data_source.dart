@@ -4,17 +4,11 @@ import '../../../../config/local_storage/app_local_prefs.dart';
 
 abstract class ExecutionRoomLocalDataSource {
   Map<String, dynamic> getRoomByRoomID(String roomID);
-  List<Map<String, dynamic>> getRoomsBySchoolID(int shoolID);
+  List<Map<String, dynamic>> getRoomsByRoomIDs(List<String> ids);
   List<Map<String, dynamic>> getWallByWallIds(List<String> ids);
-  Future<void> deleteRoom(String id);
-  Future<void> deleteWall(String id);
-  Future<void> storeRoom({
+  Future<void> updateRoom({
     required String id,
     required Map<String, dynamic> room,
-  });
-  Future<void> storeWall({
-    required String id,
-    required Map<String, dynamic> wall,
   });
 }
 
@@ -36,18 +30,13 @@ class ExecutionRoomLocalDataSourceImpl implements ExecutionRoomLocalDataSource {
   }
 
   @override
-  List<Map<String, dynamic>> getRoomsBySchoolID(int schoolID) {
+  List<Map<String, dynamic>> getRoomsByRoomIDs(List<String> ids) {
     List<Map<String, dynamic>> allRooms = [];
-    final data = roomDBPref.readAll();
-    if (data.isNotEmpty) {
-      allRooms = data.entries.map((e) {
-        return Map<String, dynamic>.from(e.value);
-      }).toList();
+    for (String id in ids) {
+      final Map<String, dynamic> room = roomDBPref.read(id) ?? {};
+      allRooms.add(room);
     }
-    final List<Map<String, dynamic>> allRoomsBySchoolID = allRooms
-        .where((r) => r["schoolID"] == schoolID)
-        .toList();
-    return allRoomsBySchoolID;
+    return allRooms;
   }
 
   @override
@@ -61,28 +50,12 @@ class ExecutionRoomLocalDataSourceImpl implements ExecutionRoomLocalDataSource {
   }
 
   @override
-  Future<void> deleteRoom(String id) async {
-    await roomDBPref.delete(id);
-  }
-
-  @override
-  Future<void> deleteWall(String id) async {
-    await wallDBPref.delete(id);
-  }
-
-  @override
-  Future<void> storeRoom({
+  Future<void> updateRoom({
     required String id,
     required Map<String, dynamic> room,
   }) async {
-    await roomDBPref.createOrUpdate(id, room);
-  }
-
-  @override
-  Future<void> storeWall({
-    required String id,
-    required Map<String, dynamic> wall,
-  }) async {
-    await wallDBPref.createOrUpdate(id, wall);
+    Map<String, dynamic> data = roomDBPref.read(id) ?? {};
+    data.addAll(room);
+    await roomDBPref.createOrUpdate(id, data);
   }
 }

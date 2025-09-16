@@ -126,7 +126,11 @@ class AppRoutes {
       ),
       AppPages.executionRoom => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => const ExecutionRoomPage(),
+        builder: (BuildContext context) {
+          final ExecutionRoomPageData data =
+              settings.arguments as ExecutionRoomPageData;
+          return ExecutionRoomPage(school: data.school);
+        },
       ),
       AppPages.executionRoomDetail => MaterialPageRoute(
         settings: settings,
@@ -182,4 +186,9 @@ class PreRecceWallPageData {
   final Map<String, dynamic> roomData;
   final Map<String, dynamic> wallData;
   const PreRecceWallPageData({required this.roomData, required this.wallData});
+}
+
+class ExecutionRoomPageData {
+  final Map<String, dynamic> school;
+  const ExecutionRoomPageData({required this.school});
 }

@@ -18,20 +18,14 @@ abstract class ExecutionRoomRepository {
     required Map<String, dynamic> roomData,
   });
   Either<Failure, Map<String, dynamic>> getLocalRoomByRoomId(String roomID);
-  Either<Failure, List<Map<String, dynamic>>> getLocalRoomsBySchoolId(
-    int schoolID,
+  Either<Failure, List<Map<String, dynamic>>> getLocalRoomsByRoomIDs(
+    List<String> ids,
   );
   Either<Failure, List<Map<String, dynamic>>> getLocalWallsByWallIds(
     List<String> ids,
   );
-  Future<Either<Failure, void>> deleteLocalRoom(String id);
-  Future<Either<Failure, void>> deleteLocalWall(String id);
-  Future<Either<Failure, void>> storeRoomLocally({
+  Future<Either<Failure, void>> updateRoomLocally({
     required String id,
     required Map<String, dynamic> room,
-  });
-  Future<Either<Failure, void>> storeWallLocally({
-    required String id,
-    required Map<String, dynamic> wall,
   });
 }

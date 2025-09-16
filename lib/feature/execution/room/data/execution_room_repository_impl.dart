@@ -16,11 +16,11 @@ class ExecutionRoomRepositoryImpl implements ExecutionRoomRepository {
   });
 
   @override
-  Either<Failure, List<Map<String, dynamic>>> getLocalRoomsBySchoolId(
-    int schoolID,
+  Either<Failure, List<Map<String, dynamic>>> getLocalRoomsByRoomIDs(
+    List<String> ids,
   ) {
     try {
-      final response = localDataSource.getRoomsBySchoolID(schoolID);
+      final response = localDataSource.getRoomsByRoomIDs(ids);
       return Right(response);
     } catch (e) {
       return Left(LocalDBFailure(e.toString()));
@@ -40,45 +40,12 @@ class ExecutionRoomRepositoryImpl implements ExecutionRoomRepository {
   }
 
   @override
-  Future<Either<Failure, void>> deleteLocalRoom(String id) async {
-    try {
-      await localDataSource.deleteRoom(id);
-      return const Right(null);
-    } catch (e) {
-      return Left(LocalDBFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> deleteLocalWall(String id) async {
-    try {
-      await localDataSource.deleteWall(id);
-      return const Right(null);
-    } catch (e) {
-      return Left(LocalDBFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> storeRoomLocally({
+  Future<Either<Failure, void>> updateRoomLocally({
     required String id,
     required Map<String, dynamic> room,
   }) async {
     try {
-      await localDataSource.storeRoom(id: id, room: room);
-      return const Right(null);
-    } catch (e) {
-      return Left(LocalDBFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> storeWallLocally({
-    required String id,
-    required Map<String, dynamic> wall,
-  }) async {
-    try {
-      await localDataSource.storeWall(id: id, wall: wall);
+      await localDataSource.updateRoom(id: id, room: room);
       return const Right(null);
     } catch (e) {
       return Left(LocalDBFailure(e.toString()));

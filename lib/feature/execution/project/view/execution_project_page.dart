@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
@@ -118,17 +117,17 @@ class _ExecutionProjectPageState extends ConsumerState<ExecutionProjectPage> {
                                 top: 20.0,
                                 bottom: 80.0,
                               ),
-                              itemCount: 3,
-                              // itemCount: state.plans.length,
+                              itemCount: state.plans.length,
                               itemBuilder: (context, index) => PlanTile(
-                                plan: {},
-                                // plan: state.plans[index],
-                                onButtonTap: () {},
-                                onTileTap: () =>
-                                    Head.to(AppPages.executionRoom),
-                                // => notifier.goToRoomPage(
-                                //   school: state.plans[index],
-                                // ),
+                                plan: state.plans[index],
+                                onButtonTap: () => notifier.postCompleteData(
+                                  school: state.plans[index],
+                                ),
+                                onTileTap: () => notifier.goToRoomPage(
+                                  school: state.plans[index],
+                                ),
+                                onImagePick: () =>
+                                    notifier.pickImage(state.plans[index]),
                               ),
                               separatorBuilder: (_, __) =>
                                   const SizedBox(height: 28.0),
