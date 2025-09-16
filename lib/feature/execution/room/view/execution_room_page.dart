@@ -23,7 +23,7 @@ class _ExecutionRoomPageState extends ConsumerState<ExecutionRoomPage> {
     // WidgetsBinding.instance.addPostFrameCallback(
     //   (_) => ref
     //       .read(executionRoomProvider.notifier)
-    //       .getRoomsBySchoolID(widget.school["schoolId"]),
+    //       .getRoomsBySchoolID(widget.school["roomIDs"]),
     // );
   }
 
