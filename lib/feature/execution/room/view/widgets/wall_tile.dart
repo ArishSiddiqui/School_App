@@ -7,14 +7,8 @@ import '../../../../../core/const/color_const.dart';
 
 class WallTile extends StatelessWidget {
   final Map<String, dynamic> wall;
-  final bool isSynced;
   final void Function()? onTileTap;
-  const WallTile({
-    required this.wall,
-    required this.isSynced,
-    this.onTileTap,
-    super.key,
-  });
+  const WallTile({required this.wall, this.onTileTap, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +32,7 @@ class WallTile extends StatelessWidget {
             SvgPicture.asset(AssetIcons.wall, width: 18.0),
             Expanded(
               child: Text(
-                "wallDirection",
-                // wall["wallDirection"],
+                wall["direction"],
                 style: const TextStyle(
                   fontSize: 16.0,
                   color: ColorsConst.textDarkBlack,

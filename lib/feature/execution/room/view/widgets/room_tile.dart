@@ -12,7 +12,7 @@ class RoomTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final String name = "${room["roomtype"]["name"]} - ${room["roomname"]}";
+    final String name = "${room["roomType"]} - ${room["roomName"]}";
     return InkWell(
       onTap: onTileTap,
       child: Container(
@@ -37,7 +37,7 @@ class RoomTile extends StatelessWidget {
                 spacing: 4.0,
                 children: [
                   Text(
-                    "name",
+                    name,
                     style: const TextStyle(
                       fontSize: 16.0,
                       color: ColorsConst.textDarkBlack,

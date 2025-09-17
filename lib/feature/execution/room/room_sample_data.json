@@ -7,60 +7,20 @@
     "roomTypeId": null,
     "floor": null,
     "numberOfWalls": 1,
-    "wallDetails": [
-        {
-            "wallId": 1,
-            "direction": "North",
-            "height": 10.00,
-            "width": 20.00,
-            "sqft": 450.00,
-            "mobileWallCode": "WL_4_15-9-2025_16_3_46_912",
-            "designerPhotoUrl": "http:\\\\103.224.6.71:75\\Uploads\\Images\\CSP-1\\CSP-1-PH1-PreRecce\\PHASE1-PL1-PreRecce\\VK1\\RM_4_15-9-2025_16_3_46_708\\WL_4_15-9-2025_16_3_46_912\\Screenshot 2025-05-14 162415.png",
-            "panelCount": 4,
-            "panelData": [
-                {
-                    "panelId": 1,
-                    "panelName": "Vasai-Vidya Kendra-Class Room-4C-Back-Panel1",
-                    "panelCode": "1-Vasai-Vidya Kendra-Class Room-4C-Back-Panel1"
-                },
-                {
-                    "panelId": 2,
-                    "panelName": "Vasai-Vidya Kendra-Class Room-4C-Back-Panel2",
-                    "panelCode": "2-Vasai-Vidya Kendra-Class Room-4C-Back-Panel2"
-                },
-                {
-                    "panelId": 3,
-                    "panelName": "Vasai-Vidya Kendra-Class Room-4C-Back-Panel3",
-                    "panelCode": "3-Vasai-Vidya Kendra-Class Room-4C-Back-Panel3"
-                }
-            ]
-        },
-        {
-            "wallId": 8,
-            "direction": "Back",
-            "height": 100.00,
-            "width": 117.00,
-            "sqft": 81.25,
-            "mobileWallCode": "WL_4_15-9-2025_16_3_46_912",
-            "designerPhotoUrl": "http:\\\\103.224.6.71:75\\Uploads\\Images\\CSP-1\\CSP-1-PH1-PreRecce\\PHASE1-PL1-PreRecce\\VK1\\RM_4_15-9-2025_16_3_46_708\\WL_4_15-9-2025_16_3_46_912\\Screenshot 2025-05-14 162415.png",
-            "panelCount": null,
-            "panelData": [
-                {
-                    "panelId": 1,
-                    "panelName": "Vasai-Vidya Kendra-Class Room-4C-Back-Panel1",
-                    "panelCode": "1-Vasai-Vidya Kendra-Class Room-4C-Back-Panel1"
-                },
-                {
-                    "panelId": 2,
-                    "panelName": "Vasai-Vidya Kendra-Class Room-4C-Back-Panel2",
-                    "panelCode": "2-Vasai-Vidya Kendra-Class Room-4C-Back-Panel2"
-                },
-                {
-                    "panelId": 3,
-                    "panelName": "Vasai-Vidya Kendra-Class Room-4C-Back-Panel3",
-                    "panelCode": "3-Vasai-Vidya Kendra-Class Room-4C-Back-Panel3"
-                }
-            ]
-        }
-    ]
+    "wallIDs": [
+        "1",
+        "8"
+    ],
+    "preRoomVideo": {
+        "videoPath": "",
+        "thumbnailPath": "",
+        "uploadedAt": "",
+        "serverUrl": ""
+    },
+    "postRoomVideo": {
+        "videoPath": "",
+        "thumbnailPath": "",
+        "uploadedAt": "",
+        "serverUrl": ""
+    }
 }

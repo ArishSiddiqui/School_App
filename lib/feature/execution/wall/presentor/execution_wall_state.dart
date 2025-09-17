@@ -4,50 +4,50 @@ import '../../../../core/const/app_const.dart';
 
 class ExecutionWallState extends Equatable {
   final ApiStatus status;
-  final List<Map<String, dynamic>> objects;
+  final List<Map<String, dynamic>> panels;
   final List<Map<String, dynamic>> wallImages;
-  final bool isExecutable;
-  final double? height;
-  final double? width;
-  final double? area;
+  final bool uploadingVideo;
+  final double? compressionProgress;
+  final String thumbnailPath;
+  final String videoPath;
   const ExecutionWallState({
     this.status = ApiStatus.initial,
-    this.objects = const <Map<String, dynamic>>[],
+    this.panels = const <Map<String, dynamic>>[],
     this.wallImages = const <Map<String, dynamic>>[],
-    this.isExecutable = true,
-    this.height,
-    this.width,
-    this.area,
+    this.uploadingVideo = false,
+    this.compressionProgress,
+    this.thumbnailPath = "",
+    this.videoPath = "",
   });
 
   ExecutionWallState copywith({
-    List<Map<String, dynamic>>? objects,
+    List<Map<String, dynamic>>? panels,
     List<Map<String, dynamic>>? wallImages,
     ApiStatus? status,
-    bool? isExecutable,
-    double? height,
-    double? width,
-    double? area,
+    bool? uploadingVideo,
+    double? compressionProgress,
+    String? thumbnailPath,
+    String? videoPath,
   }) {
     return ExecutionWallState(
       status: status ?? this.status,
-      objects: objects ?? this.objects,
+      panels: panels ?? this.panels,
       wallImages: wallImages ?? this.wallImages,
-      isExecutable: isExecutable ?? this.isExecutable,
-      height: height ?? this.height,
-      width: width ?? this.width,
-      area: area ?? this.area,
+      compressionProgress: compressionProgress,
+      uploadingVideo: uploadingVideo ?? this.uploadingVideo,
+      thumbnailPath: thumbnailPath ?? this.thumbnailPath,
+      videoPath: videoPath ?? this.videoPath,
     );
   }
 
   @override
   List<Object?> get props => [
     status,
-    objects,
+    panels,
     wallImages,
-    isExecutable,
-    area,
-    height,
-    width,
+    compressionProgress,
+    uploadingVideo,
+    thumbnailPath,
+    videoPath,
   ];
 }

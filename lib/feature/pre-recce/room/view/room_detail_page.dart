@@ -39,7 +39,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isSynced = widget.roomData["isSynced"];
+    final bool isSynced = widget.roomData["isSynced"] ?? false;
     return Scaffold(
       appBar: const CustomAppBar(showBackButton: true, title: "Add Class"),
       body: SafeArea(

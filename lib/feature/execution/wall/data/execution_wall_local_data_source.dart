@@ -3,23 +3,23 @@ import '../../../../core/error/exceptions.dart';
 
 abstract class ExecutionWallLocalDataSource {
   Map<String, dynamic> getWallById(String id);
+  Map<String, dynamic> getPanelById(String id);
   Future<void> updateWall({
     required String id,
     required Map<String, dynamic> wall,
   });
-  Future<void> storeObject({
+  Future<void> updatePanel({
     required String id,
-    required Map<String, dynamic> object,
+    required Map<String, dynamic> panel,
   });
-  Future<void> deleteObject(String id);
-  List<Map<String, dynamic>> getObjectByObjectIds(List<String> ids);
+  List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids);
 }
 
 class ExecutionWallLocalDataSourceImpl implements ExecutionWallLocalDataSource {
-  final AppLocalPrefs wallDBPref, objectDBPref;
+  final AppLocalPrefs wallDBPref, panelDBPref;
   ExecutionWallLocalDataSourceImpl({
     required this.wallDBPref,
-    required this.objectDBPref,
+    required this.panelDBPref,
   });
   @override
   Map<String, dynamic> getWallById(String id) {
@@ -36,29 +36,38 @@ class ExecutionWallLocalDataSourceImpl implements ExecutionWallLocalDataSource {
     required String id,
     required Map<String, dynamic> wall,
   }) async {
-    await wallDBPref.createOrUpdate(id, wall);
+    Map<String, dynamic> data = wallDBPref.read(id) ?? {};
+    data.addAll(wall);
+    await wallDBPref.createOrUpdate(id, data);
   }
 
   @override
-  Future<void> storeObject({
+  Future<void> updatePanel({
     required String id,
-    required Map<String, dynamic> object,
+    required Map<String, dynamic> panel,
   }) async {
-    await objectDBPref.createOrUpdate(id, object);
+    Map<String, dynamic> data = panelDBPref.read(id) ?? {};
+    data.addAll(panel);
+    await panelDBPref.createOrUpdate(id, data);
   }
 
   @override
-  Future<void> deleteObject(String id) async {
-    await objectDBPref.delete(id);
-  }
-
-  @override
-  List<Map<String, dynamic>> getObjectByObjectIds(List<String> ids) {
+  List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids) {
     List<Map<String, dynamic>> allObjects = [];
     for (String id in ids) {
-      final Map<String, dynamic> object = objectDBPref.read(id) ?? {};
+      final Map<String, dynamic> object = panelDBPref.read(id) ?? {};
       allObjects.add(object);
     }
     return allObjects;
+  }
+
+  @override
+  Map<String, dynamic> getPanelById(String id) {
+    final Map<String, dynamic>? panel = panelDBPref.read(id);
+    if (panel != null) {
+      return panel;
+    } else {
+      throw LocalDBException('The panel with ID: $id could not be found.');
+    }
   }
 }

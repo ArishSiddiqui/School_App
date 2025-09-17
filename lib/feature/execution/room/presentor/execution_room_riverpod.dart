@@ -1,100 +1,173 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_compress/video_compress.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
-// import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
-import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
-import '../../wall/presentor/execution_wall_repository.dart';
 import 'execution_room_repository.dart';
 import 'execution_room_state.dart';
 
 class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
   final ExecutionRoomRepository repository;
-  final ExecutionWallRepository wallRepository;
   final ImageVideoPicker picker;
-  ExecutionRoomStateNotifier({
-    required this.repository,
-    required this.wallRepository,
-    required this.picker,
-  }) : super(const ExecutionRoomState());
+  ExecutionRoomStateNotifier({required this.repository, required this.picker})
+    : super(const ExecutionRoomState());
 
   Subscription? _subscription;
 
   void goToRoomDetailPage({required Map<String, dynamic> roomData}) async {
-    Head.to(AppPages.preRecceRoomDetail, arguments: roomData);
+    Head.to(AppPages.executionRoomDetail, arguments: roomData);
   }
 
   void goToWallPage({
     required Map<String, dynamic> roomData,
     required Map<String, dynamic> wallData,
   }) async {
-    if (roomData["roomvideo"] == null || roomData["roomvideo"].isEmpty) {
+    if (state.preVideoPath.isEmpty) {
       showCustomSnackBar(
-        message: "Please upload the room video before proceeding.",
+        message: "Please upload the Pre Room video before proceeding.",
       );
       return;
     }
     Head.to(
-      AppPages.preRecceWall,
+      AppPages.executionWall,
       arguments: PreRecceWallPageData(roomData: roomData, wallData: wallData),
     );
-  }
-
-  void updateVideoAndThumbnailPath({
-    required String thumbnailPath,
-    required String videoPath,
-  }) {
-    state = state.copywith(thumbnailPath: thumbnailPath, videoPath: videoPath);
   }
 
   void viewVideo({required String path}) {
     Head.to(AppPages.videoPlayer, arguments: VideoImageViewerData(path: path));
   }
 
-  Future<void> pickVideo(Map<String, dynamic> roomData) async {
-    state = state.copywith(uploadingVideo: true);
+  Future<void> pickPreVideo(String id) async {
+    state = state.copywith(uploadingPreVideo: true);
     try {
       _subscription = VideoCompress.compressProgress$.subscribe((progress) {
-        state = state.copywith(compressionProgress: progress);
+        state = state.copywith(preCompressionProgress: progress);
       });
       final videoPath = await picker.pickAndSaveVideo();
       if (videoPath != null) {
         final List<String> vPaths = videoPath.split(",");
-        final String id = roomData["mobileroomcode"];
-        if (state.videoPath.isNotEmpty) {
-          final File video = File(state.videoPath);
+        if (state.preVideoPath.isNotEmpty) {
+          final File video = File(state.preVideoPath);
           if (await video.exists()) {
             await video.delete();
           }
         }
-        if (state.thumbnailPath.isNotEmpty) {
-          final File thumbnail = File(state.thumbnailPath);
+        if (state.preThumbnailPath.isNotEmpty) {
+          final File thumbnail = File(state.preThumbnailPath);
           if (await thumbnail.exists()) {
             await thumbnail.delete();
           }
         }
-        roomData["roomvideo"] = vPaths[0];
-        roomData["roomvideoThumbnail"] = vPaths[1];
-        // final Map<String, dynamic> room = roomData;
-        // await storeRoom(id: id, room: room, addingVideo: true);
-        state = state.copywith(videoPath: vPaths[0], thumbnailPath: vPaths[1]);
-        // getRoomsBySchoolID(room["schoolID"]);
+        final Map<String, dynamic> preVideoData = {
+          "preRoomVideo": {
+            "videoPath": vPaths[0],
+            "thumbnailPath": vPaths[1],
+            "uploadedAt": "",
+            "serverUrl": "",
+          },
+        };
+        await _updateRoom(id: id, room: preVideoData);
+        getRoomByRoomID(id);
       }
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     } finally {
       _subscription?.unsubscribe();
       _subscription = null;
-      state = state.copywith(uploadingVideo: false);
+      state = state.copywith(uploadingPreVideo: false);
     }
+  }
+
+  Future<void> pickPostVideo(String id) async {
+    state = state.copywith(uploadingPostVideo: true);
+    final bool isDataMissing = state.walls.any(
+      (w) => (w["isCompleted"] ?? false) == false,
+    );
+    final Map<String, dynamic> missingWall = state.walls.firstWhere(
+      (w) => (w["isCompleted"] ?? false) == false,
+      orElse: () => <String, dynamic>{},
+    );
+    if (isDataMissing) {
+      showCustomSnackBar(
+        message:
+            "Please upload ${missingWall["direction"] ?? "all"} wall details before proceeding.",
+      );
+      state = state.copywith(uploadingPostVideo: false);
+      return;
+    }
+    try {
+      _subscription = VideoCompress.compressProgress$.subscribe((progress) {
+        state = state.copywith(postCompressionProgress: progress);
+      });
+      final videoPath = await picker.pickAndSaveVideo();
+      if (videoPath != null) {
+        final List<String> vPaths = videoPath.split(",");
+        if (state.postVideoPath.isNotEmpty) {
+          final File video = File(state.postVideoPath);
+          if (await video.exists()) {
+            await video.delete();
+          }
+        }
+        if (state.postThumbnailPath.isNotEmpty) {
+          final File thumbnail = File(state.postThumbnailPath);
+          if (await thumbnail.exists()) {
+            await thumbnail.delete();
+          }
+        }
+        final Map<String, dynamic> postVideoData = {
+          "postRoomVideo": {
+            "videoPath": vPaths[0],
+            "thumbnailPath": vPaths[1],
+            "uploadedAt": "",
+            "serverUrl": "",
+          },
+        };
+        await _updateRoom(id: id, room: postVideoData);
+        getRoomByRoomID(id);
+      }
+    } catch (e) {
+      showCustomSnackBar(message: e.toString());
+    } finally {
+      _subscription?.unsubscribe();
+      _subscription = null;
+      state = state.copywith(uploadingPostVideo: false);
+    }
+  }
+
+  void getRoomByRoomID(String id) {
+    state = state.copywith(status: ApiStatus.loading);
+    final localResult = repository.getLocalRoomByRoomId(id);
+    localResult.fold(
+      (failure) {
+        state = state.copywith(status: ApiStatus.error);
+        showCustomSnackBar(message: failure.message ?? 'An error occurred');
+      },
+      (apiData) {
+        // CustomLogger.pP(apiData, message: "successData");
+        _getWalls(apiData["wallIDs"] as List<String>);
+        final String preVideoPath = apiData["preRoomVideo"]?["videoPath"] ?? "";
+        final String preThumbnailPath =
+            apiData["preRoomVideo"]?["thumbnailPath"] ?? "";
+        final String postVideoPath =
+            apiData["postRoomVideo"]?["videoPath"] ?? "";
+        final String postThumbnailPath =
+            apiData["postRoomVideo"]?["thumbnailPath"] ?? "";
+        state = state.copywith(
+          preVideoPath: preVideoPath,
+          preThumbnailPath: preThumbnailPath,
+          postVideoPath: postVideoPath,
+          postThumbnailPath: postThumbnailPath,
+          status: ApiStatus.success,
+        );
+      },
+    );
   }
 
   void getRoomsByRoomIDs(List<String> ids) {
@@ -111,7 +184,7 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
     );
   }
 
-  void getWalls(List<String> ids) {
+  void _getWalls(List<String> ids) {
     final storeResult = repository.getLocalWallsByWallIds(ids);
     storeResult.fold(
       (failure) {
@@ -125,11 +198,9 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
     );
   }
 
-  Future<void> updateRoom({
+  Future<void> _updateRoom({
     required String id,
     required Map<String, dynamic> room,
-    bool isUpdating = false,
-    bool addingVideo = false,
     String? successMessage,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
@@ -143,13 +214,8 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
       },
       (_) {
         state = state.copywith(status: ApiStatus.success);
-        if (!addingVideo) {
-          Head.back();
-        }
         showCustomSnackBar(
-          message: addingVideo
-              ? successMessage ?? "Room updated – video added successfully."
-              : "Room has been ${isUpdating ? "updated" : "added"} successfully.",
+          message: successMessage ?? "Room updated successfully.",
         );
       },
     );

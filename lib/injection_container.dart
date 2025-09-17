@@ -30,6 +30,14 @@ import 'feature/execution/project/data/project_local_data_source.dart';
 import 'feature/execution/project/data/project_repository_impl.dart';
 import 'feature/execution/project/presentor/execution_project_repository.dart';
 import 'feature/execution/project/presentor/execution_project_riverpod.dart';
+import 'feature/execution/room/data/execution_room_local_data_source.dart';
+import 'feature/execution/room/data/execution_room_repository_impl.dart';
+import 'feature/execution/room/presentor/execution_room_repository.dart';
+import 'feature/execution/room/presentor/execution_room_riverpod.dart';
+import 'feature/execution/wall/data/execution_wall_local_data_source.dart';
+import 'feature/execution/wall/data/execution_wall_repository_impl.dart';
+import 'feature/execution/wall/presentor/execution_wall_repository.dart';
+import 'feature/execution/wall/presentor/execution_wall_riverpod.dart';
 import 'feature/home/data/home_data_source.dart';
 import 'feature/home/data/home_local_data_source.dart';
 import 'feature/home/data/home_repository_impl.dart';
@@ -80,6 +88,12 @@ Future<void> init() async {
   sl.registerFactory(
     () => ExecutionProjectStateNotifier(repository: sl(), picker: sl()),
   );
+  sl.registerFactory(
+    () => ExecutionRoomStateNotifier(repository: sl(), picker: sl()),
+  );
+  sl.registerFactory(
+    () => ExecutionWallStateNotifier(repository: sl(), picker: sl()),
+  );
 
   // Repository
   sl.registerLazySingleton<SignUpRepository>(
@@ -121,6 +135,14 @@ Future<void> init() async {
   sl.registerLazySingleton<ExecutionProjectRepository>(
     () =>
         ExecutionProjectRepositoryImpl(localDataSource: sl(), dataSource: sl()),
+  );
+
+  sl.registerLazySingleton<ExecutionRoomRepository>(
+    () => ExecutionRoomRepositoryImpl(localDataSource: sl()),
+  );
+
+  sl.registerLazySingleton<ExecutionWallRepository>(
+    () => ExecutionWallRepositoryImpl(localDataSource: sl()),
   );
 
   // Data Source
@@ -165,6 +187,18 @@ Future<void> init() async {
       planDBPref: sl(instanceName: executionPlanBox),
       projectDBPref: sl(instanceName: executionProjectBox),
       panelDBPref: sl(instanceName: executionPanelBox),
+      roomDBPref: sl(instanceName: executionRoomBox),
+      wallDBPref: sl(instanceName: executionWallBox),
+    ),
+  );
+  sl.registerLazySingleton<ExecutionWallLocalDataSource>(
+    () => ExecutionWallLocalDataSourceImpl(
+      panelDBPref: sl(instanceName: executionPanelBox),
+      wallDBPref: sl(instanceName: executionWallBox),
+    ),
+  );
+  sl.registerLazySingleton<ExecutionRoomLocalDataSource>(
+    () => ExecutionRoomLocalDataSourceImpl(
       roomDBPref: sl(instanceName: executionRoomBox),
       wallDBPref: sl(instanceName: executionWallBox),
     ),

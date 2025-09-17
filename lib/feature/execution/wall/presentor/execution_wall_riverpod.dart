@@ -1,13 +1,10 @@
 import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -20,7 +17,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
   ExecutionWallStateNotifier({required this.repository, required this.picker})
     : super(const ExecutionWallState());
 
-  Future<void> getWallData({required String wallID}) async {
+  void getWallData({required String wallID}) {
     state = state.copywith(status: ApiStatus.loading);
     final localResult = repository.getLocalWallById(wallID);
     localResult.fold(
@@ -29,42 +26,33 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         showCustomSnackBar(message: failure.message ?? 'An error occurred');
       },
       (data) {
-        updateIsExecutable(data["wallExecution"] as bool);
-        calculateArea(
-          height: data["wallHeight"]?.toString() ?? "",
-          width: data["wallWidth"]?.toString() ?? "",
-        );
+        CustomLogger.pP(data);
         final List<Map<String, dynamic>> wallImages =
-            (data["wallPhoto"] as List)
+            ((data["wallPhoto"] ?? []) as List)
                 .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
                 .toList();
-        getObjectsByIds(List<String>.from(data["objectIDs"]));
+        _getPanelsByIds(List<String>.from(data["panelIDs"]));
         state = state.copywith(
           status: ApiStatus.success,
           wallImages: wallImages,
-          height: data["wallHeight"],
-          width: data["wallWidth"],
         );
       },
     );
   }
 
-  Future<void> updateWallData({
+  Future<void> _updateWallData({
     required String id,
     required Map<String, dynamic> wall,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
-    final localResult = await repository.updateLocalWallById(
-      id: id,
-      wall: wall,
-    );
+    final localResult = await repository.updateWallLocally(id: id, wall: wall);
     await localResult.fold(
       (failure) {
         state = state.copywith(status: ApiStatus.error);
         showCustomSnackBar(message: failure.message ?? 'An error occurred');
       },
       (apiData) async {
-        await getWallData(wallID: id);
+        getWallData(wallID: id);
         state = state.copywith(status: ApiStatus.success);
         showCustomSnackBar(
           message: 'Wall details have been successfully updated.',
@@ -73,163 +61,14 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     );
   }
 
-  Future<String?> _saveAIImage({required GlobalKey widgetKey}) async {
-    try {
-      // Find the RenderRepaintBoundary
-      RenderRepaintBoundary boundary =
-          widgetKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      // Convert to image
-      ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-      ByteData? byteData = await image.toByteData(
-        format: ui.ImageByteFormat.png,
-      );
-      Uint8List pngBytes = byteData!.buffer.asUint8List();
-      // Save file
-      String? imgPath = await picker.saveAIImage(
-        bytes: pngBytes,
-        dimensions: "${state.height.toString()}x${state.width.toString()}",
-      );
-      return imgPath;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  Future<String?> _createDXFFile() async {
-    // DXF Header
-    StringBuffer dxf = StringBuffer();
-    dxf.writeln("0");
-    dxf.writeln("SECTION");
-    dxf.writeln("2");
-    dxf.writeln("HEADER");
-    dxf.writeln("9");
-    dxf.writeln("\$ACADVER");
-    dxf.writeln("1");
-    dxf.writeln("AC1009"); // DXF version
-    dxf.writeln("0");
-    dxf.writeln("ENDSEC");
-
-    // Begin Entities Section
-    dxf.writeln("0");
-    dxf.writeln("SECTION");
-    dxf.writeln("2");
-    dxf.writeln("ENTITIES");
-
-    // Draw Outer Wall Rectangle
-    dxf.writeln(_drawRectangle(0, 0, state.width ?? 0.0, state.height ?? 0.0));
-
-    // Draw Objects inside
-    for (var obj in state.objects) {
-      double x = obj["left"];
-      double y = obj["bottom"];
-      double objWidth = obj["Width"];
-      double objHeight = obj["height"];
-
-      dxf.writeln(_drawRectangle(x, y, objWidth, objHeight));
-    }
-
-    // End Entities Section
-    dxf.writeln("0");
-    dxf.writeln("ENDSEC");
-    dxf.writeln("0");
-    dxf.writeln("EOF");
-
-    final String? path = await picker.createAndSaveDXF(content: dxf.toString());
-    return path;
-  }
-
-  /// Function to draw rectangle in DXF format
-  String _drawRectangle(double x, double y, double width, double height) {
-    StringBuffer rect = StringBuffer();
-
-    rect.writeln("0");
-    rect.writeln("LWPOLYLINE");
-    rect.writeln("8"); // Layer name
-    rect.writeln("0"); // Default layer
-    rect.writeln("90");
-    rect.writeln("4"); // 4 vertices
-    rect.writeln("70");
-    rect.writeln("1"); // Closed polyline
-
-    // Points (x, y)
-    rect.writeln("10");
-    rect.writeln(x);
-    rect.writeln("20");
-    rect.writeln(y);
-
-    rect.writeln("10");
-    rect.writeln(x + width);
-    rect.writeln("20");
-    rect.writeln(y);
-
-    rect.writeln("10");
-    rect.writeln(x + width);
-    rect.writeln("20");
-    rect.writeln(y + height);
-
-    rect.writeln("10");
-    rect.writeln(x);
-    rect.writeln("20");
-    rect.writeln(y + height);
-
-    return rect.toString();
-  }
-
-  Future<void> updateAdditionalWallData({
-    required GlobalKey widgetKey,
-    required Map<String, dynamic> wallData,
-  }) async {
-    state = state.copywith(status: ApiStatus.loading);
-    if (wallData["wallMeasurementphoto"]["imagePath"] != null ||
-        wallData["wallMeasurementphoto"]["imagePath"].isNotEmpty) {
-      final File img = File(wallData["wallMeasurementphoto"]["imagePath"]);
-      if (await img.exists()) {
-        await img.delete();
-      }
-    }
-    if (wallData["wallDXFFile"]["filePath"] != null ||
-        wallData["wallDXFFile"]["filePath"].isNotEmpty) {
-      final File dxf = File(wallData["wallDXFFile"]["filePath"]);
-      if (await dxf.exists()) {
-        await dxf.delete();
-      }
-    }
-    final String? aiImagePath = await _saveAIImage(widgetKey: widgetKey);
-    final String? dxfPath = await _createDXFFile();
-    if (aiImagePath != null) {
-      wallData["wallMeasurementphoto"] = {
-        "imagePath": aiImagePath,
-        "uploadedAt": "",
-        "serverUrl": "",
-        "isAIImage": true,
-      };
-    } else {
-      showCustomSnackBar(
-        message: 'Failed to create and save the wall AI image.',
-      );
-    }
-    if (dxfPath != null) {
-      wallData["wallDXFFile"] = {
-        "filePath": dxfPath,
-        "uploadedAt": "",
-        "serverUrl": "",
-      };
-    } else {
-      showCustomSnackBar(message: 'Failed to create and save the DXF file.');
-    }
-    wallData["isCompleted"] = aiImagePath != null && dxfPath != null;
-    await updateWallData(id: wallData["mobilewallcode"], wall: wallData);
-    state = state.copywith(status: ApiStatus.initial);
-  }
-
-  Future<void> addObject({
+  Future<void> updatePanel({
     required String id,
-    required Map<String, dynamic> object,
+    required Map<String, dynamic> panel,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
-    final storeResult = await repository.storeObjectLocally(
+    final storeResult = await repository.updatePanelLocally(
       id: id,
-      object: object,
+      panel: panel,
     );
     storeResult.fold(
       (failure) {
@@ -244,35 +83,8 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     );
   }
 
-  Future<void> deleteObject({
-    required Map<String, dynamic> object,
-    required Map<String, dynamic> wallData,
-  }) async {
-    state = state.copywith(status: ApiStatus.loading);
-    final storeResult = await repository.deleteLocalObject(
-      object["mobileobstaclecode"],
-    );
-    await storeResult.fold(
-      (failure) {
-        showCustomSnackBar(
-          message:
-              failure.message ??
-              'Failed to delete object with ID : ${object["mobileobstaclecode"]}',
-        );
-        state = state.copywith(status: ApiStatus.error);
-      },
-      (_) async {
-        List<String> objectIds = wallData["objectIDs"];
-        objectIds.remove(object["mobileobstaclecode"]);
-        wallData["objectIDs"] = objectIds;
-        await updateWallData(id: wallData["mobilewallcode"], wall: wallData);
-        state = state.copywith(status: ApiStatus.success);
-      },
-    );
-  }
-
-  void getObjectsByIds(List<String> ids) {
-    final storeResult = repository.getLocalObjectsByObjectIds(ids);
+  void _getPanelsByIds(List<String> ids) {
+    final storeResult = repository.getLocalPanelsByPanelIds(ids);
     storeResult.fold(
       (failure) {
         showCustomSnackBar(
@@ -280,27 +92,13 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         );
       },
       (data) {
-        state = state.copywith(objects: data);
+        CustomLogger.pP(data, message: "Panels");
+        state = state.copywith(panels: data);
       },
     );
   }
 
-  void calculateArea({String? height, String? width}) {
-    if (height == null || width == null || height.isEmpty || width.isEmpty) {
-      state = state.copywith(area: 0.0);
-      return;
-    }
-    final double dHeight = double.parse(height);
-    final double dWidth = double.parse(width);
-    final double area = (dHeight * dWidth) / 144;
-    state = state.copywith(area: area, height: dHeight, width: dWidth);
-  }
-
-  void updateIsExecutable(bool? value) {
-    state = state.copywith(isExecutable: value);
-  }
-
-  Future<void> pickImage() async {
+  Future<void> pickWallImage(String wallID) async {
     try {
       final String? imagePath = await picker.pickAndSaveImage();
       if (imagePath != null) {
@@ -313,14 +111,15 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
           state.wallImages,
         );
         images.add(imageData);
-        state = state.copywith(wallImages: images);
+        final Map<String, dynamic> wallData = {"wallPhoto": images};
+        _updateWallData(id: wallID, wall: wallData);
       }
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     }
   }
 
-  Future<String?> pickObjectImage() async {
+  Future<String?> pickPanelImage() async {
     try {
       final String? imagePath = await picker.pickAndSaveImage();
       return imagePath;
@@ -330,7 +129,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     }
   }
 
-  Future<void> deleteImage(int index) async {
+  Future<void> deleteWallImage({required String id, required int index}) async {
     try {
       List<Map<String, dynamic>> images = List<Map<String, dynamic>>.from(
         state.wallImages,
@@ -340,13 +139,14 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         await file.delete();
       }
       images.removeAt(index);
-      state = state.copywith(wallImages: images);
+      final Map<String, dynamic> wallData = {"wallPhoto": images};
+      _updateWallData(id: id, wall: wallData);
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     }
   }
 
-  Future<void> deleteObjectImage(String path) async {
+  Future<void> deletePanelImage(String path) async {
     try {
       final File file = File(path);
       if (await file.exists()) {
@@ -357,24 +157,31 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     }
   }
 
-  void goToAddObjectPage({
+  Future<void> goToAddObjectPage({
     required Map<String, dynamic> wallData,
+    required Map<String, dynamic> panelData,
     required bool isSynced,
-  }) {
-    final double? area = state.area;
-    if (area == null || area <= 0.0) {
+  }) async {
+    if (state.wallImages.length < 2) {
       showCustomSnackBar(
-        message: 'Please enter a valid height and width for the wall.',
+        message: "Please upload 2 wall images before continuing.",
       );
       return;
     }
-    Head.to(
-      AppPages.addWallObject,
-      arguments: PreRecceAddObjectPageData(
-        wallData: wallData,
-        isSynced: isSynced,
-      ),
-    );
+    final code = await Head.to(AppPages.qrScanner);
+    if (code.toString() == panelData["panelCode"]) {
+      Head.to(
+        AppPages.executionPanel,
+        arguments: PreRecceAddObjectPageData(
+          wallData: wallData,
+          isSynced: isSynced,
+        ),
+      );
+    } else {
+      showCustomSnackBar(
+        message: "Barcode mismatch — the scanned code doesn't match.",
+      );
+    }
   }
 
   void goToImageViewerPage(String imgPath) {

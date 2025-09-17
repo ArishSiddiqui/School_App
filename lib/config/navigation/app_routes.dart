@@ -134,11 +134,20 @@ class AppRoutes {
       ),
       AppPages.executionRoomDetail => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => const ExecutionRoomDetailPage(),
+        builder: (BuildContext context) => ExecutionRoomDetailPage(
+          roomData: settings.arguments as Map<String, dynamic>,
+        ),
       ),
       AppPages.executionWall => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => const ExecutionWallPage(),
+        builder: (BuildContext context) {
+          final PreRecceWallPageData data =
+              settings.arguments as PreRecceWallPageData;
+          return ExecutionWallPage(
+            roomData: data.roomData,
+            wallData: data.wallData,
+          );
+        },
       ),
       AppPages.qrScanner => MaterialPageRoute(
         settings: settings,
