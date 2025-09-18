@@ -128,7 +128,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         children: [
                           Checkbox(
                             materialTapTargetSize:
-                            MaterialTapTargetSize.shrinkWrap,
+                                MaterialTapTargetSize.shrinkWrap,
                             visualDensity: VisualDensity.compact,
                             side: const BorderSide(
                               color: ColorsConst.violet,
@@ -139,14 +139,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             ),
                             value: state.rememberMe,
                             onChanged: notifier.updateRememberMe,
-                            fillColor: MaterialStateProperty.resolveWith<Color?>(
-                                  (Set<MaterialState> status) {
-                                if (status.contains(MaterialState.selected)) {
-                                  return ColorsConst.violet;
-                                }
-                                return null;
-                              },
-                            ),
+                            fillColor: WidgetStateProperty.resolveWith<Color?>((
+                              Set<WidgetState> status,
+                            ) {
+                              if (status.contains(WidgetState.selected)) {
+                                return ColorsConst.violet;
+                              }
+                              return null;
+                            }),
                           ),
                           const Expanded(
                             child: Text(

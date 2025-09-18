@@ -1,5 +1,4 @@
 import 'package:can_image/core/custom/custom_button.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -54,9 +53,6 @@ class ValidationErrorDialog extends StatelessWidget {
               return InkWell(
                 onTap: hasGesture
                     ? () async {
-                        final deviceInfo = DeviceInfoPlugin();
-                        final androidInfo = await deviceInfo.androidInfo;
-                        final int androidSdk = androidInfo.version.sdkInt;
                         print("tapped");
                         Head.back();
                         if (errors[index] ==
@@ -64,7 +60,7 @@ class ValidationErrorDialog extends StatelessWidget {
                           await Permission.location.request();
                         } else if (errors[index] ==
                             AppChecks.storagePermissionDisabled) {
-                          androidSdk < 33
+                          AppConst.androidSDK <= 29
                               ? await Permission.storage.request()
                               : await Permission.manageExternalStorage
                                     .request();

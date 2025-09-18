@@ -1,33 +1,32 @@
 {
-    "wallID": "",
-    "objectType": {
-        "id": "",
-        "name": "",
-        "key": null,
-        "isActive": false,
-        "userId": null,
-        "roleId": null,
-        "isActiveFilter": null,
-        "searchText": null,
-        "sortColumn": null,
-        "sortOrder": null,
-        "pageSize": null,
-        "offset": null,
-        "isDeleted": null
-    },
-    "objectName": "",
-    "height": 0.0,
-    "Width": 0.0,
-    "areaSqft": 0.0,
-    "obstacleimage": {
-        "imagePath": "",
-        "uploadedAt": "",
-        "serverUrl": ""
-    },
-    "top": 0.0,
-    "bottom": 0.0,
-    "left": 0.0,
-    "right": 0.0,
-    "mobileobstaclecode": "",
-    "isCompleted": false
+    "panelId": 1,
+    "panelName": "Vasai-Vidya Kendra-Class Room-4C-Back-Panel1",
+    "panelCode": "1-Vasai-Vidya Kendra-Class Room-4C-Back-Panel1",
+    "wallId": 1,
+    "wireLength": "",
+    "remark": [
+        {
+            "id": "16",
+            "name": "Wall Dampness",
+            "key": null,
+            "isActive": false,
+            "userId": null,
+            "roleId": null,
+            "isActiveFilter": null,
+            "searchText": null,
+            "sortColumn": null,
+            "sortOrder": null,
+            "pageSize": null,
+            "offset": null,
+            "isDeleted": null
+        }
+    ],
+    "panelImages": [
+        {
+            "imagePath": "",
+            "uploadedAt": "",
+            "serverUrl": ""
+        }
+    ],
+    "isCompleted": true
 }

@@ -21,7 +21,7 @@ class _SelectWallConditionDialogState extends State<SelectWallConditionDialog> {
   void initState() {
     super.initState();
     setState(() {
-      _selectedItems = widget.selectedItems;
+      _selectedItems = List<Map<String, dynamic>>.from(widget.selectedItems);
     });
   }
 

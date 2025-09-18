@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:video_compress/video_compress.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
@@ -16,6 +17,8 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
   final ImageVideoPicker picker;
   ExecutionWallStateNotifier({required this.repository, required this.picker})
     : super(const ExecutionWallState());
+
+  Subscription? _subscription;
 
   void getWallData({required String wallID}) {
     state = state.copywith(status: ApiStatus.loading);
@@ -63,12 +66,26 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
 
   Future<void> updatePanel({
     required String id,
-    required Map<String, dynamic> panel,
+    required String wireLength,
+    required String wallID,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
+    if (state.panelImages.length < 2) {
+      showCustomSnackBar(
+        message: "Please upload at least 2 panel images to continue.",
+      );
+      state = state.copywith(status: ApiStatus.initial);
+      return;
+    }
+    final Map<String, dynamic> panelAdditionalData = {
+      "wireLength": wireLength,
+      "remark": state.selectedConditions,
+      "panelImages": state.panelImages,
+      "isCompleted": true,
+    };
     final storeResult = await repository.updatePanelLocally(
       id: id,
-      panel: panel,
+      panel: panelAdditionalData,
     );
     storeResult.fold(
       (failure) {
@@ -78,7 +95,11 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         state = state.copywith(status: ApiStatus.error);
       },
       (_) {
+        showCustomSnackBar(
+          message: "Panel details have been updated successfully.",
+        );
         state = state.copywith(status: ApiStatus.success);
+        getWallData(wallID: wallID);
       },
     );
   }
@@ -98,7 +119,16 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     );
   }
 
-  Future<void> pickWallImage(String wallID) async {
+  Future<void> pickWallImage({
+    required String wallID,
+    required bool isMonitoringRequired,
+  }) async {
+    if (state.panels.any((p) => (p["isCompleted"] ?? false) == false)) {
+      showCustomSnackBar(
+        message: "Please complete all panel details before continuing.",
+      );
+      return;
+    }
     try {
       final String? imagePath = await picker.pickAndSaveImage();
       if (imagePath != null) {
@@ -111,21 +141,84 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
           state.wallImages,
         );
         images.add(imageData);
-        final Map<String, dynamic> wallData = {"wallPhoto": images};
-        _updateWallData(id: wallID, wall: wallData);
+        final bool isCompleted = isMonitoringRequired
+            ? state.videoPath.isNotEmpty && state.wallImages.length >= 2
+            : state.wallImages.length >= 2;
+        final Map<String, dynamic> wallData = {
+          "wallPhoto": images,
+          "isCompleted": isCompleted,
+        };
+        await _updateWallData(id: wallID, wall: wallData);
       }
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     }
   }
 
-  Future<String?> pickPanelImage() async {
+  Future<void> pickVideo({
+    required String id,
+    required bool isMonitoringRequired,
+  }) async {
+    state = state.copywith(uploadingVideo: true);
     try {
-      final String? imagePath = await picker.pickAndSaveImage();
-      return imagePath;
+      _subscription = VideoCompress.compressProgress$.subscribe((progress) {
+        state = state.copywith(compressionProgress: progress);
+      });
+      final videoPath = await picker.pickAndSaveVideo(isLargeVideo: true);
+      if (videoPath != null) {
+        final List<String> vPaths = videoPath.split(",");
+        if (state.videoPath.isNotEmpty) {
+          final File video = File(state.videoPath);
+          if (await video.exists()) {
+            await video.delete();
+          }
+        }
+        if (state.thumbnailPath.isNotEmpty) {
+          final File thumbnail = File(state.thumbnailPath);
+          if (await thumbnail.exists()) {
+            await thumbnail.delete();
+          }
+        }
+        final bool isCompleted = isMonitoringRequired
+            ? state.videoPath.isNotEmpty && state.wallImages.length >= 2
+            : state.wallImages.length >= 2;
+        final Map<String, dynamic> videoData = {
+          "monitoringVideo": {
+            "videoPath": vPaths[0],
+            "thumbnailPath": vPaths[1],
+            "uploadedAt": "",
+            "serverUrl": "",
+          },
+          "isCompleted": isCompleted,
+        };
+        await _updateWallData(id: id, wall: videoData);
+      }
     } catch (e) {
       showCustomSnackBar(message: e.toString());
-      return null;
+    } finally {
+      _subscription?.unsubscribe();
+      _subscription = null;
+      state = state.copywith(uploadingVideo: false);
+    }
+  }
+
+  Future<void> pickPanelImage() async {
+    try {
+      final String? imagePath = await picker.pickAndSaveImage();
+      if (imagePath != null) {
+        final Map<String, dynamic> imageData = {
+          "imagePath": imagePath,
+          "uploadedAt": "",
+          "serverUrl": "",
+        };
+        List<Map<String, dynamic>> images = List<Map<String, dynamic>>.from(
+          state.panelImages,
+        );
+        images.add(imageData);
+        updatePanelImages(images);
+      }
+    } catch (e) {
+      showCustomSnackBar(message: e.toString());
     }
   }
 
@@ -146,38 +239,46 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     }
   }
 
-  Future<void> deletePanelImage(String path) async {
+  Future<void> deletePanelImage({required int index}) async {
     try {
-      final File file = File(path);
+      List<Map<String, dynamic>> images = List<Map<String, dynamic>>.from(
+        state.panelImages,
+      );
+      final File file = File(images[index]["imagePath"]);
       if (await file.exists()) {
         await file.delete();
       }
+      images.removeAt(index);
+      updatePanelImages(images);
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     }
   }
 
-  Future<void> goToAddObjectPage({
+  void updateSelectedCondition(List<Map<String, dynamic>> conditions) {
+    state = state.copywith(selectedConditions: conditions);
+  }
+
+  void updatePanelImages(List<Map<String, dynamic>> images) {
+    state = state.copywith(panelImages: images);
+  }
+
+  Future<void> goToPanelPage({
     required Map<String, dynamic> wallData,
     required Map<String, dynamic> panelData,
     required bool isSynced,
   }) async {
-    if (state.wallImages.length < 2) {
-      showCustomSnackBar(
-        message: "Please upload 2 wall images before continuing.",
-      );
-      return;
-    }
     final code = await Head.to(AppPages.qrScanner);
     if (code.toString() == panelData["panelCode"]) {
       Head.to(
         AppPages.executionPanel,
-        arguments: PreRecceAddObjectPageData(
+        arguments: ExecutionPanelPageData(
           wallData: wallData,
+          panelData: panelData,
           isSynced: isSynced,
         ),
       );
-    } else {
+    } else if (code != null) {
       showCustomSnackBar(
         message: "Barcode mismatch — the scanned code doesn't match.",
       );
@@ -187,7 +288,14 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
   void goToImageViewerPage(String imgPath) {
     Head.to(
       AppPages.imageViewer,
-      arguments: VideoImageViewerData(path: imgPath, isNetwork: false),
+      arguments: VideoImageViewerData(path: imgPath),
+    );
+  }
+
+  void goToVideoViewerPage(String filePath) {
+    Head.to(
+      AppPages.videoPlayer,
+      arguments: VideoImageViewerData(path: filePath),
     );
   }
 }

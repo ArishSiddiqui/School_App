@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:can_image/core/extensions/custom_extensions.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -17,16 +16,13 @@ class ImageVideoPicker {
   final ImagePicker _imagePicker = ImagePicker();
   // Check for the Storage permission is given or not.
   Future<bool> _requestStoragePermission() async {
-    final deviceInfo = DeviceInfoPlugin();
-    final androidInfo = await deviceInfo.androidInfo;
-    final int androidSdk = androidInfo.version.sdkInt;
-    final bool isPermissionGranted = androidSdk < 33
+    final bool isPermissionGranted = AppConst.androidSDK <= 29
         ? await Permission.storage.isGranted
         : await Permission.manageExternalStorage.isGranted;
     if (isPermissionGranted) {
       return true;
     } else {
-      var status = androidSdk < 33
+      var status = AppConst.androidSDK <= 29
           ? await Permission.storage.request()
           : await Permission.manageExternalStorage.request();
       return status.isGranted;

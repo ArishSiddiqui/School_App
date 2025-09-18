@@ -63,17 +63,17 @@ class ExecutionWallRepositoryImpl implements ExecutionWallRepository {
     }
   }
 
-  @override
-  Either<Failure, Map<String, dynamic>> getLocalPanelById(String id) {
-    try {
-      final response = localDataSource.getPanelById(id);
-      return Right(response);
-    } on LocalDBException catch (e) {
-      return Left(
-        LocalDBFailure(e.message ?? "Failed to get wall from Local DB"),
-      );
-    } catch (e) {
-      return Left(LocalDBFailure(e.toString()));
-    }
-  }
+  // @override
+  // Either<Failure, Map<String, dynamic>> getLocalPanelById(String id) {
+  //   try {
+  //     final response = localDataSource.getPanelById(id);
+  //     return Right(response);
+  //   } on LocalDBException catch (e) {
+  //     return Left(
+  //       LocalDBFailure(e.message ?? "Failed to get wall from Local DB"),
+  //     );
+  //   } catch (e) {
+  //     return Left(LocalDBFailure(e.toString()));
+  //   }
+  // }
 }

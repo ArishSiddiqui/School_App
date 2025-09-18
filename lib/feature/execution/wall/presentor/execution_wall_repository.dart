@@ -3,7 +3,7 @@ import '../../../../core/error/failure.dart';
 
 abstract class ExecutionWallRepository {
   Either<Failure, Map<String, dynamic>> getLocalWallById(String id);
-  Either<Failure, Map<String, dynamic>> getLocalPanelById(String id);
+  // Either<Failure, Map<String, dynamic>> getLocalPanelById(String id);
   Future<Either<Failure, void>> updateWallLocally({
     required String id,
     required Map<String, dynamic> wall,

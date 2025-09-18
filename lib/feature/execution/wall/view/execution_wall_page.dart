@@ -42,13 +42,16 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
   }
 
   @override
-  void dispose() {
-    super.dispose();
+  void deactivate() {
+    super.deactivate();
+    ref.invalidate(executionWallProvider);
   }
 
   @override
   Widget build(BuildContext context) {
     final bool isSynced = widget.roomData["isSynced"] ?? false;
+    final bool isMonitoringRequired =
+        widget.wallData["wallMonitoring"] ?? false;
     final state = ref.watch(executionWallProvider);
     final notifier = ref.read(executionWallProvider.notifier);
     return Scaffold(
@@ -116,143 +119,148 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                       ),
                     ),
                     const SizedBox(height: 16.0),
-                    QuestionText(
-                      text: "Wall Monitoring",
-                      sndWidget: SvgPicture.asset(AssetIcons.video),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16.0),
-                      child: AspectRatio(
-                        aspectRatio: 16 / 9,
-                        child: GestureDetector(
-                          // onTap:
-                          //     widget.roomData["roomvideo"] != null &&
-                          //         widget.roomData["roomvideo"].isNotEmpty
-                          //     ? () => notifier.viewVideo(
-                          //         path: widget.roomData["roomvideo"],
-                          //       )
-                          //     : state.uploadingVideo
-                          //     ? null
-                          //     : () => notifier.pickVideo(widget.roomData),
-                          child: DottedBorder(
-                            radius: const Radius.circular(10.0),
-                            borderType: BorderType.RRect,
-                            strokeWidth: 0.5,
-                            color: ColorsConst.purple,
-                            dashPattern: const [8, 2],
-                            child: Container(
-                              padding: EdgeInsets.all(
-                                // state.thumbnailPath.isNotEmpty &&
-                                //         !state.uploadingVideo
-                                //     ? 4.0
-                                //     :
-                                16.0,
-                              ),
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                // image:
-                                //     state.thumbnailPath.isNotEmpty &&
-                                //         !state.uploadingVideo
-                                //     ? DecorationImage(
-                                //         image: FileImage(
-                                //           File(state.thumbnailPath),
-                                //         ),
-                                //         fit: BoxFit.cover,
-                                //       )
-                                //     : null,
-                                borderRadius: BorderRadius.circular(10.0),
-                                color: ColorsConst.lightPurple,
-                              ),
-                              child:
-                                  // state.compressionProgress != null
-                                  //     ? Column(
-                                  //         crossAxisAlignment:
-                                  //             CrossAxisAlignment.center,
-                                  //         mainAxisAlignment:
-                                  //             MainAxisAlignment.center,
-                                  //         children: [
-                                  //           LinearProgressIndicator(
-                                  //             value:
-                                  //                 (state.compressionProgress!
-                                  //                     .toInt()) /
-                                  //                 100,
-                                  //             color: ColorsConst.violet,
-                                  //           ),
-                                  //           const SizedBox(height: 8.0),
-                                  //           Row(
-                                  //             children: [
-                                  //               const Expanded(
-                                  //                 child: Text(
-                                  //                   "Compressing...",
-                                  //                   style: TextStyle(
-                                  //                     color: ColorsConst
-                                  //                         .textDarkBlack,
-                                  //                     fontWeight: FontWeight.w500,
-                                  //                   ),
-                                  //                 ),
-                                  //               ),
-                                  //               Text(
-                                  //                 "${state.compressionProgress?.toInt()}%",
-                                  //                 style: const TextStyle(
-                                  //                   color: ColorsConst.violet,
-                                  //                   fontWeight: FontWeight.w500,
-                                  //                 ),
-                                  //               ),
-                                  //             ],
-                                  //           ),
-                                  //         ],
-                                  //       )
-                                  //     : state.uploadingVideo
-                                  //     ? const CustomLoader()
-                                  //     : state.thumbnailPath.isNotEmpty
-                                  //     ? isSynced
-                                  //           ? null
-                                  //           : Stack(
-                                  //               children: [
-                                  //                 Positioned(
-                                  //                   right: 0.0,
-                                  //                   child: IconButton(
-                                  //                     style: IconButton.styleFrom(
-                                  //                       backgroundColor:
-                                  //                           ColorsConst.black
-                                  //                               .withValues(
-                                  //                                 alpha: 0.4,
-                                  //                               ),
-                                  //                     ),
-                                  //                     onPressed: () =>
-                                  //                         notifier.pickVideo(
-                                  //                           widget.roomData,
-                                  //                         ),
-                                  //                     icon: const Icon(
-                                  //                       Icons.cached_rounded,
-                                  //                       color: ColorsConst.white,
-                                  //                     ),
-                                  //                   ),
-                                  //                 ),
-                                  //               ],
-                                  //             )
-                                  //     :
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(AssetIcons.uploadVieo),
-                                      const SizedBox(height: 8.0),
-                                      const Text(
-                                        "Upload Video",
-                                        style: TextStyle(
-                                          color: ColorsConst.violet,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
+                    if (isMonitoringRequired) ...[
+                      QuestionText(
+                        text: "Wall Monitoring",
+                        sndWidget: SvgPicture.asset(AssetIcons.video),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        child: AspectRatio(
+                          aspectRatio: 16 / 9,
+                          child: GestureDetector(
+                            onTap: state.uploadingVideo
+                                ? null
+                                : state.videoPath.isNotEmpty
+                                ? () => notifier.goToVideoViewerPage(
+                                    widget.roomData["roomvideo"],
+                                  )
+                                : () => notifier.pickVideo(
+                                    id: wallID,
+                                    isMonitoringRequired: isMonitoringRequired,
                                   ),
+                            child: DottedBorder(
+                              radius: const Radius.circular(10.0),
+                              borderType: BorderType.RRect,
+                              strokeWidth: 0.5,
+                              color: ColorsConst.purple,
+                              dashPattern: const [8, 2],
+                              child: Container(
+                                padding: EdgeInsets.all(
+                                  state.thumbnailPath.isNotEmpty &&
+                                          !state.uploadingVideo
+                                      ? 4.0
+                                      : 16.0,
+                                ),
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  image:
+                                      state.thumbnailPath.isNotEmpty &&
+                                          !state.uploadingVideo
+                                      ? DecorationImage(
+                                          image: FileImage(
+                                            File(state.thumbnailPath),
+                                          ),
+                                          fit: BoxFit.cover,
+                                        )
+                                      : null,
+                                  borderRadius: BorderRadius.circular(10.0),
+                                  color: ColorsConst.lightPurple,
+                                ),
+                                child: state.compressionProgress != null
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          LinearProgressIndicator(
+                                            value:
+                                                (state.compressionProgress!
+                                                    .toInt()) /
+                                                100,
+                                            color: ColorsConst.violet,
+                                          ),
+                                          const SizedBox(height: 8.0),
+                                          Row(
+                                            children: [
+                                              const Expanded(
+                                                child: Text(
+                                                  "Compressing...",
+                                                  style: TextStyle(
+                                                    color: ColorsConst
+                                                        .textDarkBlack,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ),
+                                              Text(
+                                                "${state.compressionProgress?.toInt()}%",
+                                                style: const TextStyle(
+                                                  color: ColorsConst.violet,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      )
+                                    : state.uploadingVideo
+                                    ? const CustomLoader()
+                                    : state.thumbnailPath.isNotEmpty
+                                    ? isSynced
+                                          ? null
+                                          : Stack(
+                                              children: [
+                                                Positioned(
+                                                  right: 0.0,
+                                                  child: IconButton(
+                                                    style: IconButton.styleFrom(
+                                                      backgroundColor:
+                                                          ColorsConst.black
+                                                              .withValues(
+                                                                alpha: 0.4,
+                                                              ),
+                                                    ),
+                                                    onPressed: () =>
+                                                        notifier.pickVideo(
+                                                          id: wallID,
+                                                          isMonitoringRequired:
+                                                              isMonitoringRequired,
+                                                        ),
+                                                    icon: const Icon(
+                                                      Icons.cached_rounded,
+                                                      color: ColorsConst.white,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            )
+                                    : Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          SvgPicture.asset(
+                                            AssetIcons.uploadVieo,
+                                          ),
+                                          const SizedBox(height: 8.0),
+                                          const Text(
+                                            "Upload Video",
+                                            style: TextStyle(
+                                              color: ColorsConst.violet,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                     QuestionText(
                       text: "Wall Photos",
                       sndWidget: SvgPicture.asset(AssetIcons.images),
@@ -261,7 +269,7 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: state.wallImages.length < 2 && !isSynced
+                      itemCount: !isSynced
                           ? state.wallImages.length + 1
                           : state.wallImages.length,
                       gridDelegate:
@@ -271,10 +279,12 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                             mainAxisSpacing: 4.0,
                           ),
                       itemBuilder: (context, index) =>
-                          state.wallImages.length < 2 &&
-                              index == state.wallImages.length
+                          index == state.wallImages.length
                           ? GestureDetector(
-                              onTap: () => notifier.pickWallImage(wallID),
+                              onTap: () => notifier.pickWallImage(
+                                wallID: wallID,
+                                isMonitoringRequired: isMonitoringRequired,
+                              ),
                               child: DottedBorder(
                                 radius: const Radius.circular(8.0),
                                 borderType: BorderType.RRect,
@@ -370,7 +380,7 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                         return PanelTile(
                           panel: state.panels[index],
                           // isSynced: isSynced,
-                          onTileTap: () => notifier.goToAddObjectPage(
+                          onTileTap: () => notifier.goToPanelPage(
                             panelData: state.panels[index],
                             wallData: widget.wallData,
                             isSynced: isSynced,

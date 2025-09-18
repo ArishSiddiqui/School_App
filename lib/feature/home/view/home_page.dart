@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:can_image/config/navigation/navigator.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,38 +34,40 @@ class _HomePageState extends ConsumerState<HomePage> {
   void initState() {
     super.initState();
     initialize();
-    // _subscription = DeviceChecksService.startMonitoring().listen((
-    //   validationList,
-    // ) async {
-    //   if (showingPopUp) {
-    //     showingPopUp = false;
-    //     Head.back();
-    //   }
-    //   if (validationList.isNotEmpty) {
-    //     await showDialog(
-    //       context: navigatorKey.currentContext ?? context,
-    //       barrierDismissible: false,
-    //       builder: (context) {
-    //         showingPopUp = true;
-    //         return AlertDialog(
-    //           backgroundColor: ColorsConst.white,
-    //           shape: RoundedRectangleBorder(
-    //             borderRadius: BorderRadius.circular(12.0),
-    //           ),
-    //           contentPadding: EdgeInsets.zero,
-    //           content: ValidationErrorDialog(
-    //             errors: validationList,
-    //             onOkTap: () {
-    //               showingPopUp = false;
-    //               Head.back();
-    //             },
-    //           ),
-    //         );
-    //       },
-    //     );
-    //     showingPopUp = false;
-    //   }
-    // });
+    if (kReleaseMode) {
+      _subscription = DeviceChecksService.startMonitoring().listen((
+        validationList,
+      ) async {
+        if (showingPopUp) {
+          showingPopUp = false;
+          Head.back();
+        }
+        if (validationList.isNotEmpty) {
+          await showDialog(
+            context: navigatorKey.currentContext ?? context,
+            barrierDismissible: false,
+            builder: (context) {
+              showingPopUp = true;
+              return AlertDialog(
+                backgroundColor: ColorsConst.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
+                contentPadding: EdgeInsets.zero,
+                content: ValidationErrorDialog(
+                  errors: validationList,
+                  onOkTap: () {
+                    showingPopUp = false;
+                    Head.back();
+                  },
+                ),
+              );
+            },
+          );
+          showingPopUp = false;
+        }
+      });
+    }
   }
 
   initialize() async {

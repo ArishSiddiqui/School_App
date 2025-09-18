@@ -66,12 +66,14 @@ class AppConst {
   static late final String _baseUrl;
   static late final String _deviceID;
   static late final String _appStoragePath;
+  static late final int _androidSDK;
   // static late final String _imgBaseUrl;
 
   //! Getter of Application
   static String get baseUrl => _baseUrl;
   static String get deviceID => _deviceID;
   static String get appStoragePath => _appStoragePath;
+  static int get androidSDK => _androidSDK;
   // static String get imgBaseUrl => _imgBaseUrl;
 
   static Future<void> init() async {
@@ -80,9 +82,8 @@ class AppConst {
     String? appPath;
     if (Platform.isAndroid) {
       final androidInfo = await deviceInfo.androidInfo;
-      _deviceID = androidInfo.version.sdkInt < 29
-          ? androidInfo.fingerprint
-          : androidInfo.id;
+      _androidSDK = androidInfo.version.sdkInt;
+      _deviceID = _androidSDK < 29 ? androidInfo.fingerprint : androidInfo.id;
       final dir = await getExternalStorageDirectory();
       if (dir != null) {
         String tempAppPath = "";

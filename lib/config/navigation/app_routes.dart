@@ -155,7 +155,15 @@ class AppRoutes {
       ),
       AppPages.executionPanel => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => const ExecutionPanelPage(),
+        builder: (BuildContext context) {
+          final ExecutionPanelPageData data =
+              settings.arguments as ExecutionPanelPageData;
+          return ExecutionPanelPage(
+            isSynced: data.isSynced,
+            panelData: data.panelData,
+            wallData: data.wallData,
+          );
+        },
       ),
       _ => MaterialPageRoute(
         settings: settings,
@@ -200,4 +208,15 @@ class PreRecceWallPageData {
 class ExecutionRoomPageData {
   final Map<String, dynamic> school;
   const ExecutionRoomPageData({required this.school});
+}
+
+class ExecutionPanelPageData {
+  final Map<String, dynamic> wallData;
+  final Map<String, dynamic> panelData;
+  final bool isSynced;
+  const ExecutionPanelPageData({
+    required this.wallData,
+    required this.panelData,
+    required this.isSynced,
+  });
 }
