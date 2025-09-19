@@ -155,8 +155,9 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                 validator: (val) {
                                   if (val == null || val.isEmpty) {
                                     return "Required";
-                                  } else if (int.parse(val) <= 0) {
-                                    return "Number should be greater then 0";
+                                  } else if (int.parse(val) <= 0 ||
+                                      int.parse(val) > 10) {
+                                    return "Number should be greater then 0 and less then 10";
                                   } else if (widget.room != null &&
                                       widget.room?["noofwalls"] >
                                           int.parse(val)) {
@@ -198,30 +199,34 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                                 .isNotEmpty
                                         ? widget.room!["mobileroomcode"]
                                         : "RM_${DateTime.now().toUniqueID()}";
-                                    final int difference = widget.room == null
-                                        ? int.parse(wallNumberController.text)
-                                        : int.parse(wallNumberController.text) -
-                                              (widget.room?["wallIDs"] as List)
-                                                  .length;
+                                    // final int difference = widget.room == null
+                                    //     ? int.parse(wallNumberController.text)
+                                    //     : int.parse(wallNumberController.text) -
+                                    //           (widget.room?["wallIDs"] as List)
+                                    //               .length;
                                     final List<String> newWallIDs =
-                                        difference == 0
-                                        ? (widget.room?["wallIDs"]
-                                                  as List<String>? ??
-                                              <String>[])
-                                        : await notifier.createWalls(
-                                            roomID: roomID,
-                                            wallNo: difference,
-                                            addedWallNos:
-                                                (widget.room?["wallIDs"]
-                                                            as List<String>? ??
-                                                        <String>[])
-                                                    .length,
-                                          );
+                                        // difference == 0
+                                        // ? (widget.room?["wallIDs"]
+                                        //           as List<String>? ??
+                                        //       <String>[])
+                                        // :
+                                        await notifier.createWalls(
+                                          roomID: roomID,
+                                          wallNo: int.parse(
+                                            wallNumberController.text,
+                                          ),
+                                          addedWallNos:
+                                              (widget.room?["wallIDs"]
+                                                          as List<String>? ??
+                                                      <String>[])
+                                                  .length,
+                                        );
                                     List<String> wallIDs =
                                         widget.room?["wallIDs"]
                                             as List<String>? ??
                                         <String>[];
-                                    if (difference > 0) {
+                                    // CustomLogger.pP(newWallIDs);
+                                    if (newWallIDs.isNotEmpty) {
                                       for (String id in newWallIDs) {
                                         wallIDs.add(id);
                                       }

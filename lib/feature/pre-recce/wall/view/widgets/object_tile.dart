@@ -23,6 +23,13 @@ class ObjectTile extends StatelessWidget {
       child: Row(
         spacing: 8.0,
         children: [
+          if (object["isCompleted"] ?? false) ...[
+            const Icon(
+              Icons.verified_rounded,
+              color: ColorsConst.coolGreen,
+              size: 22.0,
+            ),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

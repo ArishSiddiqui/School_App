@@ -16,6 +16,7 @@ class CustomTextField extends StatefulWidget {
   final int? maxLines;
   final bool canEdit;
   final void Function()? onTap;
+  final AutovalidateMode autovalidateMode;
   const CustomTextField({
     required this.label,
     this.hint,
@@ -28,6 +29,7 @@ class CustomTextField extends StatefulWidget {
     this.minLines = 1,
     this.maxLines = 1,
     this.canEdit = true,
+    this.autovalidateMode = AutovalidateMode.disabled,
     this.onTap,
     super.key,
   });
@@ -84,7 +86,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
         GestureDetector(
           onTap: widget.canEdit ? null : widget.onTap,
           child: TextFormField(
-            enabled: widget.canEdit,
+            autovalidateMode: widget.autovalidateMode,
+            readOnly: !widget.canEdit,
             onTap: widget.onTap,
             minLines: widget.minLines,
             maxLines: widget.maxLines,

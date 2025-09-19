@@ -184,16 +184,15 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     required int wallNo,
     required int addedWallNos,
   }) async {
+    print("x: $addedWallNos, y: $wallNo");
     state = state.copywith(status: ApiStatus.loading);
     List<String> wallIDs = [];
     final List<String> wallNames = ["Front", "Back", "Right", "Left"];
-    for (int x = 0; x < wallNo; x++) {
+    for (int x = addedWallNos; x < wallNo; x++) {
       final String wallID = "WL_${DateTime.now().toUniqueID()}";
       final Map<String, dynamic> wall = {
         "roomID": roomID,
-        "wallDirection": addedWallNos > 4
-            ? "Wall ${addedWallNos - 3}"
-            : wallNames[x + addedWallNos],
+        "wallDirection": x >= 4 ? "Wall ${x - 3}" : wallNames[x],
         "wallCondition": "",
         "wallConditions": [],
         "wallExecution": true,

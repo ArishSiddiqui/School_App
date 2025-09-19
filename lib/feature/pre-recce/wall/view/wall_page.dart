@@ -247,6 +247,10 @@ class WallPageState extends ConsumerState<WallPage> {
                         label: "Remark",
                         maxLines: 3,
                         controller: remarkController,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        onChanged: (val) {
+                          print("New val: $val");
+                        },
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) {
                             return "Required";
