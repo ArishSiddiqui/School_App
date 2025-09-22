@@ -18,6 +18,13 @@ class AppPages {
   static const String addWallObject = '/addWallObject';
   static const String videoPlayer = '/videoPlayer';
   static const String imageViewer = '/imageViewer';
+  //* Execution
+  static const String executionProject = '/executionProject';
+  static const String executionRoom = '/executionRoom';
+  static const String executionRoomDetail = '/executionRoomDetail';
+  static const String executionWall = '/executionWall';
+  static const String qrScanner = '/qrScanner';
+  static const String executionPanel = '/executionPanel';
 }
 
 class Head {

@@ -6,6 +6,12 @@ import '../../feature/auth/login/view/login_page.dart';
 import '../../feature/auth/set_password/view/set_password_page.dart';
 import '../../feature/auth/signUp/view/sign_up_page.dart';
 import '../../feature/auth/verify_otp/view/verify_otp_page.dart';
+import '../../feature/execution/project/view/execution_project_page.dart';
+import '../../feature/execution/room/view/execution_room_detail_page.dart';
+import '../../feature/execution/room/view/execution_room_page.dart';
+import '../../feature/execution/wall/view/execution_panel_page.dart';
+import '../../feature/execution/wall/view/execution_wall_page.dart';
+import '../../feature/execution/wall/view/qr_scanner_page.dart';
 import '../../feature/home/view/home_page.dart';
 import '../../feature/language/view/language_page.dart';
 import '../../feature/pre-recce/project/view/project_page.dart';
@@ -114,6 +120,51 @@ class AppRoutes {
           return ImageViewerPage(path: data.path, isNetwork: data.isNetwork);
         },
       ),
+      AppPages.executionProject => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const ExecutionProjectPage(),
+      ),
+      AppPages.executionRoom => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final ExecutionRoomPageData data =
+              settings.arguments as ExecutionRoomPageData;
+          return ExecutionRoomPage(school: data.school);
+        },
+      ),
+      AppPages.executionRoomDetail => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => ExecutionRoomDetailPage(
+          roomData: settings.arguments as Map<String, dynamic>,
+        ),
+      ),
+      AppPages.executionWall => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final PreRecceWallPageData data =
+              settings.arguments as PreRecceWallPageData;
+          return ExecutionWallPage(
+            roomData: data.roomData,
+            wallData: data.wallData,
+          );
+        },
+      ),
+      AppPages.qrScanner => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const QrScannerPage(),
+      ),
+      AppPages.executionPanel => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final ExecutionPanelPageData data =
+              settings.arguments as ExecutionPanelPageData;
+          return ExecutionPanelPage(
+            isSynced: data.isSynced,
+            panelData: data.panelData,
+            wallData: data.wallData,
+          );
+        },
+      ),
       _ => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => const CustomNoPageWidget(),
@@ -152,4 +203,20 @@ class PreRecceWallPageData {
   final Map<String, dynamic> roomData;
   final Map<String, dynamic> wallData;
   const PreRecceWallPageData({required this.roomData, required this.wallData});
+}
+
+class ExecutionRoomPageData {
+  final Map<String, dynamic> school;
+  const ExecutionRoomPageData({required this.school});
+}
+
+class ExecutionPanelPageData {
+  final Map<String, dynamic> wallData;
+  final Map<String, dynamic> panelData;
+  final bool isSynced;
+  const ExecutionPanelPageData({
+    required this.wallData,
+    required this.panelData,
+    required this.isSynced,
+  });
 }

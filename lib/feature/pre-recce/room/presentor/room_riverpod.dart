@@ -42,10 +42,12 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
       );
       return;
     }
-    Head.to(
+    await Head.to(
       AppPages.preRecceWall,
       arguments: PreRecceWallPageData(roomData: roomData, wallData: wallData),
     );
+    List<String> ids = roomData["wallIDs"] as List<String>;
+    getWalls(ids);
   }
 
   void updateVideoAndThumbnailPath({
@@ -187,13 +189,11 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     state = state.copywith(status: ApiStatus.loading);
     List<String> wallIDs = [];
     final List<String> wallNames = ["Front", "Back", "Right", "Left"];
-    for (int x = 0; x < wallNo; x++) {
+    for (int x = addedWallNos; x < wallNo; x++) {
       final String wallID = "WL_${DateTime.now().toUniqueID()}";
       final Map<String, dynamic> wall = {
         "roomID": roomID,
-        "wallDirection": addedWallNos > 4
-            ? "Wall ${addedWallNos - 3}"
-            : wallNames[x + addedWallNos],
+        "wallDirection": x >= 4 ? "Wall ${x - 3}" : wallNames[x],
         "wallCondition": "",
         "wallConditions": [],
         "wallExecution": true,
@@ -230,6 +230,29 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     }
     state = state.copywith(status: ApiStatus.initial);
     return wallIDs;
+  }
+
+  Future<void> updateWallName({
+    required String id,
+    required Map<String, dynamic> wall,
+  }) async {
+    state = state.copywith(status: ApiStatus.loading);
+    final localResult = await wallRepository.updateLocalWallById(
+      id: id,
+      wall: wall,
+    );
+    await localResult.fold(
+      (failure) {
+        state = state.copywith(status: ApiStatus.error);
+        showCustomSnackBar(message: failure.message ?? 'An error occurred');
+      },
+      (apiData) async {
+        state = state.copywith(status: ApiStatus.success);
+        showCustomSnackBar(
+          message: 'Wall name have been successfully updated.',
+        );
+      },
+    );
   }
 
   void getWalls(List<String> ids) {

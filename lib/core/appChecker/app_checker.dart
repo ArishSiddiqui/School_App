@@ -3,6 +3,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../const/app_const.dart';
+
 enum AppChecks {
   developerModeEnabled,
   mockLocationEnabled,
@@ -46,7 +48,9 @@ class DeviceChecksService {
     }
 
     // Storage Permission
-    storagePermission = await Permission.storage.isGranted;
+    storagePermission = AppConst.androidSDK <= 29
+        ? await Permission.storage.isGranted
+        : await Permission.manageExternalStorage.isGranted;
     if (!storagePermission) {
       validationList.add(AppChecks.storagePermissionDisabled);
     }

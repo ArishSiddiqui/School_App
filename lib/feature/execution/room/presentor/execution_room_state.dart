@@ -1,0 +1,73 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/const/app_const.dart';
+
+class ExecutionRoomState extends Equatable {
+  final ApiStatus status;
+  final List<Map<String, dynamic>> rooms;
+  final List<Map<String, dynamic>> walls;
+  final bool uploadingPreVideo;
+  final bool uploadingPostVideo;
+  final double? preCompressionProgress;
+  final double? postCompressionProgress;
+  final String preThumbnailPath;
+  final String preVideoPath;
+  final String postThumbnailPath;
+  final String postVideoPath;
+  const ExecutionRoomState({
+    this.status = ApiStatus.initial,
+    this.rooms = const <Map<String, dynamic>>[],
+    this.walls = const <Map<String, dynamic>>[],
+    this.uploadingPreVideo = false,
+    this.uploadingPostVideo = false,
+    this.preCompressionProgress,
+    this.postCompressionProgress,
+    this.preThumbnailPath = "",
+    this.preVideoPath = "",
+    this.postThumbnailPath = "",
+    this.postVideoPath = "",
+  });
+
+  ExecutionRoomState copywith({
+    List<Map<String, dynamic>>? rooms,
+    List<Map<String, dynamic>>? walls,
+    ApiStatus? status,
+    bool? uploadingPreVideo,
+    bool? uploadingPostVideo,
+    double? preCompressionProgress,
+    double? postCompressionProgress,
+    String? preThumbnailPath,
+    String? preVideoPath,
+    String? postThumbnailPath,
+    String? postVideoPath,
+  }) {
+    return ExecutionRoomState(
+      status: status ?? this.status,
+      rooms: rooms ?? this.rooms,
+      walls: walls ?? this.walls,
+      uploadingPreVideo: uploadingPreVideo ?? this.uploadingPreVideo,
+      uploadingPostVideo: uploadingPostVideo ?? this.uploadingPostVideo,
+      preCompressionProgress: preCompressionProgress,
+      postCompressionProgress: postCompressionProgress,
+      preThumbnailPath: preThumbnailPath ?? this.preThumbnailPath,
+      preVideoPath: preVideoPath ?? this.preVideoPath,
+      postThumbnailPath: postThumbnailPath ?? this.postThumbnailPath,
+      postVideoPath: postVideoPath ?? this.postVideoPath,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    status,
+    rooms,
+    walls,
+    uploadingPreVideo,
+    uploadingPostVideo,
+    preCompressionProgress,
+    postCompressionProgress,
+    preThumbnailPath,
+    preVideoPath,
+    postThumbnailPath,
+    postVideoPath,
+  ];
+}

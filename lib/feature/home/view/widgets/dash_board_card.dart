@@ -26,7 +26,7 @@ class DashBoardCard extends StatelessWidget {
           color: color,
           borderRadius: BorderRadius.circular(5.0),
           border: Border.all(
-            color: ColorsConst.veryPale.withOpacity(0.8),
+            color: ColorsConst.veryPale.withValues(alpha: 0.8),
             width: 3,
           ),
         ),
@@ -43,12 +43,7 @@ class DashBoardCard extends StatelessWidget {
                 ),
               ),
             ),
-            Image.asset(
-              image,
-              width: 35,
-              height: 35,
-              fit: BoxFit.contain,
-            ),
+            Image.asset(image, width: 35, height: 35, fit: BoxFit.contain),
           ],
         ),
       ),

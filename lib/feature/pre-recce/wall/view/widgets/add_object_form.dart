@@ -46,6 +46,8 @@ class _AddObjectFormState extends State<AddObjectForm> {
   );
   final ValueNotifier<double?> areaNotifier = ValueNotifier<double?>(null);
   final ValueNotifier<String?> imagePathNotifier = ValueNotifier<String?>(null);
+  final ValueNotifier<bool> blockXNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> blockYNotifier = ValueNotifier<bool>(false);
   Map<String, dynamic> objectTypeData = {};
 
   @override
@@ -77,6 +79,8 @@ class _AddObjectFormState extends State<AddObjectForm> {
     }
     final double dHeight = double.parse(height);
     final double dWidth = double.parse(width);
+    blockXNotifier.value = dHeight >= widget.wallHeight;
+    blockYNotifier.value = dWidth >= widget.wallWidth;
     final double area = (dHeight * dWidth) / 144;
     areaNotifier.value = area;
   }
@@ -179,7 +183,6 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                   const SizedBox(height: 16.0),
                                   CustomTextField(
                                     controller: objectNameController,
-                                    keyboardType: TextInputType.number,
                                     validator: (val) {
                                       if (val == null || val.isEmpty) {
                                         return "Required";
@@ -201,15 +204,20 @@ class _AddObjectFormState extends State<AddObjectForm> {
                             Expanded(
                               child: CustomTextField(
                                 controller: heightController,
-                                onChanged: (height) => calculateArea(
-                                  height: height,
-                                  width: widthController.text,
-                                ),
+                                onChanged: (height) {
+                                  calculateArea(
+                                    height: height,
+                                    width: widthController.text,
+                                  );
+                                  topController.clear();
+                                  bottomController.clear();
+                                },
                                 keyboardType: TextInputType.number,
                                 validator: (val) {
                                   if (val == null || val.isEmpty) {
                                     return "Required";
-                                  } else if (double.parse(val) < 1.0) {
+                                  } else if (double.parse(val) < 1.0 ||
+                                      double.parse(val) > widget.wallHeight) {
                                     return "Invalid height";
                                   }
                                   return null;
@@ -221,15 +229,20 @@ class _AddObjectFormState extends State<AddObjectForm> {
                             Expanded(
                               child: CustomTextField(
                                 controller: widthController,
-                                onChanged: (width) => calculateArea(
-                                  width: width,
-                                  height: heightController.text,
-                                ),
+                                onChanged: (width) {
+                                  calculateArea(
+                                    width: width,
+                                    height: heightController.text,
+                                  );
+                                  rightController.clear();
+                                  leftController.clear();
+                                },
                                 keyboardType: TextInputType.number,
                                 validator: (val) {
                                   if (val == null || val.isEmpty) {
                                     return "Required";
-                                  } else if (double.parse(val) < 1.0) {
+                                  } else if (double.parse(val) < 1.0 ||
+                                      double.parse(val) > widget.wallWidth) {
                                     return "Invalid width";
                                   }
                                   return null;
@@ -260,7 +273,6 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                       if (area != null && area > 0.0) ...[
                                         TextSpan(
                                           text: "$area sqft",
-                                          // text: "${state.area} sqft",
                                           style: const TextStyle(
                                             color: ColorsConst.textGrey2,
                                             fontWeight: FontWeight.w600,
@@ -284,27 +296,10 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                 // const SizedBox(height: 16.0),
                                 const QuestionText(text: "Position"),
                                 const SizedBox(height: 7.0),
-                                Row(
-                                  spacing: 12.0,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    PositionTextField(
-                                      canEdit: area != null && area > 0.0,
-                                      icon: Icons.east_rounded,
-                                      controller: leftController,
-                                      onChanged: (val) {
-                                        rightController.text =
-                                            getHorizontalDifference(val);
-                                      },
-                                      validator: (val) {
-                                        if (val == null || val.isEmpty) {
-                                          return "Required";
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    Column(
+                                ValueListenableBuilder(
+                                  valueListenable: blockYNotifier,
+                                  builder: (context, blockY, _) {
+                                    return Row(
                                       spacing: 12.0,
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
@@ -312,180 +307,237 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                           CrossAxisAlignment.center,
                                       children: [
                                         PositionTextField(
-                                          canEdit: area != null && area > 0.0,
+                                          canEdit:
+                                              area != null &&
+                                              area > 0.0 &&
+                                              !blockY,
+                                          icon: Icons.east_rounded,
+                                          controller: leftController,
+                                          onChanged: (val) {
+                                            rightController.text =
+                                                getHorizontalDifference(val);
+                                          },
                                           validator: (val) {
                                             if (val == null || val.isEmpty) {
                                               return "Required";
                                             }
                                             return null;
                                           },
-                                          icon: Icons.south_rounded,
-                                          onChanged: (val) {
-                                            bottomController.text =
-                                                getVerticalDifference(val);
-                                          },
-                                          controller: topController,
                                         ),
                                         ValueListenableBuilder(
-                                          valueListenable: imagePathNotifier,
-                                          builder: (context, path, _) {
-                                            return GestureDetector(
-                                              onTap: path != null
-                                                  ? () => notifier
-                                                        .goToImageViewerPage(
-                                                          path,
-                                                        )
-                                                  : () async {
-                                                      final String?
-                                                      imagePath = await notifier
-                                                          .pickObjectImage();
-                                                      if (imagePath != null) {
-                                                        imagePathNotifier
-                                                                .value =
-                                                            imagePath;
-                                                      }
-                                                    },
-                                              child: DottedBorder(
-                                                radius: const Radius.circular(
-                                                  8.0,
+                                          valueListenable: blockXNotifier,
+                                          builder: (context, blockX, _) {
+                                            return Column(
+                                              spacing: 12.0,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: [
+                                                PositionTextField(
+                                                  canEdit:
+                                                      area != null &&
+                                                      area > 0.0 &&
+                                                      !blockX,
+                                                  validator: (val) {
+                                                    if (val == null ||
+                                                        val.isEmpty) {
+                                                      return "Required";
+                                                    }
+                                                    return null;
+                                                  },
+                                                  icon: Icons.south_rounded,
+                                                  onChanged: (val) {
+                                                    bottomController.text =
+                                                        getVerticalDifference(
+                                                          val,
+                                                        );
+                                                  },
+                                                  controller: topController,
                                                 ),
-                                                borderType: BorderType.RRect,
-                                                strokeWidth: 0.5,
-                                                color: ColorsConst.purple,
-                                                dashPattern: const [8, 2],
-                                                child: Container(
-                                                  height: screenWidth! * 0.3,
-                                                  width: screenWidth! * 0.3,
-                                                  decoration: BoxDecoration(
-                                                    image: path == null
-                                                        ? null
-                                                        : DecorationImage(
-                                                            image: FileImage(
-                                                              File(path),
+                                                ValueListenableBuilder(
+                                                  valueListenable:
+                                                      imagePathNotifier,
+                                                  builder: (context, path, _) {
+                                                    return GestureDetector(
+                                                      onTap: path != null
+                                                          ? () => notifier
+                                                                .goToImageViewerPage(
+                                                                  path,
+                                                                )
+                                                          : () async {
+                                                              final String?
+                                                              imagePath =
+                                                                  await notifier
+                                                                      .pickObjectImage();
+                                                              if (imagePath !=
+                                                                  null) {
+                                                                imagePathNotifier
+                                                                        .value =
+                                                                    imagePath;
+                                                              }
+                                                            },
+                                                      child: DottedBorder(
+                                                        radius:
+                                                            const Radius.circular(
+                                                              8.0,
                                                             ),
-                                                            fit: BoxFit.cover,
-                                                          ),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          8.0,
-                                                        ),
-                                                    color: path == null
-                                                        ? ColorsConst
-                                                              .lightPurple
-                                                        : null,
-                                                  ),
-                                                  child: path == null
-                                                      ? Column(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .center,
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .center,
-                                                          children: [
-                                                            Icon(
-                                                              Icons.add,
-                                                              color: ColorsConst
-                                                                  .violet
-                                                                  .withValues(
-                                                                    alpha: 0.5,
+                                                        borderType:
+                                                            BorderType.RRect,
+                                                        strokeWidth: 0.5,
+                                                        color:
+                                                            ColorsConst.purple,
+                                                        dashPattern: const [
+                                                          8,
+                                                          2,
+                                                        ],
+                                                        child: Container(
+                                                          height:
+                                                              screenWidth! *
+                                                              0.3,
+                                                          width:
+                                                              screenWidth! *
+                                                              0.3,
+                                                          decoration: BoxDecoration(
+                                                            image: path == null
+                                                                ? null
+                                                                : DecorationImage(
+                                                                    image:
+                                                                        FileImage(
+                                                                          File(
+                                                                            path,
+                                                                          ),
+                                                                        ),
+                                                                    fit: BoxFit
+                                                                        .cover,
                                                                   ),
-                                                            ),
-                                                            Text(
-                                                              "Add Photo",
-                                                              style: TextStyle(
-                                                                color: ColorsConst
-                                                                    .violet
-                                                                    .withValues(
-                                                                      alpha:
-                                                                          0.5,
-                                                                    ),
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        )
-                                                      : Stack(
-                                                          children: [
-                                                            Positioned(
-                                                              right: 0.0,
-                                                              child: IconButton(
-                                                                style: IconButton.styleFrom(
-                                                                  backgroundColor:
-                                                                      ColorsConst
-                                                                          .black
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  8.0,
+                                                                ),
+                                                            color: path == null
+                                                                ? ColorsConst
+                                                                      .lightPurple
+                                                                : null,
+                                                          ),
+                                                          child: path == null
+                                                              ? Column(
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .center,
+                                                                  crossAxisAlignment:
+                                                                      CrossAxisAlignment
+                                                                          .center,
+                                                                  children: [
+                                                                    Icon(
+                                                                      Icons.add,
+                                                                      color: ColorsConst
+                                                                          .violet
                                                                           .withValues(
+                                                                            alpha:
+                                                                                0.5,
+                                                                          ),
+                                                                    ),
+                                                                    Text(
+                                                                      "Add Photo",
+                                                                      style: TextStyle(
+                                                                        color: ColorsConst
+                                                                            .violet
+                                                                            .withValues(
+                                                                              alpha: 0.5,
+                                                                            ),
+                                                                        fontWeight:
+                                                                            FontWeight.w600,
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                )
+                                                              : Stack(
+                                                                  children: [
+                                                                    Positioned(
+                                                                      right:
+                                                                          0.0,
+                                                                      child: IconButton(
+                                                                        style: IconButton.styleFrom(
+                                                                          backgroundColor: ColorsConst.black.withValues(
                                                                             alpha:
                                                                                 0.4,
                                                                           ),
+                                                                        ),
+                                                                        onPressed: () async {
+                                                                          final String?
+                                                                          imagePath =
+                                                                              await notifier.pickObjectImage();
+                                                                          if (imagePath !=
+                                                                              null) {
+                                                                            notifier.deleteObjectImage(
+                                                                              path,
+                                                                            );
+                                                                            imagePathNotifier.value =
+                                                                                imagePath;
+                                                                          }
+                                                                        },
+                                                                        icon: const Icon(
+                                                                          Icons
+                                                                              .cached_rounded,
+                                                                          color:
+                                                                              ColorsConst.white,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  ],
                                                                 ),
-                                                                onPressed: () async {
-                                                                  final String?
-                                                                  imagePath =
-                                                                      await notifier
-                                                                          .pickObjectImage();
-                                                                  if (imagePath !=
-                                                                      null) {
-                                                                    notifier
-                                                                        .deleteObjectImage(
-                                                                          path,
-                                                                        );
-                                                                    imagePathNotifier
-                                                                            .value =
-                                                                        imagePath;
-                                                                  }
-                                                                },
-                                                                icon: const Icon(
-                                                                  Icons
-                                                                      .cached_rounded,
-                                                                  color:
-                                                                      ColorsConst
-                                                                          .white,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
                                                         ),
+                                                      ),
+                                                    );
+                                                  },
                                                 ),
-                                              ),
+                                                PositionTextField(
+                                                  canEdit:
+                                                      area != null &&
+                                                      area > 0.0 &&
+                                                      !blockX,
+                                                  validator: (val) {
+                                                    if (val == null ||
+                                                        val.isEmpty) {
+                                                      return "Required";
+                                                    }
+                                                    return null;
+                                                  },
+                                                  icon: Icons.north_rounded,
+                                                  onChanged: (val) {
+                                                    topController.text =
+                                                        getVerticalDifference(
+                                                          val,
+                                                        );
+                                                  },
+                                                  controller: bottomController,
+                                                ),
+                                              ],
                                             );
                                           },
                                         ),
                                         PositionTextField(
-                                          canEdit: area != null && area > 0.0,
+                                          canEdit:
+                                              area != null &&
+                                              area > 0.0 &&
+                                              !blockY,
+                                          onChanged: (val) {
+                                            leftController.text =
+                                                getHorizontalDifference(val);
+                                          },
                                           validator: (val) {
                                             if (val == null || val.isEmpty) {
                                               return "Required";
                                             }
                                             return null;
                                           },
-                                          icon: Icons.north_rounded,
-                                          onChanged: (val) {
-                                            topController.text =
-                                                getVerticalDifference(val);
-                                          },
-                                          controller: bottomController,
+                                          icon: Icons.west_rounded,
+                                          controller: rightController,
                                         ),
                                       ],
-                                    ),
-                                    PositionTextField(
-                                      canEdit: area != null && area > 0.0,
-                                      onChanged: (val) {
-                                        leftController.text =
-                                            getHorizontalDifference(val);
-                                      },
-                                      validator: (val) {
-                                        if (val == null || val.isEmpty) {
-                                          return "Required";
-                                        }
-                                        return null;
-                                      },
-                                      icon: Icons.west_rounded,
-                                      controller: rightController,
-                                    ),
-                                  ],
+                                    );
+                                  },
                                 ),
                               ],
                             );

@@ -91,14 +91,18 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                           ),
                         ],
                       ),
-                      SizedBox(height: 50,),
+                      const SizedBox(height: 50),
                       Center(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start, // 👈 this aligns to start
+                          crossAxisAlignment: CrossAxisAlignment
+                              .start, // 👈 this aligns to start
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.only(left: 24.0, top: 24.0), // 👈 adjust values
-                              child: const Text(
+                            const Padding(
+                              padding: EdgeInsets.only(
+                                left: 24.0,
+                                top: 24.0,
+                              ), // 👈 adjust values
+                              child: Text(
                                 "Enter OTP",
                                 style: TextStyle(
                                   fontSize: 15,
@@ -106,7 +110,7 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                                 ),
                               ),
                             ),
-                            SizedBox(height: 5,),
+                            const SizedBox(height: 5),
                             Center(
                               child: CustomOtpField(
                                 controller: otpController,
@@ -118,7 +122,7 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                             const SizedBox(height: 20.0),
                             CustomButton(
                               disable:
-                              state.status == ApiStatus.loading ||
+                                  state.status == ApiStatus.loading ||
                                   !state.canVerify,
                               name: 'Verify OTP',
                               onTap: () => notifier.goToResetPassword(
@@ -126,10 +130,11 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                                 userId: widget.userID,
                               ),
                             ),
-                            SizedBox(height: 8,),
+                            const SizedBox(height: 8),
                             CustomButton(
                               name: "Back to login",
-                              variant: ButtonVariant.outlined, // outlined style looks closer to your design
+                              variant: ButtonVariant
+                                  .outlined, // outlined style looks closer to your design
                               onTap: () => Head.offAll(AppPages.login),
                             ),
                             Padding(
@@ -157,8 +162,8 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                                           ..onTap = state.showTimer
                                               ? null
                                               : () {
-                                            notifier.startTimer();
-                                          },
+                                                  notifier.startTimer();
+                                                },
                                         style: const TextStyle(
                                           color: ColorsConst.black,
                                           fontWeight: FontWeight.w600,
@@ -169,7 +174,6 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                                 ),
                               ),
                             ),
-
                           ],
                         ),
                       ),
