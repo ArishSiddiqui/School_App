@@ -4,9 +4,11 @@ import '../../../../../core/const/color_const.dart';
 
 class ExecutableOptions extends StatelessWidget {
   final bool groupValue;
+  final bool isSynced;
   final void Function(bool?)? onChanged;
   const ExecutableOptions({
     required this.groupValue,
+    required this.isSynced,
     required this.onChanged,
     super.key,
   });
@@ -46,7 +48,7 @@ class ExecutableOptions extends StatelessWidget {
               ),
             ),
             groupValue: groupValue,
-            onChanged: onChanged,
+            onChanged: isSynced ? null : onChanged,
           ),
         ),
       ],

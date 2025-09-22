@@ -183,7 +183,6 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                   const SizedBox(height: 16.0),
                                   CustomTextField(
                                     controller: objectNameController,
-                                    keyboardType: TextInputType.number,
                                     validator: (val) {
                                       if (val == null || val.isEmpty) {
                                         return "Required";

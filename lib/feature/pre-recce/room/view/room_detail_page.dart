@@ -270,6 +270,11 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                           roomData: widget.roomData,
                           wallData: state.walls[index],
                         ),
+                        onEditDone: () {
+                          notifier.getWalls(
+                            widget.roomData["wallIDs"] as List<String>,
+                          );
+                        },
                       );
                     },
                     separatorBuilder: (_, __) => const SizedBox(height: 8.0),

@@ -26,6 +26,7 @@ class WallPageState extends ConsumerState<WallPage> {
   final TextEditingController heightController = TextEditingController();
   final TextEditingController widthController = TextEditingController();
   final TextEditingController remarkController = TextEditingController();
+  final TextEditingController wireLengthController = TextEditingController();
   final GlobalKey<FormState> _wallKey = GlobalKey<FormState>();
   List<Map<String, dynamic>> selectedConditions = [];
   @override
@@ -82,6 +83,7 @@ class WallPageState extends ConsumerState<WallPage> {
                       }
                       final Map<String, dynamic> updatedWall = widget.wallData;
                       updatedWall["wallCondition"] = remarkController.text;
+                      updatedWall["wireLength"] = wireLengthController.text;
                       updatedWall["wallConditions"] = selectedConditions;
                       updatedWall["wallExecution"] = state.isExecutable;
                       updatedWall["wallPhoto"] = state.wallImages;
@@ -113,6 +115,8 @@ class WallPageState extends ConsumerState<WallPage> {
             }
             final Map<String, dynamic> updatedWall = widget.wallData;
             updatedWall["wallCondition"] = remarkController.text;
+            updatedWall["wireLength"] = wireLengthController.text;
+            updatedWall["wallConditions"] = selectedConditions;
             updatedWall["wallExecution"] = state.isExecutable;
             updatedWall["wallPhoto"] = state.wallImages;
             updatedWall["wallHeight"] = state.height;
@@ -206,6 +210,7 @@ class WallPageState extends ConsumerState<WallPage> {
                       ),
                       ExecutableOptions(
                         groupValue: state.isExecutable,
+                        isSynced: isSynced,
                         onChanged: notifier.updateIsExecutable,
                       ),
                       const SizedBox(height: 8.0),
@@ -257,6 +262,12 @@ class WallPageState extends ConsumerState<WallPage> {
                           }
                           return null;
                         },
+                      ),
+                      const SizedBox(height: 16.0),
+                      CustomTextField(
+                        label: "Length of wire",
+                        canEdit: !isSynced,
+                        controller: wireLengthController,
                       ),
                       const SizedBox(height: 16.0),
                       QuestionText(
