@@ -27,8 +27,6 @@ class ExecutionProjectStateNotifier
     );
   }
 
-  Future<void> postCompleteData({required Map<String, dynamic> school}) async {}
-
   void updateSelectedProjectName(String name) {
     state = state.copywith(selectedProjectName: name);
   }

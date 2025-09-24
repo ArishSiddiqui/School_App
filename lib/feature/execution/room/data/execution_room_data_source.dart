@@ -13,7 +13,7 @@ abstract class ExecutionRoomDataSource {
     required String path,
     required Map<String, dynamic> postData,
   });
-  Future<Map<String, dynamic>> uploadDXF({
+  Future<Map<String, dynamic>> uploadLargeVideo({
     required String path,
     required Map<String, dynamic> postData,
   });
@@ -87,7 +87,7 @@ class ExecutionRoomDataSourceImpl implements ExecutionRoomDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> uploadDXF({
+  Future<Map<String, dynamic>> uploadLargeVideo({
     required String path,
     required Map<String, dynamic> postData,
   }) async {
@@ -99,7 +99,7 @@ class ExecutionRoomDataSourceImpl implements ExecutionRoomDataSource {
     formData.addAll(postData);
     var data = FormData.fromMap(formData);
     final response = await dioClient.dio.request(
-      'Upload/UploadDxf',
+      'Upload/UploadLargeFile',
       options: Options(method: 'POST'),
       data: data,
     );

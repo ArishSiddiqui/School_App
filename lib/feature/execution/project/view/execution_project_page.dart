@@ -120,9 +120,6 @@ class _ExecutionProjectPageState extends ConsumerState<ExecutionProjectPage> {
                               itemCount: state.plans.length,
                               itemBuilder: (context, index) => PlanTile(
                                 plan: state.plans[index],
-                                onButtonTap: () => notifier.postCompleteData(
-                                  school: state.plans[index],
-                                ),
                                 onTileTap: () => notifier.goToRoomPage(
                                   school: state.plans[index],
                                 ),

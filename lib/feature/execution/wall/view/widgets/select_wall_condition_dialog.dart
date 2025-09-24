@@ -47,24 +47,24 @@ class _SelectWallConditionDialogState extends State<SelectWallConditionDialog> {
           ),
           ListView.separated(
             padding: const EdgeInsets.symmetric(vertical: 16.0),
-            itemCount: wallConditions.length,
+            itemCount: executionRemarks.length,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
               final bool isSelected = _selectedItems.any(
-                (item) => item["name"] == wallConditions[index]["name"],
+                (item) => item["name"] == executionRemarks[index]["name"],
               );
               return InkWell(
                 onTap: () {
                   setState(() {
                     if (_selectedItems.any(
-                      (item) => item["name"] == wallConditions[index]["name"],
+                      (item) => item["name"] == executionRemarks[index]["name"],
                     )) {
                       _selectedItems.removeWhere(
-                        (item) => item["name"] == wallConditions[index]["name"],
+                        (item) => item["name"] == executionRemarks[index]["name"],
                       );
                     } else {
-                      _selectedItems.add(wallConditions[index]);
+                      _selectedItems.add(executionRemarks[index]);
                     }
                   });
                 },
@@ -82,7 +82,7 @@ class _SelectWallConditionDialogState extends State<SelectWallConditionDialog> {
                     ),
                     Expanded(
                       child: Text(
-                        wallConditions[index]["name"],
+                        executionRemarks[index]["name"],
                         style: const TextStyle(
                           color: ColorsConst.textGrey2,
                           fontWeight: FontWeight.w600,

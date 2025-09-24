@@ -616,7 +616,6 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                 );
                               }
                               Head.back();
-                              CustomLogger.pP(object);
                             }
                           },
                         ),

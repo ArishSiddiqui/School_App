@@ -359,6 +359,7 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                                                   notifier.deleteWallImage(
                                                     id: wallID,
                                                     index: index,
+                                                    isMonitoringRequired: isMonitoringRequired,
                                                   ),
                                               icon: const Icon(
                                                 Icons.delete_outline_rounded,

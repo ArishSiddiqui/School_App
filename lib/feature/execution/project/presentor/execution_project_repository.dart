@@ -26,4 +26,7 @@ abstract class ExecutionProjectRepository {
     required String id,
     required Map<String, dynamic> panel,
   });
+  Either<Failure, List<Map<String, dynamic>>> getLocalPanelsByPanelIds(
+    List<String> ids,
+  );
 }

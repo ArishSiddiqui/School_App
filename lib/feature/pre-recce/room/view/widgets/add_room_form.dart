@@ -225,7 +225,6 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                         widget.room?["wallIDs"]
                                             as List<String>? ??
                                         <String>[];
-                                    // CustomLogger.pP(newWallIDs);
                                     if (newWallIDs.isNotEmpty) {
                                       for (String id in newWallIDs) {
                                         wallIDs.add(id);

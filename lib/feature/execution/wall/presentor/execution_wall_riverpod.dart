@@ -5,7 +5,6 @@ import 'package:video_compress/video_compress.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
-import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -29,7 +28,6 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         showCustomSnackBar(message: failure.message ?? 'An error occurred');
       },
       (data) {
-        CustomLogger.pP(data);
         final List<Map<String, dynamic>> wallImages =
             ((data["wallPhoto"] ?? []) as List)
                 .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
@@ -113,7 +111,6 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         );
       },
       (data) {
-        CustomLogger.pP(data, message: "Panels");
         state = state.copywith(panels: data);
       },
     );
@@ -142,8 +139,8 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         );
         images.add(imageData);
         final bool isCompleted = isMonitoringRequired
-            ? state.videoPath.isNotEmpty && state.wallImages.length >= 2
-            : state.wallImages.length >= 2;
+            ? state.videoPath.isNotEmpty && images.length >= 2
+            : images.length >= 2;
         final Map<String, dynamic> wallData = {
           "wallPhoto": images,
           "isCompleted": isCompleted,
@@ -222,7 +219,11 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     }
   }
 
-  Future<void> deleteWallImage({required String id, required int index}) async {
+  Future<void> deleteWallImage({
+    required String id,
+    required int index,
+    required bool isMonitoringRequired,
+  }) async {
     try {
       List<Map<String, dynamic>> images = List<Map<String, dynamic>>.from(
         state.wallImages,
@@ -232,7 +233,13 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         await file.delete();
       }
       images.removeAt(index);
-      final Map<String, dynamic> wallData = {"wallPhoto": images};
+      final bool isCompleted = isMonitoringRequired
+          ? state.videoPath.isNotEmpty && images.length >= 2
+          : images.length >= 2;
+      final Map<String, dynamic> wallData = {
+        "wallPhoto": images,
+        "isCompleted": isCompleted,
+      };
       _updateWallData(id: id, wall: wallData);
     } catch (e) {
       showCustomSnackBar(message: e.toString());

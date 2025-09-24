@@ -23,6 +23,7 @@ abstract class ExecutionProjectLocalDataSource {
     required String id,
     required Map<String, dynamic> panel,
   });
+  List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids);
 }
 
 class ExecutionProjectLocalDataSourceImpl
@@ -111,5 +112,15 @@ class ExecutionProjectLocalDataSourceImpl
     Map<String, dynamic> data = wallDBPref.read(id) ?? {};
     data.addAll(wall);
     await wallDBPref.createOrUpdate(id, data);
+  }
+
+  @override
+  List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids) {
+    List<Map<String, dynamic>> allObjects = [];
+    for (String id in ids) {
+      final Map<String, dynamic> object = panelDBPref.read(id) ?? {};
+      allObjects.add(object);
+    }
+    return allObjects;
   }
 }
