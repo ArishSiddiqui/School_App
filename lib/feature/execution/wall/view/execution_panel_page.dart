@@ -30,7 +30,6 @@ class ExecutionPanelPage extends ConsumerStatefulWidget {
 
 class _ExecutionPanelPageState extends ConsumerState<ExecutionPanelPage> {
   final TextEditingController remarkController = TextEditingController();
-  final TextEditingController wireLengthController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   @override
@@ -40,7 +39,6 @@ class _ExecutionPanelPageState extends ConsumerState<ExecutionPanelPage> {
   }
 
   initialize() {
-    wireLengthController.text = widget.panelData["wireLength"] ?? "";
     final List<Map<String, dynamic>> result =
         ((widget.panelData["remark"] ?? []) as List)
             .map<Map<String, dynamic>>((c) => Map<String, dynamic>.from(c))
@@ -159,11 +157,6 @@ class _ExecutionPanelPageState extends ConsumerState<ExecutionPanelPage> {
                                 }
                                 return null;
                               },
-                            ),
-                            const SizedBox(height: 16.0),
-                            CustomTextField(
-                              label: "Length of wire",
-                              controller: wireLengthController,
                             ),
                             const SizedBox(height: 16.0),
                             QuestionText(
@@ -297,7 +290,6 @@ class _ExecutionPanelPageState extends ConsumerState<ExecutionPanelPage> {
                           if (_formKey.currentState?.validate() ?? false) {
                             notifier.updatePanel(
                               id: widget.panelData["panelId"].toString(),
-                              wireLength: wireLengthController.text,
                               wallID: widget.panelData["wallId"].toString(),
                             );
                           }

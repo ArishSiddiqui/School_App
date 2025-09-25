@@ -122,7 +122,7 @@ class ExecutionRoomDataSourceImpl implements ExecutionRoomDataSource {
   }) async {
     var data = json.encode(roomData);
     final response = await dioClient.dio.request(
-      'MobileApp/RegisterRoomData',
+      'MobileApp/UpdateExecutionData',
       options: Options(method: 'POST'),
       data: data,
     );

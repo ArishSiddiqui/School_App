@@ -6,6 +6,7 @@ abstract class ExecutionProjectRepository {
   Future<Either<Failure, Map<String, dynamic>>> getPlans(String userId);
   Either<Failure, List<Map<String, dynamic>>> getLocalProjects();
   Either<Failure, List<Map<String, dynamic>>> getLocalPlans();
+  Either<Failure, Map<String, dynamic>> getLocalPlanByID(String planID);
   Future<Either<Failure, void>> createProjectLocally({
     required String id,
     required Map<String, dynamic> project,

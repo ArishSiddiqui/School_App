@@ -62,11 +62,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     );
   }
 
-  Future<void> updatePanel({
-    required String id,
-    required String wireLength,
-    required String wallID,
-  }) async {
+  Future<void> updatePanel({required String id, required String wallID}) async {
     state = state.copywith(status: ApiStatus.loading);
     if (state.panelImages.length < 2) {
       showCustomSnackBar(
@@ -76,7 +72,6 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
       return;
     }
     final Map<String, dynamic> panelAdditionalData = {
-      "wireLength": wireLength,
       "remark": state.selectedConditions,
       "panelImages": state.panelImages,
       "isCompleted": true,
@@ -88,7 +83,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     storeResult.fold(
       (failure) {
         showCustomSnackBar(
-          message: failure.message ?? 'Failed to store object with ID : $id',
+          message: failure.message ?? 'Failed to update panel with ID : $id',
         );
         state = state.copywith(status: ApiStatus.error);
       },
@@ -150,6 +145,14 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     }
+  }
+
+  Future<void> updateLengthOfWire({
+    required String id,
+    required String wireLength,
+  }) async {
+    final Map<String, dynamic> wireData = {"wireLength": wireLength};
+    await _updateWallData(id: id, wall: wireData);
   }
 
   Future<void> pickVideo({

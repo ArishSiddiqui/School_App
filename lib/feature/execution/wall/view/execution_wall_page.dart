@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dotted_border/dotted_border.dart';
@@ -26,7 +27,9 @@ class ExecutionWallPage extends ConsumerStatefulWidget {
 }
 
 class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
+  final TextEditingController wireLengthController = TextEditingController();
   late String wallID;
+  Timer? _timer;
   @override
   initState() {
     super.initState();
@@ -34,6 +37,7 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
   }
 
   initialize() {
+    wireLengthController.text = widget.wallData["wireLength"] ?? "";
     wallID = widget.wallData["wallId"].toString();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final notifier = ref.read(executionWallProvider.notifier);
@@ -117,6 +121,21 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(height: 16.0),
+                    CustomTextField(
+                      label: "Length of wire",
+                      controller: wireLengthController,
+                      onChanged: (val) {
+                        _timer?.cancel();
+                        _timer = Timer(
+                          const Duration(milliseconds: 500),
+                          () => notifier.updateLengthOfWire(
+                            id: wallID,
+                            wireLength: val,
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 16.0),
                     if (isMonitoringRequired) ...[
@@ -359,7 +378,8 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                                                   notifier.deleteWallImage(
                                                     id: wallID,
                                                     index: index,
-                                                    isMonitoringRequired: isMonitoringRequired,
+                                                    isMonitoringRequired:
+                                                        isMonitoringRequired,
                                                   ),
                                               icon: const Icon(
                                                 Icons.delete_outline_rounded,
