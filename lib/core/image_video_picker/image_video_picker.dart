@@ -71,6 +71,7 @@ class ImageVideoPicker {
   Future<File?> generateVideoThumbnail({
     required File videoFile,
     String? fileName,
+    String? appendedPath,
   }) async {
     File? newThumbFile;
     final File tempThumb = await VideoCompress.getFileThumbnail(
@@ -78,7 +79,8 @@ class ImageVideoPicker {
       quality: 50,
       position: -1,
     );
-    final String customPath = "${AppConst.appStoragePath}/Videos/.thumbnail";
+    final String customPath =
+        "${AppConst.appStoragePath}/Uploads${appendedPath == null ? "" : "/$appendedPath"}/Videos/.thumbnail";
     final Directory thumbCustomDir = Directory(customPath);
     // Create folder if it doesn't exist
     if (!await thumbCustomDir.exists()) {
@@ -100,6 +102,7 @@ class ImageVideoPicker {
     required File sourceFile,
     bool isVideo = false,
     bool deleteSource = true,
+    String? appendedPath,
   }) async {
     final File? compressedFile = isVideo
         ? await _compressVideo(sourceFile)
@@ -109,7 +112,7 @@ class ImageVideoPicker {
     }
     File? newThumbFile;
     final String customPath =
-        "${AppConst.appStoragePath}/${isVideo ? "Videos" : "Images"}";
+        "${AppConst.appStoragePath}/Uploads${appendedPath == null ? "" : "/$appendedPath"}/${isVideo ? "Videos" : "Images"}";
     final Directory customDir = Directory(customPath);
     // Create folder if it doesn't exist
     if (!await customDir.exists()) {
@@ -126,6 +129,7 @@ class ImageVideoPicker {
       newThumbFile = await generateVideoThumbnail(
         videoFile: compressedFile,
         fileName: fileName,
+        appendedPath: appendedPath,
       );
     }
 
@@ -140,7 +144,7 @@ class ImageVideoPicker {
         : newFile.path;
   }
 
-  Future<String?> pickAndSaveImage() async {
+  Future<String?> pickAndSaveImage({String? appendedPath}) async {
     if (await _requestStoragePermission()) {
       final XFile? image = await _imagePicker.pickImage(
         source: ImageSource.camera,
@@ -148,7 +152,10 @@ class ImageVideoPicker {
       String? newPath;
       if (image != null) {
         CustomLogger.p(image.path, message: "Image Path");
-        newPath = await _saveFile(sourceFile: File(image.path));
+        newPath = await _saveFile(
+          sourceFile: File(image.path),
+          appendedPath: appendedPath,
+        );
         CustomLogger.p(newPath, message: "Image New Path");
       }
       return newPath;
@@ -158,7 +165,10 @@ class ImageVideoPicker {
     }
   }
 
-  Future<String?> pickAndSaveVideo({bool isLargeVideo = false}) async {
+  Future<String?> pickAndSaveVideo({
+    bool isLargeVideo = false,
+    String? appendedPath,
+  }) async {
     if (await _requestStoragePermission()) {
       final XFile? video = await _imagePicker.pickVideo(
         source: ImageSource.camera,
@@ -167,7 +177,11 @@ class ImageVideoPicker {
       String? newPath;
       if (video != null) {
         CustomLogger.p(video.path, message: "Video Path");
-        newPath = await _saveFile(sourceFile: File(video.path), isVideo: true);
+        newPath = await _saveFile(
+          sourceFile: File(video.path),
+          isVideo: true,
+          appendedPath: appendedPath,
+        );
         CustomLogger.p(newPath, message: "Video New Path");
       }
       return newPath;
@@ -177,9 +191,14 @@ class ImageVideoPicker {
     }
   }
 
-  Future<String?> createAndSaveDXF({required String content}) async {
+  Future<String?> createAndSaveDXF({
+    required String content,
+    String? appendedPath,
+  }) async {
     if (await _requestStoragePermission()) {
-      final Directory directory = Directory("${AppConst.appStoragePath}/DXF");
+      final Directory directory = Directory(
+        "${AppConst.appStoragePath}/Uploads${appendedPath == null ? "" : "/$appendedPath"}/DXF",
+      );
       if (!await directory.exists()) {
         await directory.create(recursive: true);
       }
@@ -197,10 +216,11 @@ class ImageVideoPicker {
   Future<String?> saveAIImage({
     required Uint8List bytes,
     required String dimensions,
+    String? appendedPath,
   }) async {
     if (await _requestStoragePermission()) {
       final Directory directory = Directory(
-        "${AppConst.appStoragePath}/Images",
+        "${AppConst.appStoragePath}/Uploads${appendedPath == null ? "" : "/$appendedPath"}/Images",
       );
       if (!await directory.exists()) {
         await directory.create(recursive: true);

@@ -28,13 +28,23 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
 
   Subscription? _subscription;
 
-  void goToRoomDetailPage({required Map<String, dynamic> roomData}) async {
-    Head.to(AppPages.preRecceRoomDetail, arguments: roomData);
+  void goToRoomDetailPage({
+    required Map<String, dynamic> roomData,
+    required String folderAppendedPath,
+  }) async {
+    Head.to(
+      AppPages.preRecceRoomDetail,
+      arguments: PreRecceRoomDetailPageData(
+        roomData: roomData,
+        folderAppendedPath: folderAppendedPath,
+      ),
+    );
   }
 
   void goToWallPage({
     required Map<String, dynamic> roomData,
     required Map<String, dynamic> wallData,
+    required String folderAppendedPath,
   }) async {
     if (roomData["roomvideo"] == null || roomData["roomvideo"].isEmpty) {
       showCustomSnackBar(
@@ -44,7 +54,11 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     }
     await Head.to(
       AppPages.preRecceWall,
-      arguments: PreRecceWallPageData(roomData: roomData, wallData: wallData),
+      arguments: PreRecceWallPageData(
+        roomData: roomData,
+        wallData: wallData,
+        folderAppendedPath: folderAppendedPath,
+      ),
     );
     List<String> ids = roomData["wallIDs"] as List<String>;
     getWalls(ids);
@@ -84,13 +98,18 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     Head.to(AppPages.videoPlayer, arguments: VideoImageViewerData(path: path));
   }
 
-  Future<void> pickVideo(Map<String, dynamic> roomData) async {
+  Future<void> pickVideo({
+    required Map<String, dynamic> roomData,
+    required String folderAppendedPath,
+  }) async {
     state = state.copywith(uploadingVideo: true);
     try {
       _subscription = VideoCompress.compressProgress$.subscribe((progress) {
         state = state.copywith(compressionProgress: progress);
       });
-      final videoPath = await picker.pickAndSaveVideo();
+      final videoPath = await picker.pickAndSaveVideo(
+        appendedPath: folderAppendedPath,
+      );
       if (videoPath != null) {
         final List<String> vPaths = videoPath.split(",");
         final String id = roomData["mobileroomcode"];

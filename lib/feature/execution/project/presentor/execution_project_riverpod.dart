@@ -23,7 +23,11 @@ class ExecutionProjectStateNotifier
   void goToRoomPage({required Map<String, dynamic> school}) {
     Head.to(
       AppPages.executionRoom,
-      arguments: ExecutionRoomPageData(school: school),
+      arguments: ExecutionRoomPageData(
+        school: school,
+        folderAppendedPath:
+            "Execution/${school["projectId"]}/${school["planId"]}",
+      ),
     );
   }
 
@@ -34,7 +38,10 @@ class ExecutionProjectStateNotifier
   Future<void> pickImage(Map<String, dynamic> planData) async {
     final String wccImgPath = planData["wccPhoto"]?["imagePath"] ?? "";
     try {
-      final imagePath = await picker.pickAndSaveImage();
+      final imagePath = await picker.pickAndSaveImage(
+        appendedPath:
+            "Execution/${planData["projectId"]}/${planData["planId"]}",
+      );
       if (imagePath != null) {
         if (wccImgPath.isNotEmpty) {
           final File image = File(wccImgPath);

@@ -9,7 +9,12 @@ import 'widgets/widgets.dart';
 
 class ExecutionRoomPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> school;
-  const ExecutionRoomPage({required this.school, super.key});
+  final String folderAppendedPath;
+  const ExecutionRoomPage({
+    required this.school,
+    required this.folderAppendedPath,
+    super.key,
+  });
 
   @override
   ConsumerState<ExecutionRoomPage> createState() => _ExecutionRoomPageState();

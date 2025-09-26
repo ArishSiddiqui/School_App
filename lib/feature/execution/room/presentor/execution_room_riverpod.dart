@@ -42,7 +42,11 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
     }
     await Head.to(
       AppPages.executionWall,
-      arguments: PreRecceWallPageData(roomData: roomData, wallData: wallData),
+      arguments: PreRecceWallPageData(
+        roomData: roomData,
+        wallData: wallData,
+        folderAppendedPath: "",
+      ),
     );
     _getWalls(roomData["wallIDs"] as List<String>);
   }
@@ -51,13 +55,18 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
     Head.to(AppPages.videoPlayer, arguments: VideoImageViewerData(path: path));
   }
 
-  Future<void> pickPreVideo(String id) async {
+  Future<void> pickPreVideo({
+    required String id,
+    required String folderAppendedPath,
+  }) async {
     state = state.copywith(uploadingPreVideo: true);
     try {
       _subscription = VideoCompress.compressProgress$.subscribe((progress) {
         state = state.copywith(preCompressionProgress: progress);
       });
-      final videoPath = await picker.pickAndSaveVideo();
+      final videoPath = await picker.pickAndSaveVideo(
+        appendedPath: folderAppendedPath,
+      );
       if (videoPath != null) {
         final List<String> vPaths = videoPath.split(",");
         if (state.preVideoPath.isNotEmpty) {
@@ -92,7 +101,10 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
     }
   }
 
-  Future<void> pickPostVideo(String id) async {
+  Future<void> pickPostVideo({
+    required String id,
+    required String folderAppendedPath,
+  }) async {
     state = state.copywith(uploadingPostVideo: true);
     final bool isDataMissing = state.walls.any(
       (w) => (w["isCompleted"] ?? false) == false,
@@ -113,7 +125,9 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
       _subscription = VideoCompress.compressProgress$.subscribe((progress) {
         state = state.copywith(postCompressionProgress: progress);
       });
-      final videoPath = await picker.pickAndSaveVideo();
+      final videoPath = await picker.pickAndSaveVideo(
+        appendedPath: folderAppendedPath,
+      );
       if (videoPath != null) {
         final List<String> vPaths = videoPath.split(",");
         if (state.postVideoPath.isNotEmpty) {

@@ -13,7 +13,12 @@ import 'widgets/widgets.dart';
 
 class ExecutionRoomDetailPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> roomData;
-  const ExecutionRoomDetailPage({required this.roomData, super.key});
+  final String folderAppendedPath;
+  const ExecutionRoomDetailPage({
+    required this.roomData,
+    required this.folderAppendedPath,
+    super.key,
+  });
 
   @override
   ConsumerState<ExecutionRoomDetailPage> createState() =>
@@ -23,6 +28,7 @@ class ExecutionRoomDetailPage extends ConsumerStatefulWidget {
 class _ExecutionRoomDetailPageState
     extends ConsumerState<ExecutionRoomDetailPage> {
   late String roomID;
+  late String folderAppendedPath;
   @override
   void initState() {
     super.initState();
@@ -30,6 +36,8 @@ class _ExecutionRoomDetailPageState
   }
 
   initialize() {
+    folderAppendedPath =
+        "${widget.folderAppendedPath}/${widget.roomData["mobileRoomCode"]}";
     roomID = widget.roomData["roomId"].toString();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final notifier = ref.read(executionRoomProvider.notifier);
@@ -131,7 +139,10 @@ class _ExecutionRoomDetailPageState
                                 ? () => notifier.viewVideo(
                                     path: state.preVideoPath,
                                   )
-                                : () => notifier.pickPreVideo(roomID),
+                                : () => notifier.pickPreVideo(
+                                    id: roomID,
+                                    folderAppendedPath: folderAppendedPath,
+                                  ),
                             child: DottedBorder(
                               radius: const Radius.circular(10.0),
                               borderType: BorderType.RRect,
@@ -215,8 +226,12 @@ class _ExecutionRoomDetailPageState
                                                                 alpha: 0.4,
                                                               ),
                                                     ),
-                                                    onPressed: () => notifier
-                                                        .pickPreVideo(roomID),
+                                                    onPressed: () =>
+                                                        notifier.pickPreVideo(
+                                                          id: roomID,
+                                                          folderAppendedPath:
+                                                              folderAppendedPath,
+                                                        ),
                                                     icon: const Icon(
                                                       Icons.cached_rounded,
                                                       color: ColorsConst.white,
@@ -264,7 +279,10 @@ class _ExecutionRoomDetailPageState
                                 ? () => notifier.viewVideo(
                                     path: state.postVideoPath,
                                   )
-                                : () => notifier.pickPostVideo(roomID),
+                                : () => notifier.pickPostVideo(
+                                    id: roomID,
+                                    folderAppendedPath: folderAppendedPath,
+                                  ),
                             child: DottedBorder(
                               radius: const Radius.circular(10.0),
                               borderType: BorderType.RRect,
@@ -348,8 +366,12 @@ class _ExecutionRoomDetailPageState
                                                                 alpha: 0.4,
                                                               ),
                                                     ),
-                                                    onPressed: () => notifier
-                                                        .pickPostVideo(roomID),
+                                                    onPressed: () =>
+                                                        notifier.pickPostVideo(
+                                                          id: roomID,
+                                                          folderAppendedPath:
+                                                              folderAppendedPath,
+                                                        ),
                                                     icon: const Icon(
                                                       Icons.cached_rounded,
                                                       color: ColorsConst.white,

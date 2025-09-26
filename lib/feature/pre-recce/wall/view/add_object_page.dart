@@ -12,7 +12,13 @@ import 'widgets/widgets.dart';
 class AddObjectPage extends ConsumerWidget {
   final Map<String, dynamic> wallData;
   final bool isSynced;
-  AddObjectPage({required this.wallData, required this.isSynced, super.key});
+  final String folderAppendedPath;
+  AddObjectPage({
+    required this.wallData,
+    required this.isSynced,
+    required this.folderAppendedPath,
+    super.key,
+  });
 
   final GlobalKey aiAreaKey = GlobalKey();
 
@@ -36,6 +42,7 @@ class AddObjectPage extends ConsumerWidget {
                       : () => notifier.updateAdditionalWallData(
                           wallData: wallData,
                           widgetKey: aiAreaKey,
+                          folderAppendedPath: folderAppendedPath,
                         ),
                   child: const Text(
                     "Update",
@@ -58,6 +65,7 @@ class AddObjectPage extends ConsumerWidget {
                 context: context,
                 builder: (context) => AddObjectForm(
                   wallData: wallData,
+                  folderAppendedPath: folderAppendedPath,
                   wallHeight: state.height!,
                   wallWidth: state.width!,
                 ),
@@ -273,6 +281,7 @@ class AddObjectPage extends ConsumerWidget {
                     context: context,
                     builder: (context) => AddObjectForm(
                       wallData: wallData,
+                      folderAppendedPath: folderAppendedPath,
                       wallHeight: state.height!,
                       wallWidth: state.width!,
                       objectData: state.objects[index],

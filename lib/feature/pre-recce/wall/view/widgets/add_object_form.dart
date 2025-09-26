@@ -17,11 +17,13 @@ import 'widgets.dart';
 
 class AddObjectForm extends StatefulWidget {
   final Map<String, dynamic> wallData;
+  final String folderAppendedPath;
   final double wallHeight;
   final double wallWidth;
   final Map<String, dynamic>? objectData;
   const AddObjectForm({
     required this.wallData,
+    required this.folderAppendedPath,
     required this.wallHeight,
     required this.wallWidth,
     this.objectData,
@@ -367,9 +369,12 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                                                 )
                                                           : () async {
                                                               final String?
-                                                              imagePath =
-                                                                  await notifier
-                                                                      .pickObjectImage();
+                                                              imagePath = await notifier
+                                                                  .pickObjectImage(
+                                                                    folderAppendedPath:
+                                                                        widget
+                                                                            .folderAppendedPath,
+                                                                  );
                                                               if (imagePath !=
                                                                   null) {
                                                                 imagePathNotifier
@@ -466,8 +471,10 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                                                         ),
                                                                         onPressed: () async {
                                                                           final String?
-                                                                          imagePath =
-                                                                              await notifier.pickObjectImage();
+                                                                          imagePath = await notifier.pickObjectImage(
+                                                                            folderAppendedPath:
+                                                                                widget.folderAppendedPath,
+                                                                          );
                                                                           if (imagePath !=
                                                                               null) {
                                                                             notifier.deleteObjectImage(
