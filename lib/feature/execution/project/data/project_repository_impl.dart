@@ -144,4 +144,26 @@ class ExecutionProjectRepositoryImpl implements ExecutionProjectRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Either<Failure, List<Map<String, dynamic>>> getLocalPanelsByPanelIds(
+    List<String> ids,
+  ) {
+    try {
+      final response = localDataSource.getPanelByPanelIds(ids);
+      return Right(response);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+  
+  @override
+  Either<Failure, Map<String, dynamic>> getLocalPlanByID(String planID) {
+    try {
+      final response = localDataSource.getPlanByID(planID);
+      return Right(response);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
 }

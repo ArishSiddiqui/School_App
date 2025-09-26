@@ -1,8 +1,10 @@
 import '../../../../config/local_storage/app_local_prefs.dart';
+import '../../../../core/error/exceptions.dart';
 
 abstract class ExecutionProjectLocalDataSource {
   List<Map<String, dynamic>> getProjects();
   List<Map<String, dynamic>> getPlans();
+  Map<String, dynamic> getPlanByID(String planID);
   Future<void> createProject({
     required String id,
     required Map<String, dynamic> project,
@@ -23,6 +25,7 @@ abstract class ExecutionProjectLocalDataSource {
     required String id,
     required Map<String, dynamic> panel,
   });
+  List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids);
 }
 
 class ExecutionProjectLocalDataSourceImpl
@@ -111,5 +114,25 @@ class ExecutionProjectLocalDataSourceImpl
     Map<String, dynamic> data = wallDBPref.read(id) ?? {};
     data.addAll(wall);
     await wallDBPref.createOrUpdate(id, data);
+  }
+
+  @override
+  List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids) {
+    List<Map<String, dynamic>> allObjects = [];
+    for (String id in ids) {
+      final Map<String, dynamic> object = panelDBPref.read(id) ?? {};
+      allObjects.add(object);
+    }
+    return allObjects;
+  }
+  
+  @override
+  Map<String, dynamic> getPlanByID(String planID) {
+    final Map<String, dynamic>? plan = planDBPref.read(planID);
+    if (plan != null) {
+      return plan;
+    } else {
+      throw LocalDBException("Failed to find plan with id: $planID");
+    }
   }
 }

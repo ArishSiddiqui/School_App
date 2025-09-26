@@ -8,11 +8,18 @@ import '../../../../../core/const/color_const.dart';
 class RoomTile extends StatelessWidget {
   final Map<String, dynamic> room;
   final void Function()? onTileTap;
-  const RoomTile({required this.room, this.onTileTap, super.key});
+  final void Function()? onUploadTap;
+  const RoomTile({
+    required this.room,
+    this.onTileTap,
+    this.onUploadTap,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
     final String name = "${room["roomType"]} - ${room["roomName"]}";
+    final bool isSynced = room["isSynced"] ?? false;
     return InkWell(
       onTap: onTileTap,
       child: Container(
@@ -52,9 +59,12 @@ class RoomTile extends StatelessWidget {
                 backgroundColor: ColorsConst.lightPurple,
                 minimumSize: const Size(40.0, 40.0),
               ),
-              onPressed: onTileTap,
-              icon: const Icon(
-                Icons.keyboard_arrow_right_rounded,
+              tooltip: isSynced ? null : "Upload",
+              onPressed: isSynced ? onTileTap : onUploadTap,
+              icon: Icon(
+                isSynced
+                    ? Icons.keyboard_arrow_right_rounded
+                    : Icons.file_upload_outlined,
                 color: ColorsConst.violet,
               ),
             ),

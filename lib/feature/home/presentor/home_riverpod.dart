@@ -44,6 +44,40 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     }
   }
 
+  Future<void> _getExecutionRemarks() async {
+    final isConnected = await NetworkChecker.hasInternetConnection();
+    if (isConnected) {
+      final charsData = await repository.getMasterData("EXECWALLCONDITION");
+      await charsData.fold(
+        (failure) {
+          showCustomSnackBar(
+            message: failure.message ?? "Failed to get execution remark type.",
+          );
+        },
+        (data) async {
+          await repository.storeMasterDataLocally(
+            id: executionRemarkKey,
+            data: data,
+          );
+          executionRemarks = data;
+        },
+      );
+    } else {
+      final localData = repository.getLocalMasterData(executionRemarkKey);
+      localData.fold(
+        (failure) {
+          showCustomSnackBar(
+            message:
+                failure.message ?? "Failed to get local execution remark type.",
+          );
+        },
+        (data) async {
+          executionRemarks = data;
+        },
+      );
+    }
+  }
+
   Future<void> _getRoomType() async {
     final isConnected = await NetworkChecker.hasInternetConnection();
     if (isConnected) {
@@ -109,7 +143,12 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
   }
 
   Future<void> getAllMasterData() async {
-    await Future.wait([_getRoomType(), _getWallCondition(), _getObstacle()]);
+    await Future.wait([
+      _getRoomType(),
+      _getWallCondition(),
+      _getObstacle(),
+      _getExecutionRemarks(),
+    ]);
   }
 }
 

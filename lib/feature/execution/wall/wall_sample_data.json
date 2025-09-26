@@ -19,17 +19,11 @@
             "isDeleted": null
         }
     ],
-    "wallExecution": true,
-    "wallDXFFile": {
-        "filePath": "",
+    "monitoringVideo": {
+        "videoPath": "",
+        "thumbnailPath": "",
         "uploadedAt": "",
         "serverUrl": ""
-    },
-    "wallMeasurementphoto": {
-        "imagePath": "",
-        "uploadedAt": "",
-        "serverUrl": "",
-        "isAIImage": true
     },
     "wallPhoto": [
         {

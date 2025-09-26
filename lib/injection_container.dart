@@ -30,6 +30,7 @@ import 'feature/execution/project/data/project_local_data_source.dart';
 import 'feature/execution/project/data/project_repository_impl.dart';
 import 'feature/execution/project/presentor/execution_project_repository.dart';
 import 'feature/execution/project/presentor/execution_project_riverpod.dart';
+import 'feature/execution/room/data/execution_room_data_source.dart';
 import 'feature/execution/room/data/execution_room_local_data_source.dart';
 import 'feature/execution/room/data/execution_room_repository_impl.dart';
 import 'feature/execution/room/presentor/execution_room_repository.dart';
@@ -89,7 +90,11 @@ Future<void> init() async {
     () => ExecutionProjectStateNotifier(repository: sl(), picker: sl()),
   );
   sl.registerFactory(
-    () => ExecutionRoomStateNotifier(repository: sl(), picker: sl()),
+    () => ExecutionRoomStateNotifier(
+      repository: sl(),
+      projectRepository: sl(),
+      picker: sl(),
+    ),
   );
   sl.registerFactory(
     () => ExecutionWallStateNotifier(repository: sl(), picker: sl()),
@@ -138,7 +143,7 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<ExecutionRoomRepository>(
-    () => ExecutionRoomRepositoryImpl(localDataSource: sl()),
+    () => ExecutionRoomRepositoryImpl(localDataSource: sl(), dataSource: sl()),
   );
 
   sl.registerLazySingleton<ExecutionWallRepository>(
@@ -179,8 +184,8 @@ Future<void> init() async {
       projectDBPref: sl(instanceName: preRecceProjectBox),
     ),
   );
-  sl.registerLazySingleton<ExecutionProjectDataSource>(
-    () => ExecutionProjectDataSourceImpl(dioClient: sl()),
+  sl.registerLazySingleton<ExecutionRoomDataSource>(
+    () => ExecutionRoomDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton<ExecutionProjectLocalDataSource>(
     () => ExecutionProjectLocalDataSourceImpl(
@@ -196,6 +201,9 @@ Future<void> init() async {
       panelDBPref: sl(instanceName: executionPanelBox),
       wallDBPref: sl(instanceName: executionWallBox),
     ),
+  );
+  sl.registerLazySingleton<ExecutionProjectDataSource>(
+    () => ExecutionProjectDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton<ExecutionRoomLocalDataSource>(
     () => ExecutionRoomLocalDataSourceImpl(

@@ -5,7 +5,6 @@ import 'package:video_compress/video_compress.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
-import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -29,7 +28,6 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         showCustomSnackBar(message: failure.message ?? 'An error occurred');
       },
       (data) {
-        CustomLogger.pP(data);
         final List<Map<String, dynamic>> wallImages =
             ((data["wallPhoto"] ?? []) as List)
                 .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
@@ -64,11 +62,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     );
   }
 
-  Future<void> updatePanel({
-    required String id,
-    required String wireLength,
-    required String wallID,
-  }) async {
+  Future<void> updatePanel({required String id, required String wallID}) async {
     state = state.copywith(status: ApiStatus.loading);
     if (state.panelImages.length < 2) {
       showCustomSnackBar(
@@ -78,7 +72,6 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
       return;
     }
     final Map<String, dynamic> panelAdditionalData = {
-      "wireLength": wireLength,
       "remark": state.selectedConditions,
       "panelImages": state.panelImages,
       "isCompleted": true,
@@ -90,7 +83,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     storeResult.fold(
       (failure) {
         showCustomSnackBar(
-          message: failure.message ?? 'Failed to store object with ID : $id',
+          message: failure.message ?? 'Failed to update panel with ID : $id',
         );
         state = state.copywith(status: ApiStatus.error);
       },
@@ -113,7 +106,6 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         );
       },
       (data) {
-        CustomLogger.pP(data, message: "Panels");
         state = state.copywith(panels: data);
       },
     );
@@ -142,8 +134,8 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         );
         images.add(imageData);
         final bool isCompleted = isMonitoringRequired
-            ? state.videoPath.isNotEmpty && state.wallImages.length >= 2
-            : state.wallImages.length >= 2;
+            ? state.videoPath.isNotEmpty && images.length >= 2
+            : images.length >= 2;
         final Map<String, dynamic> wallData = {
           "wallPhoto": images,
           "isCompleted": isCompleted,
@@ -153,6 +145,14 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     }
+  }
+
+  Future<void> updateLengthOfWire({
+    required String id,
+    required String wireLength,
+  }) async {
+    final Map<String, dynamic> wireData = {"wireLength": wireLength};
+    await _updateWallData(id: id, wall: wireData);
   }
 
   Future<void> pickVideo({
@@ -222,7 +222,11 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     }
   }
 
-  Future<void> deleteWallImage({required String id, required int index}) async {
+  Future<void> deleteWallImage({
+    required String id,
+    required int index,
+    required bool isMonitoringRequired,
+  }) async {
     try {
       List<Map<String, dynamic>> images = List<Map<String, dynamic>>.from(
         state.wallImages,
@@ -232,7 +236,13 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         await file.delete();
       }
       images.removeAt(index);
-      final Map<String, dynamic> wallData = {"wallPhoto": images};
+      final bool isCompleted = isMonitoringRequired
+          ? state.videoPath.isNotEmpty && images.length >= 2
+          : images.length >= 2;
+      final Map<String, dynamic> wallData = {
+        "wallPhoto": images,
+        "isCompleted": isCompleted,
+      };
       _updateWallData(id: id, wall: wallData);
     } catch (e) {
       showCustomSnackBar(message: e.toString());

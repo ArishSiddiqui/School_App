@@ -14,12 +14,10 @@ import '../../../../../core/utils/custom_utils.dart';
 
 class PlanTile extends StatelessWidget {
   final Map<String, dynamic> plan;
-  final void Function()? onButtonTap;
   final void Function()? onTileTap;
   final void Function()? onImagePick;
   PlanTile({
     required this.plan,
-    this.onButtonTap,
     this.onTileTap,
     this.onImagePick,
     super.key,
@@ -134,20 +132,6 @@ class PlanTile extends StatelessWidget {
                   ],
                 ),
                 if (isExpanded) ...[
-                  const SizedBox(height: 16.0),
-                  CustomButton(
-                    name: "Upload",
-                    onTap: () {
-                      if (wccImgPath.isEmpty) {
-                        showCustomSnackBar(
-                          message:
-                              'Please upload the WCC image before proceeding.',
-                        );
-                        return;
-                      }
-                      onButtonTap?.call();
-                    },
-                  ),
                   const SizedBox(height: 16.0),
                   QuestionText(
                     text: "WCC Photo",

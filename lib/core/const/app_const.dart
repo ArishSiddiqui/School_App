@@ -25,6 +25,7 @@ String userName = "";
 List<Map<String, dynamic>> roomTypes = [];
 List<Map<String, dynamic>> wallConditions = [];
 List<Map<String, dynamic>> objects = [];
+List<Map<String, dynamic>> executionRemarks = [];
 //* End
 
 const String masterBox = "masterBox";
@@ -32,6 +33,7 @@ const String masterBox = "masterBox";
 const String roomTypeKey = "roomType";
 const String conditionTypeKey = "conditionType";
 const String objectTypeKey = "objectType";
+const String executionRemarkKey = "executionRemark";
 //* End
 const String userBox = "userBox";
 const String userLanguage = "userLanguage";
