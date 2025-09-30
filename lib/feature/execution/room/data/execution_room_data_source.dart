@@ -127,7 +127,7 @@ class ExecutionRoomDataSourceImpl implements ExecutionRoomDataSource {
       data: data,
     );
     if (response.statusCode == 200) {
-      if (response.data["status"] == 201) {
+      if (response.data["status"] == 200) {
         return response.data as Map<String, dynamic>;
       } else {
         throw ServerException(

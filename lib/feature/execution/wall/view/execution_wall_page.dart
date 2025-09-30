@@ -16,9 +16,11 @@ import 'widgets/widgets.dart';
 class ExecutionWallPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> roomData;
   final Map<String, dynamic> wallData;
+  final String folderAppendedPath;
   const ExecutionWallPage({
     required this.roomData,
     required this.wallData,
+    required this.folderAppendedPath,
     super.key,
   });
 
@@ -30,6 +32,7 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
   final TextEditingController wireLengthController = TextEditingController();
   late String wallID;
   Timer? _timer;
+  late String folderAppendedPath;
   @override
   initState() {
     super.initState();
@@ -37,6 +40,8 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
   }
 
   initialize() {
+    folderAppendedPath =
+        "${widget.folderAppendedPath}/${widget.wallData["mobileWallCode"]}";
     wireLengthController.text = widget.wallData["wireLength"] ?? "";
     wallID = widget.wallData["wallId"].toString();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -157,6 +162,7 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                                 : () => notifier.pickVideo(
                                     id: wallID,
                                     isMonitoringRequired: isMonitoringRequired,
+                                    folderAppendedPath: folderAppendedPath,
                                   ),
                             child: DottedBorder(
                               radius: const Radius.circular(10.0),
@@ -246,6 +252,8 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                                                           id: wallID,
                                                           isMonitoringRequired:
                                                               isMonitoringRequired,
+                                                          folderAppendedPath:
+                                                              folderAppendedPath,
                                                         ),
                                                     icon: const Icon(
                                                       Icons.cached_rounded,
@@ -303,6 +311,7 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                               onTap: () => notifier.pickWallImage(
                                 wallID: wallID,
                                 isMonitoringRequired: isMonitoringRequired,
+                                folderAppendedPath: folderAppendedPath,
                               ),
                               child: DottedBorder(
                                 radius: const Radius.circular(8.0),
@@ -405,6 +414,7 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                             panelData: state.panels[index],
                             wallData: widget.wallData,
                             isSynced: isSynced,
+                            folderAppendedPath: folderAppendedPath,
                           ),
                         );
                       },

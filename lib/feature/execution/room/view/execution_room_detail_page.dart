@@ -416,6 +416,7 @@ class _ExecutionRoomDetailPageState
                         onTileTap: () => notifier.goToWallPage(
                           roomData: widget.roomData,
                           wallData: state.walls[index],
+                          folderAppendedPath: folderAppendedPath,
                         ),
                       );
                     },

@@ -26,13 +26,23 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
 
   Subscription? _subscription;
 
-  void goToRoomDetailPage({required Map<String, dynamic> roomData}) async {
-    Head.to(AppPages.executionRoomDetail, arguments: roomData);
+  void goToRoomDetailPage({
+    required Map<String, dynamic> roomData,
+    required String folderAppendedPath,
+  }) async {
+    Head.to(
+      AppPages.executionRoomDetail,
+      arguments: ExecutionRoomDetailPageData(
+        room: roomData,
+        folderAppendedPath: folderAppendedPath,
+      ),
+    );
   }
 
   void goToWallPage({
     required Map<String, dynamic> roomData,
     required Map<String, dynamic> wallData,
+    required String folderAppendedPath,
   }) async {
     if (state.preVideoPath.isEmpty) {
       showCustomSnackBar(
@@ -45,7 +55,7 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
       arguments: PreRecceWallPageData(
         roomData: roomData,
         wallData: wallData,
-        folderAppendedPath: "",
+        folderAppendedPath: folderAppendedPath,
       ),
     );
     _getWalls(roomData["wallIDs"] as List<String>);
@@ -421,7 +431,8 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
             message: "Pre-video or Post-video has not been uploaded.",
           );
           return;
-        } else if (preRoomVidServerUrl.isEmpty) {
+        }
+        if (preRoomVidServerUrl.isEmpty) {
           final roomVidResult = await repository.uploadVideo(
             path: preRoomVid,
             postData: postData,
@@ -441,7 +452,8 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
               await repository.updateRoomLocally(id: roomID, room: room);
             },
           );
-        } else if (postRoomVidServerUrl.isEmpty) {
+        }
+        if (postRoomVidServerUrl.isEmpty) {
           final roomVidResult = await repository.uploadVideo(
             path: postRoomVid,
             postData: postData,
@@ -653,14 +665,19 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
               await result.fold(
                 (failure) {
                   showCustomSnackBar(
-                    message: failure.message ?? 'Failed to upload object image',
+                    message: failure.message ?? 'Failed to upload room data.',
                   );
                 },
                 (apiData) async {
                   final String syncedAt = DateTime.now().toIso8601String();
-                  data["syncedAt"] = syncedAt;
-                  data["isSynced"] = true;
-                  await repository.updateRoomLocally(id: roomID, room: data);
+                  Map<String, dynamic> updatedRoom = Map<String, dynamic>.from(
+                    data,
+                  );
+                  updatedRoom.addAll({"syncedAt": syncedAt, "isSynced": true});
+                  await repository.updateRoomLocally(
+                    id: roomID,
+                    room: updatedRoom,
+                  );
                   getRoomsByRoomIDs(List<String>.from(schoolData["roomIDs"]));
                   showCustomSnackBar(
                     message:

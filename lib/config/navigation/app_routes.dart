@@ -162,6 +162,7 @@ class AppRoutes {
           return ExecutionWallPage(
             roomData: data.roomData,
             wallData: data.wallData,
+            folderAppendedPath: data.folderAppendedPath,
           );
         },
       ),
@@ -178,6 +179,7 @@ class AppRoutes {
             isSynced: data.isSynced,
             panelData: data.panelData,
             wallData: data.wallData,
+            folderAppendedPath: data.folderAppendedPath,
           );
         },
       ),
@@ -259,9 +261,11 @@ class ExecutionPanelPageData {
   final Map<String, dynamic> wallData;
   final Map<String, dynamic> panelData;
   final bool isSynced;
+  final String folderAppendedPath;
   const ExecutionPanelPageData({
     required this.wallData,
     required this.panelData,
     required this.isSynced,
+    required this.folderAppendedPath,
   });
 }
