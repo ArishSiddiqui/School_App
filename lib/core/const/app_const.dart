@@ -50,6 +50,12 @@ const String executionPlanBox = "executionPlanBox";
 const String executionWallBox = "executionWallBox";
 const String executionRoomBox = "executionRoomBox";
 const String executionPanelBox = "executionPanelBox";
+//# Post Recce Table
+const String postRecceProjectBox = "postRecceProjectBox";
+const String postReccePlanBox = "postReccePlanBox";
+const String postRecceWallBox = "postRecceWallBox";
+const String postRecceRoomBox = "postRecceRoomBox";
+const String postReccePanelBox = "postReccePanelBox";
 
 const LinearGradient lightYellowGradient = LinearGradient(
   colors: [ColorsConst.white, ColorsConst.lightYellow],

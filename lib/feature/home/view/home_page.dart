@@ -90,6 +90,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     {
       "name": "Post-Recce",
       "image": AssetImages.postRecce,
+      "pageName": AppPages.postRecceProject,
       "color": ColorsConst.lightPink,
     },
     {
