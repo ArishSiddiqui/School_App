@@ -13,13 +13,19 @@ import 'widgets/widgets.dart';
 
 class RoomDetailPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> roomData;
-  const RoomDetailPage({required this.roomData, super.key});
+  final String folderAppendedPath;
+  const RoomDetailPage({
+    required this.roomData,
+    required this.folderAppendedPath,
+    super.key,
+  });
 
   @override
   ConsumerState<RoomDetailPage> createState() => _RoomDetailPageState();
 }
 
 class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
+  late String folderAppendedPath;
   @override
   void initState() {
     super.initState();
@@ -27,6 +33,8 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
   }
 
   initialize() {
+    folderAppendedPath =
+        "${widget.folderAppendedPath}/${widget.roomData["mobileroomcode"]}";
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final notifier = ref.read(roomProvider.notifier);
       notifier.updateVideoAndThumbnailPath(
@@ -132,7 +140,10 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                                   )
                                 : state.uploadingVideo
                                 ? null
-                                : () => notifier.pickVideo(widget.roomData),
+                                : () => notifier.pickVideo(
+                                    roomData: widget.roomData,
+                                    folderAppendedPath: folderAppendedPath,
+                                  ),
                             child: DottedBorder(
                               radius: const Radius.circular(10.0),
                               borderType: BorderType.RRect,
@@ -218,7 +229,10 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                                                     ),
                                                     onPressed: () =>
                                                         notifier.pickVideo(
-                                                          widget.roomData,
+                                                          roomData:
+                                                              widget.roomData,
+                                                          folderAppendedPath:
+                                                              folderAppendedPath,
                                                         ),
                                                     icon: const Icon(
                                                       Icons.cached_rounded,
@@ -269,6 +283,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                         onTileTap: () => notifier.goToWallPage(
                           roomData: widget.roomData,
                           wallData: state.walls[index],
+                          folderAppendedPath: folderAppendedPath,
                         ),
                         onEditDone: () {
                           notifier.getWalls(

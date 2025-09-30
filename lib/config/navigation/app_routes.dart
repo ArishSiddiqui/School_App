@@ -74,7 +74,11 @@ class AppRoutes {
         builder: (BuildContext context) {
           final PreRecceWallPageData data =
               settings.arguments as PreRecceWallPageData;
-          return WallPage(roomData: data.roomData, wallData: data.wallData);
+          return WallPage(
+            roomData: data.roomData,
+            wallData: data.wallData,
+            folderAppendedPath: data.folderAppendedPath,
+          );
         },
       ),
       AppPages.addWallObject => MaterialPageRoute(
@@ -85,6 +89,7 @@ class AppRoutes {
           return AddObjectPage(
             wallData: data.wallData,
             isSynced: data.isSynced,
+            folderAppendedPath: data.folderAppendedPath,
           );
         },
       ),
@@ -99,8 +104,11 @@ class AppRoutes {
       AppPages.preRecceRoomDetail => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) {
+          final PreRecceRoomDetailPageData data =
+              settings.arguments as PreRecceRoomDetailPageData;
           return RoomDetailPage(
-            roomData: settings.arguments as Map<String, dynamic>,
+            roomData: data.roomData,
+            folderAppendedPath: data.folderAppendedPath,
           );
         },
       ),
@@ -129,14 +137,22 @@ class AppRoutes {
         builder: (BuildContext context) {
           final ExecutionRoomPageData data =
               settings.arguments as ExecutionRoomPageData;
-          return ExecutionRoomPage(school: data.school);
+          return ExecutionRoomPage(
+            school: data.school,
+            folderAppendedPath: data.folderAppendedPath,
+          );
         },
       ),
       AppPages.executionRoomDetail => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => ExecutionRoomDetailPage(
-          roomData: settings.arguments as Map<String, dynamic>,
-        ),
+        builder: (BuildContext context) {
+          final ExecutionRoomDetailPageData data =
+              settings.arguments as ExecutionRoomDetailPageData;
+          return ExecutionRoomDetailPage(
+            roomData: data.room,
+            folderAppendedPath: data.folderAppendedPath,
+          );
+        },
       ),
       AppPages.executionWall => MaterialPageRoute(
         settings: settings,
@@ -146,6 +162,7 @@ class AppRoutes {
           return ExecutionWallPage(
             roomData: data.roomData,
             wallData: data.wallData,
+            folderAppendedPath: data.folderAppendedPath,
           );
         },
       ),
@@ -162,6 +179,7 @@ class AppRoutes {
             isSynced: data.isSynced,
             panelData: data.panelData,
             wallData: data.wallData,
+            folderAppendedPath: data.folderAppendedPath,
           );
         },
       ),
@@ -185,12 +203,23 @@ class VerifyOtpPageData {
   const VerifyOtpPageData({required this.mobileNo, required this.userID});
 }
 
+class PreRecceRoomDetailPageData {
+  final Map<String, dynamic> roomData;
+  final String folderAppendedPath;
+  const PreRecceRoomDetailPageData({
+    required this.roomData,
+    required this.folderAppendedPath,
+  });
+}
+
 class PreRecceAddObjectPageData {
   final Map<String, dynamic> wallData;
   final bool isSynced;
+  final String folderAppendedPath;
   const PreRecceAddObjectPageData({
     required this.wallData,
     required this.isSynced,
+    required this.folderAppendedPath,
   });
 }
 
@@ -202,21 +231,41 @@ class PreRecceRoomPageData {
 class PreRecceWallPageData {
   final Map<String, dynamic> roomData;
   final Map<String, dynamic> wallData;
-  const PreRecceWallPageData({required this.roomData, required this.wallData});
+  final String folderAppendedPath;
+  const PreRecceWallPageData({
+    required this.roomData,
+    required this.wallData,
+    required this.folderAppendedPath,
+  });
 }
 
 class ExecutionRoomPageData {
   final Map<String, dynamic> school;
-  const ExecutionRoomPageData({required this.school});
+  final String folderAppendedPath;
+  const ExecutionRoomPageData({
+    required this.school,
+    required this.folderAppendedPath,
+  });
+}
+
+class ExecutionRoomDetailPageData {
+  final Map<String, dynamic> room;
+  final String folderAppendedPath;
+  const ExecutionRoomDetailPageData({
+    required this.room,
+    required this.folderAppendedPath,
+  });
 }
 
 class ExecutionPanelPageData {
   final Map<String, dynamic> wallData;
   final Map<String, dynamic> panelData;
   final bool isSynced;
+  final String folderAppendedPath;
   const ExecutionPanelPageData({
     required this.wallData,
     required this.panelData,
     required this.isSynced,
+    required this.folderAppendedPath,
   });
 }

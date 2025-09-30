@@ -113,6 +113,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
 
   Future<void> pickWallImage({
     required String wallID,
+    required String folderAppendedPath,
     required bool isMonitoringRequired,
   }) async {
     if (state.panels.any((p) => (p["isCompleted"] ?? false) == false)) {
@@ -122,7 +123,9 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
       return;
     }
     try {
-      final String? imagePath = await picker.pickAndSaveImage();
+      final String? imagePath = await picker.pickAndSaveImage(
+        appendedPath: folderAppendedPath,
+      );
       if (imagePath != null) {
         final Map<String, dynamic> imageData = {
           "imagePath": imagePath,
@@ -157,6 +160,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
 
   Future<void> pickVideo({
     required String id,
+    required String folderAppendedPath,
     required bool isMonitoringRequired,
   }) async {
     state = state.copywith(uploadingVideo: true);
@@ -164,7 +168,10 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
       _subscription = VideoCompress.compressProgress$.subscribe((progress) {
         state = state.copywith(compressionProgress: progress);
       });
-      final videoPath = await picker.pickAndSaveVideo(isLargeVideo: true);
+      final videoPath = await picker.pickAndSaveVideo(
+        isLargeVideo: true,
+        appendedPath: folderAppendedPath,
+      );
       if (videoPath != null) {
         final List<String> vPaths = videoPath.split(",");
         if (state.videoPath.isNotEmpty) {
@@ -202,9 +209,11 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     }
   }
 
-  Future<void> pickPanelImage() async {
+  Future<void> pickPanelImage({required String folderAppendedPath}) async {
     try {
-      final String? imagePath = await picker.pickAndSaveImage();
+      final String? imagePath = await picker.pickAndSaveImage(
+        appendedPath: folderAppendedPath,
+      );
       if (imagePath != null) {
         final Map<String, dynamic> imageData = {
           "imagePath": imagePath,
@@ -277,7 +286,20 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     required Map<String, dynamic> wallData,
     required Map<String, dynamic> panelData,
     required bool isSynced,
+    required String folderAppendedPath,
   }) async {
+    if (isSynced || panelData["isCompleted"]) {
+      Head.to(
+        AppPages.executionPanel,
+        arguments: ExecutionPanelPageData(
+          wallData: wallData,
+          panelData: panelData,
+          isSynced: isSynced,
+          folderAppendedPath: folderAppendedPath,
+        ),
+      );
+      return;
+    }
     final code = await Head.to(AppPages.qrScanner);
     if (code.toString() == panelData["panelCode"]) {
       Head.to(
@@ -286,6 +308,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
           wallData: wallData,
           panelData: panelData,
           isSynced: isSynced,
+          folderAppendedPath: folderAppendedPath,
         ),
       );
     } else if (code != null) {

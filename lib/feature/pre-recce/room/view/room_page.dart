@@ -16,9 +16,12 @@ class RoomPage extends ConsumerStatefulWidget {
 }
 
 class _RoomPageState extends ConsumerState<RoomPage> {
+  late String folderAppendedPath;
   @override
   initState() {
     super.initState();
+    folderAppendedPath =
+        "PreRecce/${widget.school["projectId"]}/${widget.school["planId"]}";
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => ref
           .read(roomProvider.notifier)
@@ -125,6 +128,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
                                   room: state.rooms[index],
                                   onTileTap: () => notifier.goToRoomDetailPage(
                                     roomData: state.rooms[index],
+                                    folderAppendedPath: folderAppendedPath,
                                   ),
                                   onDeleteTap: () async {
                                     await notifier.deleteRoom(

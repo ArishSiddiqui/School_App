@@ -73,7 +73,10 @@ class WallStateNotifier extends StateNotifier<WallState> {
     );
   }
 
-  Future<String?> _saveAIImage({required GlobalKey widgetKey}) async {
+  Future<String?> _saveAIImage({
+    required GlobalKey widgetKey,
+    required String folderAppendedPath,
+  }) async {
     try {
       // Find the RenderRepaintBoundary
       RenderRepaintBoundary boundary =
@@ -88,6 +91,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
       String? imgPath = await picker.saveAIImage(
         bytes: pngBytes,
         dimensions: "${state.height.toString()}x${state.width.toString()}",
+        appendedPath: folderAppendedPath,
       );
       return imgPath;
     } catch (e) {
@@ -95,7 +99,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
     }
   }
 
-  Future<String?> _createDXFFile() async {
+  Future<String?> _createDXFFile({required String folderAppendedPath}) async {
     // DXF Header
     StringBuffer dxf = StringBuffer();
     dxf.writeln("0");
@@ -134,7 +138,10 @@ class WallStateNotifier extends StateNotifier<WallState> {
     dxf.writeln("0");
     dxf.writeln("EOF");
 
-    final String? path = await picker.createAndSaveDXF(content: dxf.toString());
+    final String? path = await picker.createAndSaveDXF(
+      content: dxf.toString(),
+      appendedPath: folderAppendedPath,
+    );
     return path;
   }
 
@@ -178,6 +185,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
   Future<void> updateAdditionalWallData({
     required GlobalKey widgetKey,
     required Map<String, dynamic> wallData,
+    required String folderAppendedPath,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
     if (wallData["wallMeasurementphoto"]["imagePath"] != null ||
@@ -194,8 +202,13 @@ class WallStateNotifier extends StateNotifier<WallState> {
         await dxf.delete();
       }
     }
-    final String? aiImagePath = await _saveAIImage(widgetKey: widgetKey);
-    final String? dxfPath = await _createDXFFile();
+    final String? aiImagePath = await _saveAIImage(
+      widgetKey: widgetKey,
+      folderAppendedPath: folderAppendedPath,
+    );
+    final String? dxfPath = await _createDXFFile(
+      folderAppendedPath: folderAppendedPath,
+    );
     if (aiImagePath != null) {
       wallData["wallMeasurementphoto"] = {
         "imagePath": aiImagePath,
@@ -300,9 +313,11 @@ class WallStateNotifier extends StateNotifier<WallState> {
     state = state.copywith(isExecutable: value);
   }
 
-  Future<void> pickImage() async {
+  Future<void> pickImage({required String folderAppendedPath}) async {
     try {
-      final String? imagePath = await picker.pickAndSaveImage();
+      final String? imagePath = await picker.pickAndSaveImage(
+        appendedPath: folderAppendedPath,
+      );
       if (imagePath != null) {
         final Map<String, dynamic> imageData = {
           "imagePath": imagePath,
@@ -320,9 +335,11 @@ class WallStateNotifier extends StateNotifier<WallState> {
     }
   }
 
-  Future<String?> pickObjectImage() async {
+  Future<String?> pickObjectImage({required String folderAppendedPath}) async {
     try {
-      final String? imagePath = await picker.pickAndSaveImage();
+      final String? imagePath = await picker.pickAndSaveImage(
+        appendedPath: folderAppendedPath,
+      );
       return imagePath;
     } catch (e) {
       showCustomSnackBar(message: e.toString());
@@ -360,6 +377,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
   void goToAddObjectPage({
     required Map<String, dynamic> wallData,
     required bool isSynced,
+    required String folderAppendedPath,
   }) {
     final double? area = state.area;
     if (area == null || area <= 0.0) {
@@ -373,6 +391,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
       arguments: PreRecceAddObjectPageData(
         wallData: wallData,
         isSynced: isSynced,
+        folderAppendedPath: folderAppendedPath,
       ),
     );
   }

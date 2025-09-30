@@ -9,7 +9,12 @@ import 'widgets/widgets.dart';
 
 class ExecutionRoomPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> school;
-  const ExecutionRoomPage({required this.school, super.key});
+  final String folderAppendedPath;
+  const ExecutionRoomPage({
+    required this.school,
+    required this.folderAppendedPath,
+    super.key,
+  });
 
   @override
   ConsumerState<ExecutionRoomPage> createState() => _ExecutionRoomPageState();
@@ -108,6 +113,7 @@ class _ExecutionRoomPageState extends ConsumerState<ExecutionRoomPage> {
                       room: state.rooms[index],
                       onTileTap: () => notifier.goToRoomDetailPage(
                         roomData: state.rooms[index],
+                        folderAppendedPath: widget.folderAppendedPath,
                       ),
                       onUploadTap: () => notifier.postCompleteData(
                         room: state.rooms[index],

@@ -17,10 +17,12 @@ class ExecutionPanelPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> wallData;
   final Map<String, dynamic> panelData;
   final bool isSynced;
+  final String folderAppendedPath;
   const ExecutionPanelPage({
     required this.wallData,
     required this.panelData,
     required this.isSynced,
+    required this.folderAppendedPath,
     super.key,
   });
 
@@ -182,7 +184,10 @@ class _ExecutionPanelPageState extends ConsumerState<ExecutionPanelPage> {
                                   state.panelImages.length < 6 &&
                                       index == state.panelImages.length
                                   ? GestureDetector(
-                                      onTap: notifier.pickPanelImage,
+                                      onTap: () => notifier.pickPanelImage(
+                                        folderAppendedPath:
+                                            widget.folderAppendedPath,
+                                      ),
                                       child: DottedBorder(
                                         radius: const Radius.circular(8.0),
                                         borderType: BorderType.RRect,

@@ -16,7 +16,13 @@ import 'widgets/widgets.dart';
 class WallPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> roomData;
   final Map<String, dynamic> wallData;
-  const WallPage({required this.roomData, required this.wallData, super.key});
+  final String folderAppendedPath;
+  const WallPage({
+    required this.roomData,
+    required this.wallData,
+    required this.folderAppendedPath,
+    super.key,
+  });
 
   @override
   ConsumerState<WallPage> createState() => WallPageState();
@@ -29,6 +35,7 @@ class WallPageState extends ConsumerState<WallPage> {
   final TextEditingController wireLengthController = TextEditingController();
   final GlobalKey<FormState> _wallKey = GlobalKey<FormState>();
   List<Map<String, dynamic>> selectedConditions = [];
+  late String folderAppendedPath;
   @override
   initState() {
     super.initState();
@@ -36,6 +43,8 @@ class WallPageState extends ConsumerState<WallPage> {
   }
 
   initialize() {
+    folderAppendedPath =
+        "${widget.folderAppendedPath}/${widget.wallData["mobilewallcode"]}";
     heightController.text = widget.wallData["wallHeight"]?.toString() ?? "";
     widthController.text = widget.wallData["wallWidth"]?.toString() ?? "";
     remarkController.text = widget.wallData["wallCondition"];
@@ -131,6 +140,7 @@ class WallPageState extends ConsumerState<WallPage> {
             notifier.goToAddObjectPage(
               wallData: updatedWall,
               isSynced: isSynced,
+              folderAppendedPath: folderAppendedPath,
             );
           }
         },
@@ -291,7 +301,9 @@ class WallPageState extends ConsumerState<WallPage> {
                             state.wallImages.length < 6 &&
                                 index == state.wallImages.length
                             ? GestureDetector(
-                                onTap: notifier.pickImage,
+                                onTap: () => notifier.pickImage(
+                                  folderAppendedPath: folderAppendedPath,
+                                ),
                                 child: DottedBorder(
                                   radius: const Radius.circular(8.0),
                                   borderType: BorderType.RRect,
