@@ -3,14 +3,14 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failure.dart';
-import '../presentor/execution_project_repository.dart';
+import '../presentor/post_recce_project_repository.dart';
 import 'project_data_source.dart';
 import 'project_local_data_source.dart';
 
-class ExecutionProjectRepositoryImpl implements ExecutionProjectRepository {
-  final ExecutionProjectDataSource dataSource;
-  final ExecutionProjectLocalDataSource localDataSource;
-  const ExecutionProjectRepositoryImpl({
+class PostRecceProjectRepositoryImpl implements PostRecceProjectRepository {
+  final PostRecceProjectDataSource dataSource;
+  final PostRecceProjectLocalDataSource localDataSource;
+  const PostRecceProjectRepositoryImpl({
     required this.dataSource,
     required this.localDataSource,
   });
@@ -156,7 +156,7 @@ class ExecutionProjectRepositoryImpl implements ExecutionProjectRepository {
       return Left(LocalDBFailure(e.toString()));
     }
   }
-  
+
   @override
   Either<Failure, Map<String, dynamic>> getLocalPlanByID(String planID) {
     try {

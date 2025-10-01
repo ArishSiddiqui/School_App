@@ -94,6 +94,7 @@ class AppConst {
       _deviceID = _androidSDK < 29 ? androidInfo.fingerprint : androidInfo.id;
       final dir = await getExternalStorageDirectory();
       if (dir != null) {
+        // print("Def Path : ${dir.path}");
         String tempAppPath = "";
         final List<String> paths = dir.path.split("/");
         for (String p in paths) {
@@ -104,7 +105,10 @@ class AppConst {
             break;
           }
         }
-        appPath = "$tempAppPath/CanImage";
+        appPath = _androidSDK >= 29 && _androidSDK <= 32
+            ? "${dir.path}/CanImage"
+            : "$tempAppPath/CanImage";
+        // print("Storage Path : $appPath");
       }
     } else if (Platform.isIOS) {
       final iosInfo = await deviceInfo.iosInfo;

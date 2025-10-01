@@ -131,6 +131,7 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                     CustomTextField(
                       label: "Length of wire",
                       controller: wireLengthController,
+                      keyboardType: TextInputType.number,
                       onChanged: (val) {
                         _timer?.cancel();
                         _timer = Timer(

@@ -26,7 +26,7 @@ class PostRecceProjectStateNotifier
       arguments: ExecutionRoomPageData(
         school: school,
         folderAppendedPath:
-            "Execution/${school["projectId"]}/${school["planId"]}",
+            "PostRecce/${school["projectId"]}/${school["planId"]}",
       ),
     );
   }

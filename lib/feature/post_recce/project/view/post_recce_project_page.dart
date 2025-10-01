@@ -48,7 +48,7 @@ class _PostRecceProjectPageState extends ConsumerState<PostRecceProjectPage> {
                 color: ColorsConst.white,
               ),
             ),
-      appBar: const CustomAppBar(showBackButton: true, title: "PostRecce"),
+      appBar: const CustomAppBar(showBackButton: true, title: "Post Recce"),
       body: SafeArea(
         child: Container(
           width: double.infinity,

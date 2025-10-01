@@ -50,6 +50,15 @@ import 'feature/post_recce/project/data/project_local_data_source.dart';
 import 'feature/post_recce/project/data/project_repository_impl.dart';
 import 'feature/post_recce/project/presentor/post_recce_project_repository.dart';
 import 'feature/post_recce/project/presentor/post_recce_project_riverpod.dart';
+import 'feature/post_recce/room/data/post_recce_room_data_source.dart';
+import 'feature/post_recce/room/data/post_recce_room_local_data_source.dart';
+import 'feature/post_recce/room/data/post_recce_room_repository_impl.dart';
+import 'feature/post_recce/room/presentor/post_recce_room_repository.dart';
+import 'feature/post_recce/room/presentor/post_recce_room_riverpod.dart';
+import 'feature/post_recce/wall/data/post_recce_wall_local_data_source.dart';
+import 'feature/post_recce/wall/data/post_recce_wall_repository_impl.dart';
+import 'feature/post_recce/wall/presentor/post_recce_wall_repository.dart';
+import 'feature/post_recce/wall/presentor/post_recce_wall_riverpod.dart';
 import 'feature/pre-recce/project/data/project_data_source.dart';
 import 'feature/pre-recce/project/data/project_local_data_source.dart';
 import 'feature/pre-recce/project/data/project_repository_impl.dart';
@@ -107,6 +116,16 @@ Future<void> init() async {
   sl.registerFactory(
     () => PostRecceProjectStateNotifier(repository: sl(), picker: sl()),
   );
+  sl.registerFactory(
+    () => PostRecceRoomStateNotifier(
+      repository: sl(),
+      picker: sl(),
+      projectRepository: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => PostRecceWallStateNotifier(repository: sl(), picker: sl()),
+  );
 
   // Repository
   sl.registerLazySingleton<SignUpRepository>(
@@ -163,6 +182,14 @@ Future<void> init() async {
         PostRecceProjectRepositoryImpl(dataSource: sl(), localDataSource: sl()),
   );
 
+  sl.registerLazySingleton<PostRecceRoomRepository>(
+    () => PostRecceRoomRepositoryImpl(dataSource: sl(), localDataSource: sl()),
+  );
+
+  sl.registerLazySingleton<PostRecceWallRepository>(
+    () => PostRecceWallRepositoryImpl(localDataSource: sl()),
+  );
+
   // Data Source
   sl.registerLazySingleton<SignUpDataSource>(
     () => SignUpDataSourceImpl(dioClient: sl()),
@@ -200,6 +227,9 @@ Future<void> init() async {
   sl.registerLazySingleton<ExecutionRoomDataSource>(
     () => ExecutionRoomDataSourceImpl(dioClient: sl()),
   );
+  sl.registerLazySingleton<PostRecceRoomDataSource>(
+    () => PostRecceRoomDataSourceImpl(dioClient: sl()),
+  );
   sl.registerLazySingleton<ExecutionProjectLocalDataSource>(
     () => ExecutionProjectLocalDataSourceImpl(
       planDBPref: sl(instanceName: executionPlanBox),
@@ -224,6 +254,12 @@ Future<void> init() async {
       wallDBPref: sl(instanceName: executionWallBox),
     ),
   );
+  sl.registerLazySingleton<PostRecceWallLocalDataSource>(
+    () => PostRecceWallLocalDataSourceImpl(
+      panelDBPref: sl(instanceName: postReccePanelBox),
+      wallDBPref: sl(instanceName: postRecceWallBox),
+    ),
+  );
   sl.registerLazySingleton<ExecutionProjectDataSource>(
     () => ExecutionProjectDataSourceImpl(dioClient: sl()),
   );
@@ -234,6 +270,12 @@ Future<void> init() async {
     () => ExecutionRoomLocalDataSourceImpl(
       roomDBPref: sl(instanceName: executionRoomBox),
       wallDBPref: sl(instanceName: executionWallBox),
+    ),
+  );
+  sl.registerLazySingleton<PostRecceRoomLocalDataSource>(
+    () => PostRecceRoomLocalDataSourceImpl(
+      roomDBPref: sl(instanceName: postRecceRoomBox),
+      wallDBPref: sl(instanceName: postRecceWallBox),
     ),
   );
   sl.registerLazySingleton<RoomDataSource>(

@@ -14,7 +14,7 @@ import '../../feature/execution/wall/view/execution_wall_page.dart';
 import '../../feature/execution/wall/view/qr_scanner_page.dart';
 import '../../feature/home/view/home_page.dart';
 import '../../feature/language/view/language_page.dart';
-import '../../feature/post_recce/project/view/execution_project_page.dart';
+import '../../feature/post_recce/project/view/post_recce_project_page.dart';
 import '../../feature/post_recce/room/view/post_recce_room_detail_page.dart';
 import '../../feature/post_recce/room/view/post_recce_room_page.dart';
 import '../../feature/post_recce/wall/view/post_recce_panel_page.dart';
