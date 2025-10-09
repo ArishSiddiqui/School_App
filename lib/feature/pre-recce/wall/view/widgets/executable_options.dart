@@ -31,7 +31,7 @@ class ExecutableOptions extends StatelessWidget {
               ),
             ),
             groupValue: groupValue,
-            onChanged: onChanged,
+            onChanged: isSynced ? null : onChanged,
           ),
         ),
         Expanded(

@@ -67,6 +67,6 @@ class ColorsConst {
   /// #F6F2FF
   static const Color veryPale = Color(0xFFF6F2FF);
 
-  // ///#1B1734
-  // static const Color black1 = Color(0xFF)
+  ///#FFDA03
+  static const Color sFYellow = Color(0xFFFFDA03);
 }

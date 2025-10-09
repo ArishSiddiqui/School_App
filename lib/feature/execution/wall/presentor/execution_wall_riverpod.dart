@@ -288,7 +288,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     required bool isSynced,
     required String folderAppendedPath,
   }) async {
-    if (isSynced || panelData["isCompleted"]) {
+    if (isSynced || (panelData["isCompleted"] ?? false)) {
       Head.to(
         AppPages.executionPanel,
         arguments: ExecutionPanelPageData(

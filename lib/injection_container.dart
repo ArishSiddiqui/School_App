@@ -45,6 +45,20 @@ import 'feature/home/data/home_repository_impl.dart';
 import 'feature/home/presentor/home_repository.dart';
 import 'feature/home/presentor/home_riverpod.dart';
 import 'feature/language/presentor/language_riverpod.dart';
+import 'feature/post_recce/project/data/project_data_source.dart';
+import 'feature/post_recce/project/data/project_local_data_source.dart';
+import 'feature/post_recce/project/data/project_repository_impl.dart';
+import 'feature/post_recce/project/presentor/post_recce_project_repository.dart';
+import 'feature/post_recce/project/presentor/post_recce_project_riverpod.dart';
+import 'feature/post_recce/room/data/post_recce_room_data_source.dart';
+import 'feature/post_recce/room/data/post_recce_room_local_data_source.dart';
+import 'feature/post_recce/room/data/post_recce_room_repository_impl.dart';
+import 'feature/post_recce/room/presentor/post_recce_room_repository.dart';
+import 'feature/post_recce/room/presentor/post_recce_room_riverpod.dart';
+import 'feature/post_recce/wall/data/post_recce_wall_local_data_source.dart';
+import 'feature/post_recce/wall/data/post_recce_wall_repository_impl.dart';
+import 'feature/post_recce/wall/presentor/post_recce_wall_repository.dart';
+import 'feature/post_recce/wall/presentor/post_recce_wall_riverpod.dart';
 import 'feature/pre-recce/project/data/project_data_source.dart';
 import 'feature/pre-recce/project/data/project_local_data_source.dart';
 import 'feature/pre-recce/project/data/project_repository_impl.dart';
@@ -99,6 +113,19 @@ Future<void> init() async {
   sl.registerFactory(
     () => ExecutionWallStateNotifier(repository: sl(), picker: sl()),
   );
+  sl.registerFactory(
+    () => PostRecceProjectStateNotifier(repository: sl(), picker: sl()),
+  );
+  sl.registerFactory(
+    () => PostRecceRoomStateNotifier(
+      repository: sl(),
+      picker: sl(),
+      projectRepository: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => PostRecceWallStateNotifier(repository: sl(), picker: sl()),
+  );
 
   // Repository
   sl.registerLazySingleton<SignUpRepository>(
@@ -150,6 +177,19 @@ Future<void> init() async {
     () => ExecutionWallRepositoryImpl(localDataSource: sl()),
   );
 
+  sl.registerLazySingleton<PostRecceProjectRepository>(
+    () =>
+        PostRecceProjectRepositoryImpl(dataSource: sl(), localDataSource: sl()),
+  );
+
+  sl.registerLazySingleton<PostRecceRoomRepository>(
+    () => PostRecceRoomRepositoryImpl(dataSource: sl(), localDataSource: sl()),
+  );
+
+  sl.registerLazySingleton<PostRecceWallRepository>(
+    () => PostRecceWallRepositoryImpl(localDataSource: sl()),
+  );
+
   // Data Source
   sl.registerLazySingleton<SignUpDataSource>(
     () => SignUpDataSourceImpl(dioClient: sl()),
@@ -187,6 +227,9 @@ Future<void> init() async {
   sl.registerLazySingleton<ExecutionRoomDataSource>(
     () => ExecutionRoomDataSourceImpl(dioClient: sl()),
   );
+  sl.registerLazySingleton<PostRecceRoomDataSource>(
+    () => PostRecceRoomDataSourceImpl(dioClient: sl()),
+  );
   sl.registerLazySingleton<ExecutionProjectLocalDataSource>(
     () => ExecutionProjectLocalDataSourceImpl(
       planDBPref: sl(instanceName: executionPlanBox),
@@ -196,19 +239,43 @@ Future<void> init() async {
       wallDBPref: sl(instanceName: executionWallBox),
     ),
   );
+  sl.registerLazySingleton<PostRecceProjectLocalDataSource>(
+    () => PostRecceProjectLocalDataSourceImpl(
+      planDBPref: sl(instanceName: postReccePlanBox),
+      projectDBPref: sl(instanceName: postRecceProjectBox),
+      panelDBPref: sl(instanceName: postReccePanelBox),
+      roomDBPref: sl(instanceName: postRecceRoomBox),
+      wallDBPref: sl(instanceName: postRecceWallBox),
+    ),
+  );
   sl.registerLazySingleton<ExecutionWallLocalDataSource>(
     () => ExecutionWallLocalDataSourceImpl(
       panelDBPref: sl(instanceName: executionPanelBox),
       wallDBPref: sl(instanceName: executionWallBox),
     ),
   );
+  sl.registerLazySingleton<PostRecceWallLocalDataSource>(
+    () => PostRecceWallLocalDataSourceImpl(
+      panelDBPref: sl(instanceName: postReccePanelBox),
+      wallDBPref: sl(instanceName: postRecceWallBox),
+    ),
+  );
   sl.registerLazySingleton<ExecutionProjectDataSource>(
     () => ExecutionProjectDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton<PostRecceProjectDataSource>(
+    () => PostRecceProjectDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton<ExecutionRoomLocalDataSource>(
     () => ExecutionRoomLocalDataSourceImpl(
       roomDBPref: sl(instanceName: executionRoomBox),
       wallDBPref: sl(instanceName: executionWallBox),
+    ),
+  );
+  sl.registerLazySingleton<PostRecceRoomLocalDataSource>(
+    () => PostRecceRoomLocalDataSourceImpl(
+      roomDBPref: sl(instanceName: postRecceRoomBox),
+      wallDBPref: sl(instanceName: postRecceWallBox),
     ),
   );
   sl.registerLazySingleton<RoomDataSource>(
@@ -308,6 +375,41 @@ Future<void> init() async {
   sl.registerLazySingleton<AppLocalPrefs>(
     () => executionPanelDB,
     instanceName: executionPanelBox,
+  );
+  //! Post Recce Prjoect DB
+  final postRecceProjectDB = AppLocalPrefs(postRecceProjectBox);
+  await postRecceProjectDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => postRecceProjectDB,
+    instanceName: postRecceProjectBox,
+  );
+  //! Post Recce Plan DB
+  final postReccePlanDB = AppLocalPrefs(postReccePlanBox);
+  await postReccePlanDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => postReccePlanDB,
+    instanceName: postReccePlanBox,
+  );
+  //! Post Recce Room DB
+  final postRecceRoomDB = AppLocalPrefs(postRecceRoomBox);
+  await postRecceRoomDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => postRecceRoomDB,
+    instanceName: postRecceRoomBox,
+  );
+  //! Post Recce Wall DB
+  final postRecceWallDB = AppLocalPrefs(postRecceWallBox);
+  await postRecceWallDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => postRecceWallDB,
+    instanceName: postRecceWallBox,
+  );
+  //! Post Recce Panel DB
+  final postReccePanelDB = AppLocalPrefs(postReccePanelBox);
+  await postReccePanelDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => postReccePanelDB,
+    instanceName: postReccePanelBox,
   );
 
   // Internal

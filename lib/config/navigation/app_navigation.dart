@@ -25,6 +25,12 @@ class AppPages {
   static const String executionWall = '/executionWall';
   static const String qrScanner = '/qrScanner';
   static const String executionPanel = '/executionPanel';
+  //* Post Recce
+  static const String postRecceProject = '/postRecceProject';
+  static const String postRecceRoom = '/postRecceRoom';
+  static const String postRecceRoomDetail = '/postRecceRoomDetail';
+  static const String postRecceWall = '/postRecceWall';
+  static const String postReccePanel = '/postReccePanel';
 }
 
 class Head {

@@ -14,6 +14,11 @@ import '../../feature/execution/wall/view/execution_wall_page.dart';
 import '../../feature/execution/wall/view/qr_scanner_page.dart';
 import '../../feature/home/view/home_page.dart';
 import '../../feature/language/view/language_page.dart';
+import '../../feature/post_recce/project/view/post_recce_project_page.dart';
+import '../../feature/post_recce/room/view/post_recce_room_detail_page.dart';
+import '../../feature/post_recce/room/view/post_recce_room_page.dart';
+import '../../feature/post_recce/wall/view/post_recce_panel_page.dart';
+import '../../feature/post_recce/wall/view/post_recce_wall_page.dart';
 import '../../feature/pre-recce/project/view/project_page.dart';
 import '../../feature/pre-recce/room/view/room_detail_page.dart';
 import '../../feature/pre-recce/room/view/room_page.dart';
@@ -176,6 +181,57 @@ class AppRoutes {
           final ExecutionPanelPageData data =
               settings.arguments as ExecutionPanelPageData;
           return ExecutionPanelPage(
+            isSynced: data.isSynced,
+            panelData: data.panelData,
+            wallData: data.wallData,
+            folderAppendedPath: data.folderAppendedPath,
+          );
+        },
+      ),
+      AppPages.postRecceProject => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const PostRecceProjectPage(),
+      ),
+      AppPages.postRecceRoom => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final ExecutionRoomPageData data =
+              settings.arguments as ExecutionRoomPageData;
+          return PostRecceRoomPage(
+            school: data.school,
+            folderAppendedPath: data.folderAppendedPath,
+          );
+        },
+      ),
+      AppPages.postRecceRoomDetail => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final ExecutionRoomDetailPageData data =
+              settings.arguments as ExecutionRoomDetailPageData;
+          return PostRecceRoomDetailPage(
+            roomData: data.room,
+            folderAppendedPath: data.folderAppendedPath,
+          );
+        },
+      ),
+      AppPages.postRecceWall => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final PreRecceWallPageData data =
+              settings.arguments as PreRecceWallPageData;
+          return PostRecceWallPage(
+            roomData: data.roomData,
+            wallData: data.wallData,
+            folderAppendedPath: data.folderAppendedPath,
+          );
+        },
+      ),
+      AppPages.postReccePanel => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) {
+          final ExecutionPanelPageData data =
+              settings.arguments as ExecutionPanelPageData;
+          return PostReccePanelPage(
             isSynced: data.isSynced,
             panelData: data.panelData,
             wallData: data.wallData,
