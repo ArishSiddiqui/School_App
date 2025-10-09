@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// import '../../../../config/navigation/navigator.dart';
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/networkChecker/network_checker.dart';
@@ -27,6 +28,33 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
     );
   }
 
+  Timer? _debounce;
+
+  void searchSchoolByName(String? val) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      state = state.copywith(isSearchingPlans: true);
+      if (val == null || val.isEmpty) {
+        state = state.copywith(
+          searchedPlans: state.plans,
+          isSearchingPlans: false,
+        );
+        return;
+      }
+      final List<Map<String, dynamic>> searchedOutput = state.plans
+          .where(
+            (p) => p["schoolName"].toString().toLowerCase().contains(
+              val.toLowerCase(),
+            ),
+          )
+          .toList();
+      state = state.copywith(
+        searchedPlans: searchedOutput,
+        isSearchingPlans: false,
+      );
+    });
+  }
+
   void updateSelectedProjectName(String name) {
     state = state.copywith(selectedProjectName: name);
   }
@@ -43,7 +71,11 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
         final List<Map<String, dynamic>> plansByID = apiData
             .where((p) => p["projectId"] == projectID)
             .toList();
-        state = state.copywith(status: ApiStatus.success, plans: plansByID);
+        state = state.copywith(
+          status: ApiStatus.success,
+          plans: plansByID,
+          searchedPlans: plansByID,
+        );
       },
     );
   }

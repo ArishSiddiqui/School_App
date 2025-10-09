@@ -30,6 +30,11 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
     ref.invalidate(projectProvider);
   }
 
+  final OutlineInputBorder borderDeco = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8.0),
+    borderSide: const BorderSide(color: ColorsConst.violet, width: 1.0),
+  );
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(projectProvider);
@@ -107,15 +112,49 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
                             notifier.updateSelectedProjectName(value!),
                       ),
                     ),
+                    if (state.plans.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: 16.0,
+                          left: 15.0,
+                          right: 16.0,
+                        ),
+                        child: TextField(
+                          onChanged: notifier.searchSchoolByName,
+                          style: const TextStyle(color: ColorsConst.textBlack),
+                          decoration: InputDecoration(
+                            isCollapsed: true,
+                            suffixIcon: const Icon(
+                              Icons.search,
+                              color: ColorsConst.violet,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 11.0,
+                              horizontal: 15.0,
+                            ),
+                            hintText: "Search by school name",
+                            hintStyle: const TextStyle(
+                              color: ColorsConst.textGrey,
+                            ),
+                            border: borderDeco,
+                            enabledBorder: borderDeco,
+                            disabledBorder: borderDeco,
+                            focusedBorder: borderDeco,
+                          ),
+                        ),
+                      ),
+                    ],
                     Expanded(
-                      child: state.plans.isEmpty
+                      child: state.searchedPlans.isEmpty
                           ? const CustomNoDataWidget(heading: "No plans found")
+                          : state.isSearchingPlans
+                          ? const CustomLoader()
                           : ListView.separated(
                               padding: const EdgeInsets.only(
                                 top: 20.0,
                                 bottom: 80.0,
                               ),
-                              itemCount: state.plans.length,
+                              itemCount: state.searchedPlans.length,
                               itemBuilder: (context, index) => PlanTile(
                                 plan: state.plans[index],
                                 onButtonTap: () {},

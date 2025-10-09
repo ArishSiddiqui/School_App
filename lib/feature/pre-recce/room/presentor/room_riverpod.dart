@@ -173,6 +173,12 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     required String id,
     required Map<String, dynamic> roomData,
   }) async {
+    if (state.walls.length <= 1) {
+      showCustomSnackBar(
+        message: "You can’t delete all walls, at least one wall must remain.",
+      );
+      return;
+    }
     state = state.copywith(status: ApiStatus.loading);
     final localResult = await repository.deleteLocalWall(id);
     await localResult.fold(

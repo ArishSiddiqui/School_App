@@ -72,7 +72,7 @@ class _AddRoomFormState extends State<AddRoomForm> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            "${widget.room == null ? "Add" : "Update"} Wall Details",
+                            "${widget.room == null ? "Add" : "Update"} Class Details",
                             style: const TextStyle(
                               fontSize: 20.0,
                               color: ColorsConst.iconBlack,
@@ -90,7 +90,6 @@ class _AddRoomFormState extends State<AddRoomForm> {
                             children: [
                               CustomTextField(
                                 controller: floorController,
-                                keyboardType: TextInputType.number,
                                 inputFormatter: [
                                   FilteringTextInputFormatter.digitsOnly,
                                 ],
@@ -199,17 +198,7 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                                 .isNotEmpty
                                         ? widget.room!["mobileroomcode"]
                                         : "RM_${DateTime.now().toUniqueID()}";
-                                    // final int difference = widget.room == null
-                                    //     ? int.parse(wallNumberController.text)
-                                    //     : int.parse(wallNumberController.text) -
-                                    //           (widget.room?["wallIDs"] as List)
-                                    //               .length;
                                     final List<String> newWallIDs =
-                                        // difference == 0
-                                        // ? (widget.room?["wallIDs"]
-                                        //           as List<String>? ??
-                                        //       <String>[])
-                                        // :
                                         await notifier.createWalls(
                                           roomID: roomID,
                                           wallNo: int.parse(

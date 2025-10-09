@@ -48,6 +48,9 @@ class WallPageState extends ConsumerState<WallPage> {
     heightController.text = widget.wallData["wallHeight"]?.toString() ?? "";
     widthController.text = widget.wallData["wallWidth"]?.toString() ?? "";
     remarkController.text = widget.wallData["wallCondition"];
+    wireLengthController.text = widget.wallData["wireLength"].isEmpty
+        ? "0"
+        : widget.wallData["wireLength"] ?? "0";
     selectedConditions = (widget.wallData["wallConditions"] as List? ?? [])
         .map<Map<String, dynamic>>((c) => Map<String, dynamic>.from(c))
         .toList();
@@ -77,10 +80,7 @@ class WallPageState extends ConsumerState<WallPage> {
         actions: isSynced
             ? null
             : [
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: ColorsConst.violet,
-                  ),
+                IconButton(
                   onPressed: () async {
                     if (_wallKey.currentState?.validate() ?? false) {
                       if (state.wallImages.isEmpty) {
@@ -99,16 +99,21 @@ class WallPageState extends ConsumerState<WallPage> {
                       updatedWall["wallHeight"] = state.height;
                       updatedWall["wallWidth"] = state.width;
                       updatedWall["wallAreaSqft"] = state.area;
-                      await notifier.updateWallData(
-                        id: updatedWall["mobilewallcode"],
-                        wall: updatedWall,
+                      if (!isSynced) {
+                        await notifier.updateWallData(
+                          id: updatedWall["mobilewallcode"],
+                          wall: updatedWall,
+                        );
+                      }
+                      notifier.goToAddObjectPage(
+                        wallData: updatedWall,
+                        isSynced: isSynced,
+                        folderAppendedPath: folderAppendedPath,
                       );
                     }
                   },
-                  child: const Text(
-                    "Update",
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
+                  icon: const Icon(Icons.add, color: ColorsConst.violet),
+                  tooltip: "${isSynced ? "View" : "Add"} Obstacle",
                 ),
               ],
       ),
@@ -137,19 +142,14 @@ class WallPageState extends ConsumerState<WallPage> {
                 wall: updatedWall,
               );
             }
-            notifier.goToAddObjectPage(
-              wallData: updatedWall,
-              isSynced: isSynced,
-              folderAppendedPath: folderAppendedPath,
-            );
           }
         },
         backgroundColor: ColorsConst.violet,
         foregroundColor: ColorsConst.white,
-        icon: const Icon(Icons.arrow_forward_rounded),
-        label: Text(
-          "${isSynced ? "View" : "Add"} Obstacle",
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        icon: const Icon(Icons.sync_rounded),
+        label: const Text(
+          "Update",
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: SafeArea(
@@ -259,7 +259,7 @@ class WallPageState extends ConsumerState<WallPage> {
                                   remarkController.text = conditions.join(", ");
                                 }
                               },
-                        label: "Remark",
+                        label: "Wall Condition",
                         maxLines: 3,
                         controller: remarkController,
                         autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -275,7 +275,7 @@ class WallPageState extends ConsumerState<WallPage> {
                       ),
                       const SizedBox(height: 16.0),
                       CustomTextField(
-                        label: "Length of wire",
+                        label: "Length of wire (meter)",
                         canEdit: !isSynced,
                         controller: wireLengthController,
                       ),
@@ -407,7 +407,7 @@ class WallPageState extends ConsumerState<WallPage> {
                                 }
                                 return null;
                               },
-                              label: "Height",
+                              label: "Height (inch)",
                               hint: "in",
                             ),
                           ),
@@ -426,7 +426,7 @@ class WallPageState extends ConsumerState<WallPage> {
                                 }
                                 return null;
                               },
-                              label: "Width",
+                              label: "Width (inch)",
                               hint: "in",
                             ),
                           ),

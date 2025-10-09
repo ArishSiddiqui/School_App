@@ -274,6 +274,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                     itemCount: state.walls.length,
                     itemBuilder: (context, index) {
                       return WallTile(
+                        key: ValueKey(state.walls[index]["mobilewallcode"]),
                         wall: state.walls[index],
                         isSynced: isSynced,
                         onDeleteTap: () => notifier.deleteWall(
