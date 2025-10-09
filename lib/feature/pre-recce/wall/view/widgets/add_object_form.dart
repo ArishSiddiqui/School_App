@@ -50,6 +50,7 @@ class _AddObjectFormState extends State<AddObjectForm> {
   final ValueNotifier<String?> imagePathNotifier = ValueNotifier<String?>(null);
   final ValueNotifier<bool> blockXNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<bool> blockYNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> billable = ValueNotifier<bool>(false);
   Map<String, dynamic> objectTypeData = {};
 
   @override
@@ -72,6 +73,7 @@ class _AddObjectFormState extends State<AddObjectForm> {
     objectTypeNotifier.value = objectTypeData["name"];
     areaNotifier.value = widget.objectData?["areaSqft"];
     imagePathNotifier.value = widget.objectData?["obstacleimage"]["imagePath"];
+    billable.value = widget.objectData?["billable"] ?? false;
   }
 
   void calculateArea({String? height, String? width}) {
@@ -83,6 +85,14 @@ class _AddObjectFormState extends State<AddObjectForm> {
     final double dWidth = double.parse(width);
     blockXNotifier.value = dHeight >= widget.wallHeight;
     blockYNotifier.value = dWidth >= widget.wallWidth;
+    if (dHeight == widget.wallHeight) {
+      topController.text = "0.0";
+      bottomController.text = "0.0";
+    }
+    if (dWidth == widget.wallWidth) {
+      rightController.text = "0.0";
+      leftController.text = "0.0";
+    }
     final double area = (dHeight * dWidth) / 144;
     areaNotifier.value = area;
   }
@@ -150,6 +160,18 @@ class _AddObjectFormState extends State<AddObjectForm> {
                     key: _formKey,
                     child: ListView(
                       children: [
+                        const QuestionText(text: "Is Billable?"),
+                        ValueListenableBuilder(
+                          valueListenable: billable,
+                          builder: (context, value, _) {
+                            return ExecutableOptions(
+                              groupValue: value,
+                              isSynced: false,
+                              onChanged: (val) => billable.value = val ?? false,
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16.0),
                         ValueListenableBuilder(
                           valueListenable: objectTypeNotifier,
                           builder: (context, val, _) {
@@ -207,12 +229,12 @@ class _AddObjectFormState extends State<AddObjectForm> {
                               child: CustomTextField(
                                 controller: heightController,
                                 onChanged: (height) {
+                                  topController.clear();
+                                  bottomController.clear();
                                   calculateArea(
                                     height: height,
                                     width: widthController.text,
                                   );
-                                  topController.clear();
-                                  bottomController.clear();
                                 },
                                 keyboardType: TextInputType.number,
                                 validator: (val) {
@@ -232,12 +254,12 @@ class _AddObjectFormState extends State<AddObjectForm> {
                               child: CustomTextField(
                                 controller: widthController,
                                 onChanged: (width) {
+                                  rightController.clear();
+                                  leftController.clear();
                                   calculateArea(
                                     width: width,
                                     height: heightController.text,
                                   );
-                                  rightController.clear();
-                                  leftController.clear();
                                 },
                                 keyboardType: TextInputType.number,
                                 validator: (val) {
@@ -599,6 +621,7 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                 "left": double.parse(leftController.text),
                                 "right": double.parse(rightController.text),
                                 "mobileobstaclecode": objectID,
+                                "billable": billable.value,
                                 "isCompleted": true,
                               };
                               await notifier.addObject(

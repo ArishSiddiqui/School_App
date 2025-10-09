@@ -44,9 +44,17 @@ class WallStateNotifier extends StateNotifier<WallState> {
           wallImages: wallImages,
           height: data["wallHeight"],
           width: data["wallWidth"],
+          isAIImage: data["wallMeasurementphoto"]["isAIImage"],
+          measurementImagePath: data["wallMeasurementphoto"]["isAIImage"]
+              ? ""
+              : data["wallMeasurementphoto"]["imagePath"],
         );
       },
     );
+  }
+
+  void updateAIImageValue(bool? val) {
+    state = state.copywith(isAIImage: val);
   }
 
   Future<void> updateWallData({
@@ -78,6 +86,8 @@ class WallStateNotifier extends StateNotifier<WallState> {
     required String folderAppendedPath,
   }) async {
     try {
+      // Deleting Manually Upload Measurement Image
+      await _deleteMeasurementImage();
       // Find the RenderRepaintBoundary
       RenderRepaintBoundary boundary =
           widgetKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
@@ -188,6 +198,14 @@ class WallStateNotifier extends StateNotifier<WallState> {
     required String folderAppendedPath,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
+    if (!state.isAIImage && state.measurementImagePath.isEmpty) {
+      showCustomSnackBar(
+        message:
+            'Upload the measurement image before proceeding with the update.',
+      );
+      state = state.copywith(status: ApiStatus.initial);
+      return;
+    }
     if (wallData["wallMeasurementphoto"]["imagePath"] != null ||
         wallData["wallMeasurementphoto"]["imagePath"].isNotEmpty) {
       final File img = File(wallData["wallMeasurementphoto"]["imagePath"]);
@@ -202,10 +220,13 @@ class WallStateNotifier extends StateNotifier<WallState> {
         await dxf.delete();
       }
     }
-    final String? aiImagePath = await _saveAIImage(
-      widgetKey: widgetKey,
-      folderAppendedPath: folderAppendedPath,
-    );
+    final String? aiImagePath = state.isAIImage
+        ? await _saveAIImage(
+            widgetKey: widgetKey,
+            folderAppendedPath: folderAppendedPath,
+          )
+        : state.measurementImagePath;
+
     final String? dxfPath = await _createDXFFile(
       folderAppendedPath: folderAppendedPath,
     );
@@ -214,7 +235,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
         "imagePath": aiImagePath,
         "uploadedAt": "",
         "serverUrl": "",
-        "isAIImage": true,
+        "isAIImage": state.isAIImage,
       };
     } else {
       showCustomSnackBar(
@@ -332,6 +353,31 @@ class WallStateNotifier extends StateNotifier<WallState> {
       }
     } catch (e) {
       showCustomSnackBar(message: e.toString());
+    }
+  }
+
+  Future<void> pickMeasurementImage({
+    required String folderAppendedPath,
+  }) async {
+    try {
+      final String? imagePath = await picker.pickAndSaveImage(
+        appendedPath: folderAppendedPath,
+      );
+      if (imagePath != null) {
+        await _deleteMeasurementImage();
+        state = state.copywith(measurementImagePath: imagePath);
+      }
+    } catch (e) {
+      showCustomSnackBar(message: e.toString());
+    }
+  }
+
+  Future<void> _deleteMeasurementImage() async {
+    if (state.measurementImagePath.isNotEmpty) {
+      final File file = File(state.measurementImagePath);
+      if (await file.exists()) {
+        await file.delete();
+      }
     }
   }
 

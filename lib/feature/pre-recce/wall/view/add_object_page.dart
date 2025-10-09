@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -83,181 +86,315 @@ class AddObjectPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: QuestionText(
                 text: "Wall Measurement Photo",
                 sndWidget: SvgPicture.asset(AssetIcons.images),
               ),
             ),
+            Row(
+              children: [
+                Expanded(
+                  child: RadioListTile<bool>(
+                    contentPadding: const EdgeInsets.all(0),
+                    value: true,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                    title: const Text(
+                      "App Image",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: ColorsConst.textBlack,
+                      ),
+                    ),
+                    groupValue: state.isAIImage,
+                    onChanged: isSynced ? null : notifier.updateAIImageValue,
+                  ),
+                ),
+                Expanded(
+                  child: RadioListTile<bool>(
+                    contentPadding: const EdgeInsets.all(0),
+                    value: false,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                    title: const Text(
+                      "Upload Image",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: ColorsConst.textBlack,
+                      ),
+                    ),
+                    groupValue: state.isAIImage,
+                    onChanged: isSynced ? null : notifier.updateAIImageValue,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16.0),
             AspectRatio(
               aspectRatio: 1,
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10.0),
-                  color: ColorsConst.bgGrey,
-                ),
-                child: state.height == null || state.width == null
-                    ? null
-                    : LayoutBuilder(
-                        builder: (context, constraints) {
-                          final parentWidth = constraints.maxWidth;
-                          final parentHeight = constraints.maxHeight;
+              child: state.isAIImage
+                  ? Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10.0),
+                        color: ColorsConst.bgGrey,
+                      ),
+                      child: state.height == null || state.width == null
+                          ? null
+                          : LayoutBuilder(
+                              builder: (context, constraints) {
+                                final parentWidth = constraints.maxWidth;
+                                final parentHeight = constraints.maxHeight;
 
-                          final rectWidth = state.width!;
-                          final rectHeight = state.height!;
+                                final rectWidth = state.width!;
+                                final rectHeight = state.height!;
 
-                          // Scale factor so rectangle fits inside container
-                          final scale = [
-                            parentWidth / rectWidth,
-                            parentHeight / rectHeight,
-                          ].reduce((a, b) => a < b ? a : b);
-                          final scaledWidth = rectWidth * scale;
-                          final scaledHeight = rectHeight * scale;
+                                // Scale factor so rectangle fits inside container
+                                final scale = [
+                                  parentWidth / rectWidth,
+                                  parentHeight / rectHeight,
+                                ].reduce((a, b) => a < b ? a : b);
+                                final scaledWidth = rectWidth * scale;
+                                final scaledHeight = rectHeight * scale;
 
-                          return InteractiveViewer(
-                            minScale: scale > 1 ? 0.5 : scale,
-                            maxScale: scale * 9.0,
-                            boundaryMargin: const EdgeInsets.all(
-                              double.infinity,
-                            ),
-                            child: Center(
-                              child: Transform.scale(
-                                scale: scale > 1 ? 0.5 : scale,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    // Rectangle
-                                    RepaintBoundary(
-                                      key: aiAreaKey,
-                                      child: Container(
-                                        height: scaledHeight,
-                                        width: scaledWidth,
-                                        decoration: const BoxDecoration(
-                                          color: ColorsConst.white,
-                                          boxShadow: [
-                                            BoxShadow(
-                                              offset: Offset(2, 2),
-                                              blurRadius: 4.0,
-                                              spreadRadius: 0.0,
-                                              color: ColorsConst.disabledGrey,
+                                return InteractiveViewer(
+                                  minScale: scale > 1 ? 0.5 : scale,
+                                  maxScale: scale * 9.0,
+                                  boundaryMargin: const EdgeInsets.all(
+                                    double.infinity,
+                                  ),
+                                  child: Center(
+                                    child: Transform.scale(
+                                      scale: scale > 1 ? 0.5 : scale,
+                                      child: Stack(
+                                        clipBehavior: Clip.none,
+                                        children: [
+                                          // Rectangle
+                                          RepaintBoundary(
+                                            key: aiAreaKey,
+                                            child: Container(
+                                              height: scaledHeight,
+                                              width: scaledWidth,
+                                              decoration: const BoxDecoration(
+                                                color: ColorsConst.white,
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    offset: Offset(2, 2),
+                                                    blurRadius: 4.0,
+                                                    spreadRadius: 0.0,
+                                                    color: ColorsConst
+                                                        .disabledGrey,
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Stack(
+                                                children: state.objects
+                                                    .map<Widget>(
+                                                      (o) => Positioned(
+                                                        left: scale * o["left"],
+                                                        bottom:
+                                                            scale * o["bottom"],
+                                                        child: Container(
+                                                          color:
+                                                              o["billable"] ??
+                                                                  false
+                                                              ? ColorsConst
+                                                                    .sFYellow
+                                                              : ColorsConst
+                                                                    .black,
+                                                          height:
+                                                              scale *
+                                                              o["height"],
+                                                          width:
+                                                              scale *
+                                                              o["Width"],
+                                                        ),
+                                                      ),
+                                                    )
+                                                    .toList(),
+                                              ),
                                             ),
-                                          ],
-                                        ),
-                                        child: Stack(
-                                          children: state.objects
-                                              .map<Widget>(
-                                                (o) => Positioned(
-                                                  left: scale * o["left"],
-                                                  bottom: scale * o["bottom"],
-                                                  child: Container(
-                                                    color: ColorsConst.black,
-                                                    height: scale * o["height"],
-                                                    width: scale * o["Width"],
+                                          ),
+
+                                          // --- Width Label ---
+                                          Positioned(
+                                            top: -20,
+                                            left: 0,
+                                            right: 0,
+                                            child: Container(
+                                              decoration: const BoxDecoration(
+                                                border: Border(
+                                                  left: BorderSide(
+                                                    color: ColorsConst.iconGrey,
+                                                  ),
+                                                  right: BorderSide(
+                                                    color: ColorsConst.iconGrey,
                                                   ),
                                                 ),
-                                              )
-                                              .toList(),
-                                        ),
-                                      ),
-                                    ),
-
-                                    // --- Width Label ---
-                                    Positioned(
-                                      top: -20,
-                                      left: 0,
-                                      right: 0,
-                                      child: Container(
-                                        decoration: const BoxDecoration(
-                                          border: Border(
-                                            left: BorderSide(
-                                              color: ColorsConst.iconGrey,
-                                            ),
-                                            right: BorderSide(
-                                              color: ColorsConst.iconGrey,
-                                            ),
-                                          ),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            const Icon(
-                                              Icons.arrow_back_rounded,
-                                              size: 16.0,
-                                              color: ColorsConst.iconGrey,
-                                            ),
-                                            const Spacer(),
-                                            Text(
-                                              "$rectWidth in",
-                                              style: const TextStyle(
-                                                color:
-                                                    ColorsConst.textDarkBlack,
-                                                fontSize: 12,
                                               ),
-                                            ),
-                                            const Spacer(),
-                                            const Icon(
-                                              Icons.arrow_forward_rounded,
-                                              size: 16.0,
-                                              color: ColorsConst.iconGrey,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-
-                                    // --- Height Label ---
-                                    Positioned(
-                                      left: -20,
-                                      top: 0,
-                                      bottom: 0,
-                                      child: RotatedBox(
-                                        quarterTurns: -1,
-                                        child: Container(
-                                          decoration: const BoxDecoration(
-                                            border: Border(
-                                              left: BorderSide(
-                                                color: ColorsConst.iconGrey,
-                                              ),
-                                              right: BorderSide(
-                                                color: ColorsConst.iconGrey,
+                                              child: Row(
+                                                children: [
+                                                  const Icon(
+                                                    Icons.arrow_back_rounded,
+                                                    size: 16.0,
+                                                    color: ColorsConst.iconGrey,
+                                                  ),
+                                                  const Spacer(),
+                                                  Text(
+                                                    "$rectWidth in",
+                                                    style: const TextStyle(
+                                                      color: ColorsConst
+                                                          .textDarkBlack,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                  const Spacer(),
+                                                  const Icon(
+                                                    Icons.arrow_forward_rounded,
+                                                    size: 16.0,
+                                                    color: ColorsConst.iconGrey,
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           ),
-                                          child: Row(
-                                            children: [
-                                              const Icon(
-                                                Icons.arrow_back_rounded,
-                                                size: 16.0,
-                                                color: ColorsConst.iconGrey,
-                                              ),
-                                              const Spacer(),
-                                              Text(
-                                                "$rectHeight in",
-                                                style: const TextStyle(
-                                                  color:
-                                                      ColorsConst.textDarkBlack,
-                                                  fontSize: 12,
+
+                                          // --- Height Label ---
+                                          Positioned(
+                                            left: -20,
+                                            top: 0,
+                                            bottom: 0,
+                                            child: RotatedBox(
+                                              quarterTurns: -1,
+                                              child: Container(
+                                                decoration: const BoxDecoration(
+                                                  border: Border(
+                                                    left: BorderSide(
+                                                      color:
+                                                          ColorsConst.iconGrey,
+                                                    ),
+                                                    right: BorderSide(
+                                                      color:
+                                                          ColorsConst.iconGrey,
+                                                    ),
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    const Icon(
+                                                      Icons.arrow_back_rounded,
+                                                      size: 16.0,
+                                                      color:
+                                                          ColorsConst.iconGrey,
+                                                    ),
+                                                    const Spacer(),
+                                                    Text(
+                                                      "$rectHeight in",
+                                                      style: const TextStyle(
+                                                        color: ColorsConst
+                                                            .textDarkBlack,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                    const Spacer(),
+                                                    const Icon(
+                                                      Icons
+                                                          .arrow_forward_rounded,
+                                                      size: 16.0,
+                                                      color:
+                                                          ColorsConst.iconGrey,
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
-                                              const Spacer(),
-                                              const Icon(
-                                                Icons.arrow_forward_rounded,
-                                                size: 16.0,
-                                                color: ColorsConst.iconGrey,
-                                              ),
-                                            ],
+                                            ),
                                           ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    )
+                  : GestureDetector(
+                      onTap: state.measurementImagePath.isNotEmpty
+                          ? () => notifier.goToImageViewerPage(
+                              state.measurementImagePath,
+                            )
+                          : () => notifier.pickMeasurementImage(
+                              folderAppendedPath: folderAppendedPath,
+                            ),
+                      child: DottedBorder(
+                        radius: const Radius.circular(8.0),
+                        borderType: BorderType.RRect,
+                        strokeWidth: 0.5,
+                        color: ColorsConst.purple,
+                        dashPattern: const [8, 2],
+                        child: Container(
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            image: state.measurementImagePath.isEmpty
+                                ? null
+                                : DecorationImage(
+                                    image: FileImage(
+                                      File(state.measurementImagePath),
+                                    ),
+                                    fit: BoxFit.cover,
+                                  ),
+                            borderRadius: BorderRadius.circular(8.0),
+                            color: state.measurementImagePath.isEmpty
+                                ? ColorsConst.lightPurple
+                                : null,
+                          ),
+                          child: state.measurementImagePath.isEmpty
+                              ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.add,
+                                      color: ColorsConst.violet.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                    ),
+                                    Text(
+                                      "Add Photo",
+                                      style: TextStyle(
+                                        color: ColorsConst.violet.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Stack(
+                                  children: [
+                                    Positioned(
+                                      right: 0.0,
+                                      child: IconButton(
+                                        style: IconButton.styleFrom(
+                                          backgroundColor: ColorsConst.black
+                                              .withValues(alpha: 0.4),
+                                        ),
+                                        onPressed: () =>
+                                            notifier.pickMeasurementImage(
+                                              folderAppendedPath:
+                                                  folderAppendedPath,
+                                            ),
+                                        icon: const Icon(
+                                          Icons.cached_rounded,
+                                          color: ColorsConst.white,
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ),
-                          );
-                        },
+                        ),
                       ),
-              ),
+                    ),
             ),
             const SizedBox(height: 16.0),
             Expanded(
