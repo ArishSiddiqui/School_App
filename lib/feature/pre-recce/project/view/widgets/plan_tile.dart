@@ -42,7 +42,7 @@ class PlanTile extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${plan["projectName"]}',
+                        '${plan["villageName"]}',
                         style: const TextStyle(
                           fontSize: 16.0,
                           color: ColorsConst.iconBlack,
@@ -54,23 +54,23 @@ class PlanTile extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16.0),
-                const Text(
-                  'Tehsil',
-                  style: TextStyle(
-                    color: ColorsConst.iconBlack,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4.0),
-                Text(
-                  "${plan["villageName"]}",
-                  style: const TextStyle(
-                    fontSize: 20.0,
-                    color: ColorsConst.violet,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12.0),
+                // const Text(
+                //   'Tehsil',
+                //   style: TextStyle(
+                //     color: ColorsConst.iconBlack,
+                //     fontWeight: FontWeight.bold,
+                //   ),
+                // ),
+                // const SizedBox(height: 4.0),
+                // Text(
+                //   "${plan["villageName"]}",
+                //   style: const TextStyle(
+                //     fontSize: 20.0,
+                //     color: ColorsConst.violet,
+                //     fontWeight: FontWeight.bold,
+                //   ),
+                // ),
+                // const SizedBox(height: 12.0),
                 const Text(
                   'School',
                   style: TextStyle(
@@ -94,21 +94,21 @@ class PlanTile extends StatelessWidget {
                     SvgPicture.asset(AssetIcons.school, width: 22.0),
                   ],
                 ),
-                const SizedBox(height: 16.0),
-                Row(
-                  spacing: 8.0,
-                  children: [
-                    _SqFtCard(
-                      title: "Planned Sq. Ft:",
-                      value: '${plan["plannedSqft"]}',
-                    ),
-                    _SqFtCard(
-                      title: "Completed Sq. Ft:",
-                      value: '${plan["preRecceSqft"]}',
-                    ),
-                  ],
-                ),
                 if (isExpanded) ...[
+                  const SizedBox(height: 16.0),
+                  Row(
+                    spacing: 8.0,
+                    children: [
+                      _SqFtCard(
+                        title: "Planned Sq. Ft:",
+                        value: '${plan["plannedSqft"]}',
+                      ),
+                      _SqFtCard(
+                        title: "Completed Sq. Ft:",
+                        value: '${plan["preRecceSqft"]}',
+                      ),
+                    ],
+                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
                     child: CustomButton(

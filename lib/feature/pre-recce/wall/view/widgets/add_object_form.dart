@@ -94,7 +94,8 @@ class _AddObjectFormState extends State<AddObjectForm> {
       leftController.text = "0.0";
     }
     final double area = (dHeight * dWidth) / 144;
-    areaNotifier.value = area;
+    final double roundedArea = double.parse(area.toStringAsFixed(3));
+    areaNotifier.value = roundedArea;
   }
 
   String getHorizontalDifference(String value) {
@@ -246,7 +247,7 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                   }
                                   return null;
                                 },
-                                label: "Height",
+                                label: "Height (inch)",
                                 hint: "in",
                               ),
                             ),
@@ -271,7 +272,7 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                   }
                                   return null;
                                 },
-                                label: "Width",
+                                label: "Width (inch)",
                                 hint: "in",
                               ),
                             ),

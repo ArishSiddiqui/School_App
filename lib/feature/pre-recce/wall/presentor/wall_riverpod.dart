@@ -327,7 +327,8 @@ class WallStateNotifier extends StateNotifier<WallState> {
     final double dHeight = double.parse(height);
     final double dWidth = double.parse(width);
     final double area = (dHeight * dWidth) / 144;
-    state = state.copywith(area: area, height: dHeight, width: dWidth);
+    final double roundedArea = double.parse(area.toStringAsFixed(3));
+    state = state.copywith(area: roundedArea, height: dHeight, width: dWidth);
   }
 
   void updateIsExecutable(bool? value) {

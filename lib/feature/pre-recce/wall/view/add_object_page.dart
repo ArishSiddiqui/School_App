@@ -36,48 +36,45 @@ class AddObjectPage extends ConsumerWidget {
         actions: isSynced
             ? null
             : [
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: ColorsConst.violet,
-                  ),
+                IconButton(
                   onPressed: state.status == ApiStatus.loading
                       ? null
-                      : () => notifier.updateAdditionalWallData(
-                          wallData: wallData,
-                          widgetKey: aiAreaKey,
-                          folderAppendedPath: folderAppendedPath,
+                      : () => showModalBottomSheet(
+                          backgroundColor: ColorsConst.white,
+                          isScrollControlled: true,
+                          constraints: BoxConstraints(
+                            maxHeight: screenHeight! * 0.8,
+                          ),
+                          isDismissible: false,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadiusGeometry.circular(24.0),
+                          ),
+                          context: context,
+                          builder: (context) => AddObjectForm(
+                            wallData: wallData,
+                            folderAppendedPath: folderAppendedPath,
+                            wallHeight: state.height!,
+                            wallWidth: state.width!,
+                          ),
                         ),
-                  child: const Text(
-                    "Update",
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
+                  icon: const Icon(Icons.add, color: ColorsConst.violet),
+                  tooltip: "Add Obstacle",
                 ),
               ],
       ),
       floatingActionButton: state.status == ApiStatus.loading || isSynced
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => showModalBottomSheet(
-                backgroundColor: ColorsConst.white,
-                isScrollControlled: true,
-                constraints: BoxConstraints(maxHeight: screenHeight! * 0.8),
-                isDismissible: false,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadiusGeometry.circular(24.0),
-                ),
-                context: context,
-                builder: (context) => AddObjectForm(
-                  wallData: wallData,
-                  folderAppendedPath: folderAppendedPath,
-                  wallHeight: state.height!,
-                  wallWidth: state.width!,
-                ),
+              onPressed: () => notifier.updateAdditionalWallData(
+                wallData: wallData,
+                widgetKey: aiAreaKey,
+                folderAppendedPath: folderAppendedPath,
               ),
               backgroundColor: ColorsConst.violet,
               foregroundColor: ColorsConst.white,
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(Icons.sync_rounded),
               label: const Text(
-                "Add Obstacle",
+                "Update",
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
