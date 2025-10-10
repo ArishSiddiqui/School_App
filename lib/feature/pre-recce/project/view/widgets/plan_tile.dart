@@ -105,7 +105,7 @@ class PlanTile extends StatelessWidget {
                       ),
                       _SqFtCard(
                         title: "Completed Sq. Ft:",
-                        value: '${plan["preRecceSqft"]}',
+                        value: '${plan["calculatedSqft"] ?? 0.0}',
                       ),
                     ],
                   ),

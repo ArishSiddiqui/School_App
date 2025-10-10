@@ -88,8 +88,12 @@ Future<void> init() async {
   sl.registerFactory(() => VerfiyOtpStateNotifier(repository: sl()));
   sl.registerFactory(() => ProjectStateNotifier(repository: sl()));
   sl.registerFactory(
-    () =>
-        RoomStateNotifier(repository: sl(), wallRepository: sl(), picker: sl()),
+    () => RoomStateNotifier(
+      repository: sl(),
+      wallRepository: sl(),
+      projectRepository: sl(),
+      picker: sl(),
+    ),
   );
   sl.registerFactory(() => WallStateNotifier(repository: sl(), picker: sl()));
   sl.registerFactory(

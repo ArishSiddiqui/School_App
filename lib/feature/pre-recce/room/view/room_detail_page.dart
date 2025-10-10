@@ -41,7 +41,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
         thumbnailPath: widget.roomData["roomvideoThumbnail"],
         videoPath: widget.roomData["roomvideo"] ?? "",
       );
-      notifier.getWalls(widget.roomData["wallIDs"] as List<String>);
+      notifier.getWalls(widget.roomData);
     });
   }
 
@@ -287,9 +287,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                           folderAppendedPath: folderAppendedPath,
                         ),
                         onEditDone: () {
-                          notifier.getWalls(
-                            widget.roomData["wallIDs"] as List<String>,
-                          );
+                          notifier.getWalls(widget.roomData);
                         },
                       );
                     },

@@ -49,6 +49,7 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           theme: ThemeConst.appTheme,
           navigatorKey: navigatorKey,
+
           // initialRoute: AppPages.login,
           onGenerateRoute: AppRoutes.generateRoute,
         );

@@ -221,7 +221,7 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                     }
                                     final Map<String, dynamic> roomData = {
                                       "mobileroomcode": roomID,
-                                      "floor": int.parse(floorController.text),
+                                      "floor": floorController.text,
                                       "roomtype": roomTypeData,
                                       "roomname": roomNameController.text,
                                       "noofwalls": int.parse(

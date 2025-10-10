@@ -8,10 +8,12 @@ import 'package:video_compress/video_compress.dart';
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 // import '../../../../core/custom/custom.dart';
+import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
+import '../../project/presentor/project_repository.dart';
 import '../../wall/presentor/wall_repository.dart';
 import 'room_repository.dart';
 import 'room_state.dart';
@@ -19,10 +21,12 @@ import 'room_state.dart';
 class RoomStateNotifier extends StateNotifier<RoomState> {
   final RoomRepository repository;
   final WallRepository wallRepository;
+  final ProjectRepository projectRepository;
   final ImageVideoPicker picker;
   RoomStateNotifier({
     required this.repository,
     required this.wallRepository,
+    required this.projectRepository,
     required this.picker,
   }) : super(const RoomState());
 
@@ -60,8 +64,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         folderAppendedPath: folderAppendedPath,
       ),
     );
-    List<String> ids = roomData["wallIDs"] as List<String>;
-    getWalls(ids);
+    getWalls(roomData);
   }
 
   void updateVideoAndThumbnailPath({
@@ -91,7 +94,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
       successMessage: "Room updated – video deleted successfully.",
     );
     state = state.copywith(videoPath: "", thumbnailPath: "");
-    getRoomsBySchoolID(room["schoolID"]);
+    await getRoomsBySchoolID(room["schoolID"]);
   }
 
   void viewVideo({required String path}) {
@@ -130,7 +133,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         final Map<String, dynamic> room = roomData;
         await storeRoom(id: id, room: room, addingVideo: true);
         state = state.copywith(videoPath: vPaths[0], thumbnailPath: vPaths[1]);
-        getRoomsBySchoolID(room["schoolID"]);
+        await getRoomsBySchoolID(room["schoolID"]);
       }
     } catch (e) {
       showCustomSnackBar(message: e.toString());
@@ -141,16 +144,37 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     }
   }
 
-  void getRoomsBySchoolID(int schoolID) {
+  Future<void> getRoomsBySchoolID(
+    int schoolID, {
+    Map<String, dynamic>? school,
+  }) async {
     state = state.copywith(status: ApiStatus.loading);
     final localResult = repository.getLocalRoomsBySchoolId(schoolID);
-    localResult.fold(
+    await localResult.fold(
       (failure) {
         state = state.copywith(status: ApiStatus.error);
         showCustomSnackBar(message: failure.message ?? 'An error occurred');
       },
-      (apiData) {
+      (apiData) async {
         state = state.copywith(rooms: apiData, status: ApiStatus.success);
+        if (school != null) {
+          double totalRoomArea = apiData.fold(
+            0.0,
+            (sum, room) => sum + (room["totalWallArea"] ?? 0.0),
+          );
+          school["calculatedSqft"] = totalRoomArea;
+          final storeResult = await projectRepository.storePlanLocally(
+            id: school["planId"].toString(),
+            plan: school,
+          );
+          storeResult.fold((failure) {
+            showCustomSnackBar(
+              message:
+                  failure.message ??
+                  'Failed to update project with ID : ${school["planId"]}',
+            );
+          }, (_) {});
+        }
       },
     );
   }
@@ -199,8 +223,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           addingVideo: true,
           successMessage: "Room has been updated successfully.",
         );
-        getRoomsBySchoolID(roomData["schoolID"]);
-        getWalls(tWallIDs);
+        await getRoomsBySchoolID(roomData["schoolID"]);
+        getWalls(roomData);
         state = state.copywith(status: ApiStatus.success);
       },
     );
@@ -280,16 +304,34 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     );
   }
 
-  void getWalls(List<String> ids) {
+  void getWalls(Map<String, dynamic> room) async {
+    final List<String> ids = room["wallIDs"] as List<String>;
     final storeResult = repository.getLocalWallsByWallIds(ids);
-    storeResult.fold(
+    await storeResult.fold(
       (failure) {
         showCustomSnackBar(
           message: failure.message ?? 'Failed to get walls data',
         );
       },
-      (data) {
+      (data) async {
         state = state.copywith(walls: data);
+        double totalWallArea = data.fold(
+          0.0,
+          (sum, wall) => sum + (wall["wallAreaSqft"] ?? 0.0),
+        );
+        final String id = room["mobileroomcode"];
+        room["totalWallArea"] = totalWallArea;
+        CustomLogger.pP(room);
+        final storeResult = await repository.storeRoomLocally(
+          id: id,
+          room: room,
+        );
+        storeResult.fold((failure) {
+          showCustomSnackBar(
+            message: failure.message ?? 'Failed to store room with ID : $id',
+          );
+          state = state.copywith(status: ApiStatus.error);
+        }, (_) {});
       },
     );
   }
@@ -703,7 +745,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                 id: data["mobileroomcode"],
                 room: data,
               );
-              getRoomsBySchoolID(data["schoolID"]);
+              await getRoomsBySchoolID(data["schoolID"]);
               showCustomSnackBar(
                 message:
                     apiData["message"] ?? 'Room data uploaded successfully.',
