@@ -25,7 +25,7 @@ class _RoomPageState extends ConsumerState<RoomPage> {
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => ref
           .read(roomProvider.notifier)
-          .getRoomsBySchoolID(widget.school["schoolId"]),
+          .getRoomsBySchoolID(widget.school["schoolId"], school: widget.school),
     );
   }
 
@@ -53,115 +53,127 @@ class _RoomPageState extends ConsumerState<RoomPage> {
           width: double.infinity,
           height: double.infinity,
           decoration: const BoxDecoration(gradient: lightIndigoGradient),
-          child: state.status == ApiStatus.loading
-              ? const CustomLoader()
-              : state.uploadingRoom
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        spacing: 12.0,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(12.0),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: ColorsConst.indigo.withValues(alpha: 0.15),
+          child: RefreshIndicator(
+            child: state.status == ApiStatus.loading
+                ? const CustomLoader()
+                : state.uploadingRoom
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Row(
+                          spacing: 12.0,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(12.0),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: ColorsConst.indigo.withValues(
+                                  alpha: 0.15,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.file_upload_outlined,
+                                color: ColorsConst.indigo,
+                              ),
                             ),
-                            child: const Icon(
-                              Icons.file_upload_outlined,
-                              color: ColorsConst.indigo,
-                            ),
-                          ),
-                          Expanded(
-                            child: Column(
-                              spacing: 12.0,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        state.roomName,
-                                        style: const TextStyle(
-                                          color: ColorsConst.textDarkBlack,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16.0,
+                            Expanded(
+                              child: Column(
+                                spacing: 12.0,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          state.roomName,
+                                          style: const TextStyle(
+                                            color: ColorsConst.textDarkBlack,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16.0,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    Text(
-                                      "Uploading ${state.uploadingFiles ? "Files" : "Data"}",
-                                      style: const TextStyle(
-                                        color: ColorsConst.textGrey2,
-                                        fontWeight: FontWeight.w500,
+                                      Text(
+                                        "Uploading ${state.uploadingFiles ? "Files" : "Data"}",
+                                        style: const TextStyle(
+                                          color: ColorsConst.textGrey2,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
+                                    ],
+                                  ),
+                                  const LinearProgressIndicator(
+                                    color: ColorsConst.indigo,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      state.rooms.isEmpty
+                          ? const NoRoomWidget()
+                          : Expanded(
+                              child: ListView.separated(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16.0,
+                                ),
+                                itemCount: state.rooms.length,
+                                itemBuilder: (context, index) {
+                                  return RoomTile(
+                                    room: state.rooms[index],
+                                    onTileTap: () =>
+                                        notifier.goToRoomDetailPage(
+                                          roomData: state.rooms[index],
+                                          folderAppendedPath:
+                                              folderAppendedPath,
+                                        ),
+                                    onDeleteTap: () async {
+                                      await notifier.deleteRoom(
+                                        state.rooms[index]["mobileroomcode"],
+                                      );
+                                      notifier.getRoomsBySchoolID(
+                                        widget.school["schoolId"],
+                                        school: widget.school,
+                                      );
+                                    },
+                                    onEditTap: () => showAddRoomBottomSheet(
+                                      room: state.rooms[index],
                                     ),
-                                  ],
+                                    onUploadTap: () =>
+                                        notifier.postCompleteData(
+                                          room: state.rooms[index],
+                                          schoolData: widget.school,
+                                        ),
+                                  );
+                                },
+                                separatorBuilder: (_, __) => const Divider(
+                                  height: 0.0,
+                                  color: ColorsConst.borderGrey,
                                 ),
-                                const LinearProgressIndicator(
-                                  color: ColorsConst.indigo,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  children: [
-                    state.rooms.isEmpty
-                        ? const NoRoomWidget()
-                        : Expanded(
-                            child: ListView.separated(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 16.0,
-                              ),
-                              itemCount: state.rooms.length,
-                              itemBuilder: (context, index) {
-                                return RoomTile(
-                                  room: state.rooms[index],
-                                  onTileTap: () => notifier.goToRoomDetailPage(
-                                    roomData: state.rooms[index],
-                                    folderAppendedPath: folderAppendedPath,
-                                  ),
-                                  onDeleteTap: () async {
-                                    await notifier.deleteRoom(
-                                      state.rooms[index]["mobileroomcode"],
-                                    );
-                                    notifier.getRoomsBySchoolID(
-                                      widget.school["schoolId"],
-                                    );
-                                  },
-                                  onEditTap: () => showAddRoomBottomSheet(
-                                    room: state.rooms[index],
-                                  ),
-                                  onUploadTap: () => notifier.postCompleteData(
-                                    room: state.rooms[index],
-                                    schoolData: widget.school,
-                                  ),
-                                );
-                              },
-                              separatorBuilder: (_, __) => const Divider(
-                                height: 0.0,
-                                color: ColorsConst.borderGrey,
                               ),
                             ),
-                          ),
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: CustomButton(
-                        name: "+ Add Class",
-                        onTap: showAddRoomBottomSheet,
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: CustomButton(
+                          name: "+ Add Class",
+                          onTap: showAddRoomBottomSheet,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+            onRefresh: () async => await notifier.getRoomsBySchoolID(
+              widget.school["schoolId"],
+              school: widget.school,
+            ),
+          ),
         ),
       ),
     );
