@@ -31,9 +31,9 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
   Timer? _debounce;
 
   void searchSchoolByName(String? val) {
+    state = state.copywith(isSearchingPlans: true);
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () {
-      state = state.copywith(isSearchingPlans: true);
       if (val == null || val.isEmpty) {
         state = state.copywith(
           searchedPlans: state.plans,
