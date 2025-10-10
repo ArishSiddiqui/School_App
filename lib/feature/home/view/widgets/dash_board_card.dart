@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/color_const.dart';
+import '../../../../core/utils/custom_utils.dart';
 
 class DashBoardCard extends StatelessWidget {
   final String name;
@@ -19,7 +20,11 @@ class DashBoardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: pageName == null ? null : () => Head.to(pageName!),
+      onTap: pageName == null
+          ? () => showCustomSnackBar(
+              message: "This feature will be available soon.",
+            )
+          : () => Head.to(pageName!),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
         decoration: BoxDecoration(
