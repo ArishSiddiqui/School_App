@@ -48,7 +48,7 @@ class WallPageState extends ConsumerState<WallPage> {
     heightController.text = widget.wallData["wallHeight"]?.toString() ?? "";
     widthController.text = widget.wallData["wallWidth"]?.toString() ?? "";
     remarkController.text = widget.wallData["wallCondition"];
-    wireLengthController.text = widget.wallData["wireLength"].isEmpty
+    wireLengthController.text = (widget.wallData["wireLength"] ?? "").isEmpty
         ? "0"
         : widget.wallData["wireLength"] ?? "0";
     selectedConditions = (widget.wallData["wallConditions"] as List? ?? [])

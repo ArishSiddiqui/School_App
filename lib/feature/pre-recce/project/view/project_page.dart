@@ -15,6 +15,8 @@ class ProjectPage extends ConsumerStatefulWidget {
 }
 
 class _ProjectPageState extends ConsumerState<ProjectPage> {
+  final TextEditingController _searchController = TextEditingController();
+
   @override
   initState() {
     super.initState();
@@ -28,6 +30,12 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
   void deactivate() {
     super.deactivate();
     ref.invalidate(projectProvider);
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    _searchController.dispose();
   }
 
   final OutlineInputBorder borderDeco = OutlineInputBorder(
@@ -120,6 +128,7 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
                           right: 16.0,
                         ),
                         child: TextField(
+                          controller: _searchController,
                           onChanged: notifier.searchSchoolByName,
                           style: const TextStyle(color: ColorsConst.textBlack),
                           decoration: InputDecoration(
@@ -156,10 +165,13 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
                               ),
                               itemCount: state.searchedPlans.length,
                               itemBuilder: (context, index) => PlanTile(
-                                plan: state.plans[index],
+                                // key: ValueKey(
+                                //   state.searchedPlans[index]["schoolId"],
+                                // ),
+                                plan: state.searchedPlans[index],
                                 onButtonTap: () {},
                                 onTileTap: () => notifier.goToRoomPage(
-                                  school: state.plans[index],
+                                  school: state.searchedPlans[index],
                                 ),
                               ),
                               separatorBuilder: (_, __) =>
