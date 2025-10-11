@@ -122,7 +122,7 @@ class PostRecceRoomDataSourceImpl implements PostRecceRoomDataSource {
   }) async {
     var data = json.encode(roomData);
     final response = await dioClient.dio.request(
-      'MobileApp/UpdateExecutionData',
+      'MobileApp/UpdatePostRecceData',
       options: Options(method: 'POST'),
       data: data,
     );

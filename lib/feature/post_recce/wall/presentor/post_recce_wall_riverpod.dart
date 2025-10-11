@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:video_compress/video_compress.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
@@ -16,8 +15,6 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
   final ImageVideoPicker picker;
   PostRecceWallStateNotifier({required this.repository, required this.picker})
     : super(const PostRecceWallState());
-
-  Subscription? _subscription;
 
   void getWallData({required String wallID}) {
     state = state.copywith(status: ApiStatus.loading);
@@ -73,7 +70,7 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
     }
     final Map<String, dynamic> panelAdditionalData = {
       "remark": state.selectedConditions,
-      "panelImages": state.panelImages,
+      "panelImagesToUpload": state.panelImages,
       "isCompleted": true,
     };
     final storeResult = await repository.updatePanelLocally(
@@ -114,7 +111,6 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
   Future<void> pickWallImage({
     required String wallID,
     required String folderAppendedPath,
-    required bool isMonitoringRequired,
   }) async {
     if (state.panels.any((p) => (p["isCompleted"] ?? false) == false)) {
       showCustomSnackBar(
@@ -136,9 +132,7 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
           state.wallImages,
         );
         images.add(imageData);
-        final bool isCompleted = isMonitoringRequired
-            ? state.videoPath.isNotEmpty && images.length >= 2
-            : images.length >= 2;
+        final bool isCompleted = images.length >= 2;
         final Map<String, dynamic> wallData = {
           "wallPhoto": images,
           "isCompleted": isCompleted,
@@ -156,57 +150,6 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
   }) async {
     final Map<String, dynamic> wireData = {"wireLength": wireLength};
     await _updateWallData(id: id, wall: wireData);
-  }
-
-  Future<void> pickVideo({
-    required String id,
-    required String folderAppendedPath,
-    required bool isMonitoringRequired,
-  }) async {
-    state = state.copywith(uploadingVideo: true);
-    try {
-      _subscription = VideoCompress.compressProgress$.subscribe((progress) {
-        state = state.copywith(compressionProgress: progress);
-      });
-      final videoPath = await picker.pickAndSaveVideo(
-        isLargeVideo: true,
-        appendedPath: folderAppendedPath,
-      );
-      if (videoPath != null) {
-        final List<String> vPaths = videoPath.split(",");
-        if (state.videoPath.isNotEmpty) {
-          final File video = File(state.videoPath);
-          if (await video.exists()) {
-            await video.delete();
-          }
-        }
-        if (state.thumbnailPath.isNotEmpty) {
-          final File thumbnail = File(state.thumbnailPath);
-          if (await thumbnail.exists()) {
-            await thumbnail.delete();
-          }
-        }
-        final bool isCompleted = isMonitoringRequired
-            ? state.videoPath.isNotEmpty && state.wallImages.length >= 2
-            : state.wallImages.length >= 2;
-        final Map<String, dynamic> videoData = {
-          "monitoringVideo": {
-            "videoPath": vPaths[0],
-            "thumbnailPath": vPaths[1],
-            "uploadedAt": "",
-            "serverUrl": "",
-          },
-          "isCompleted": isCompleted,
-        };
-        await _updateWallData(id: id, wall: videoData);
-      }
-    } catch (e) {
-      showCustomSnackBar(message: e.toString());
-    } finally {
-      _subscription?.unsubscribe();
-      _subscription = null;
-      state = state.copywith(uploadingVideo: false);
-    }
   }
 
   Future<void> pickPanelImage({required String folderAppendedPath}) async {
@@ -231,11 +174,7 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
     }
   }
 
-  Future<void> deleteWallImage({
-    required String id,
-    required int index,
-    required bool isMonitoringRequired,
-  }) async {
+  Future<void> deleteWallImage({required String id, required int index}) async {
     try {
       List<Map<String, dynamic>> images = List<Map<String, dynamic>>.from(
         state.wallImages,
@@ -245,9 +184,7 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
         await file.delete();
       }
       images.removeAt(index);
-      final bool isCompleted = isMonitoringRequired
-          ? state.videoPath.isNotEmpty && images.length >= 2
-          : images.length >= 2;
+      final bool isCompleted = images.length >= 2;
       final Map<String, dynamic> wallData = {
         "wallPhoto": images,
         "isCompleted": isCompleted,
@@ -282,46 +219,34 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
     state = state.copywith(panelImages: images);
   }
 
-  Future<void> goToPanelPage({
+  void updateUploadedPanelImages(List<String> images) {
+    state = state.copywith(uploadedPanelImages: images);
+  }
+
+  void goToPanelPage({
     required Map<String, dynamic> wallData,
     required Map<String, dynamic> panelData,
     required bool isSynced,
     required String folderAppendedPath,
-  }) async {
-    if (isSynced || panelData["isCompleted"]) {
-      Head.to(
-        AppPages.executionPanel,
-        arguments: ExecutionPanelPageData(
-          wallData: wallData,
-          panelData: panelData,
-          isSynced: isSynced,
-          folderAppendedPath: folderAppendedPath,
-        ),
-      );
-      return;
-    }
-    final code = await Head.to(AppPages.qrScanner);
-    if (code.toString() == panelData["panelCode"]) {
-      Head.to(
-        AppPages.executionPanel,
-        arguments: ExecutionPanelPageData(
-          wallData: wallData,
-          panelData: panelData,
-          isSynced: isSynced,
-          folderAppendedPath: folderAppendedPath,
-        ),
-      );
-    } else if (code != null) {
-      showCustomSnackBar(
-        message: "Barcode mismatch — the scanned code doesn't match.",
-      );
-    }
+  }) {
+    Head.to(
+      AppPages.postReccePanel,
+      arguments: ExecutionPanelPageData(
+        wallData: wallData,
+        panelData: panelData,
+        isSynced: isSynced,
+        folderAppendedPath: folderAppendedPath,
+      ),
+    );
   }
 
-  void goToImageViewerPage(String imgPath) {
+  void goToImageViewerPage(String imgPath, {bool? isNetwork}) {
     Head.to(
       AppPages.imageViewer,
-      arguments: VideoImageViewerData(path: imgPath),
+      arguments: VideoImageViewerData(
+        path: imgPath,
+        isNetwork: isNetwork ?? false,
+      ),
     );
   }
 

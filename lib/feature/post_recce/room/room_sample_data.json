@@ -17,12 +17,6 @@
         "uploadedAt": "",
         "serverUrl": ""
     },
-    "postRoomVideo": {
-        "videoPath": "",
-        "thumbnailPath": "",
-        "uploadedAt": "",
-        "serverUrl": ""
-    },
     "isSynced": false,
     "syncedAt": ""
 }

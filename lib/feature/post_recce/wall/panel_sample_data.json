@@ -20,7 +20,8 @@
             "isDeleted": null
         }
     ],
-    "panelImages": [
+    "panelImages": "",
+    "panelImagesToUpload": [
         {
             "imagePath": "",
             "uploadedAt": "",

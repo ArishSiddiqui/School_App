@@ -19,12 +19,6 @@
             "isDeleted": null
         }
     ],
-    "monitoringVideo": {
-        "videoPath": "",
-        "thumbnailPath": "",
-        "uploadedAt": "",
-        "serverUrl": ""
-    },
     "wallPhoto": [
         {
             "imagePath": "",

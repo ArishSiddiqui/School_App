@@ -16,6 +16,8 @@ class PostRecceProjectPage extends ConsumerStatefulWidget {
 }
 
 class _PostRecceProjectPageState extends ConsumerState<PostRecceProjectPage> {
+  final TextEditingController _searchController = TextEditingController();
+
   @override
   initState() {
     super.initState();
@@ -30,6 +32,12 @@ class _PostRecceProjectPageState extends ConsumerState<PostRecceProjectPage> {
   void deactivate() {
     super.deactivate();
     ref.invalidate(postRecceProjectProvider);
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    _searchController.dispose();
   }
 
   @override
@@ -109,22 +117,58 @@ class _PostRecceProjectPageState extends ConsumerState<PostRecceProjectPage> {
                             notifier.updateSelectedProjectName(value!),
                       ),
                     ),
+                    if (state.plans.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: 16.0,
+                          left: 15.0,
+                          right: 16.0,
+                        ),
+                        child: TextField(
+                          controller: _searchController,
+                          onChanged: notifier.searchSchoolByName,
+                          style: const TextStyle(color: ColorsConst.textBlack),
+                          decoration: InputDecoration(
+                            isCollapsed: true,
+                            suffixIcon: const Icon(
+                              Icons.search,
+                              color: ColorsConst.violet,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 11.0,
+                              horizontal: 15.0,
+                            ),
+                            hintText: "Search by school name",
+                            hintStyle: const TextStyle(
+                              color: ColorsConst.textGrey,
+                            ),
+                            border: borderDeco,
+                            enabledBorder: borderDeco,
+                            disabledBorder: borderDeco,
+                            focusedBorder: borderDeco,
+                          ),
+                        ),
+                      ),
+                    ],
                     Expanded(
-                      child: state.plans.isEmpty
+                      child: state.searchedPlans.isEmpty
                           ? const CustomNoDataWidget(heading: "No plans found")
+                          : state.isSearchingPlans
+                          ? const CustomLoader()
                           : ListView.separated(
                               padding: const EdgeInsets.only(
                                 top: 20.0,
                                 bottom: 80.0,
                               ),
-                              itemCount: state.plans.length,
+                              itemCount: state.searchedPlans.length,
                               itemBuilder: (context, index) => PlanTile(
-                                plan: state.plans[index],
+                                plan: state.searchedPlans[index],
                                 onTileTap: () => notifier.goToRoomPage(
-                                  school: state.plans[index],
+                                  school: state.searchedPlans[index],
                                 ),
-                                onImagePick: () =>
-                                    notifier.pickImage(state.plans[index]),
+                                onImagePick: () => notifier.pickImage(
+                                  state.searchedPlans[index],
+                                ),
                               ),
                               separatorBuilder: (_, __) =>
                                   const SizedBox(height: 28.0),
