@@ -129,7 +129,7 @@ class ExecutionWallPageState extends ConsumerState<ExecutionWallPage> {
                     ),
                     const SizedBox(height: 16.0),
                     CustomTextField(
-                      label: "Length of wire",
+                      label: "Length of wire (meter)",
                       controller: wireLengthController,
                       keyboardType: TextInputType.number,
                       onChanged: (val) {

@@ -129,6 +129,7 @@ class PostRecceWallPageState extends ConsumerState<PostRecceWallPage> {
                     CustomTextField(
                       label: "Length of wire (meter)",
                       controller: wireLengthController,
+                      keyboardType: TextInputType.number,
                       onChanged: (val) {
                         _timer?.cancel();
                         _timer = Timer(

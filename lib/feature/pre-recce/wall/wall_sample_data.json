@@ -41,6 +41,7 @@
     "wallHeight": 0.0,
     "wallWidth": 0.0,
     "wallAreaSqft": 0.0,
+    "wireLength": "",
     "mobilewallcode": "",
     "objectIDs": [],
     "isCompleted": false

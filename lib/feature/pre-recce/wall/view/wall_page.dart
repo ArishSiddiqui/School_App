@@ -278,6 +278,7 @@ class WallPageState extends ConsumerState<WallPage> {
                         label: "Length of wire (meter)",
                         canEdit: !isSynced,
                         controller: wireLengthController,
+                        keyboardType: TextInputType.number,
                       ),
                       const SizedBox(height: 16.0),
                       QuestionText(
