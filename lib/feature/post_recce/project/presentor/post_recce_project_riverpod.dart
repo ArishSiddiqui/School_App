@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,7 @@ class PostRecceProjectStateNotifier
 
   void goToRoomPage({required Map<String, dynamic> school}) {
     Head.to(
-      AppPages.executionRoom,
+      AppPages.postRecceRoom,
       arguments: ExecutionRoomPageData(
         school: school,
         folderAppendedPath:
@@ -33,6 +34,33 @@ class PostRecceProjectStateNotifier
 
   void updateSelectedProjectName(String name) {
     state = state.copywith(selectedProjectName: name);
+  }
+
+  Timer? _debounce;
+
+  void searchSchoolByName(String? val) {
+    state = state.copywith(isSearchingPlans: true);
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      if (val == null || val.isEmpty) {
+        state = state.copywith(
+          searchedPlans: state.plans,
+          isSearchingPlans: false,
+        );
+        return;
+      }
+      final List<Map<String, dynamic>> searchedOutput = state.plans
+          .where(
+            (p) => p["schoolName"].toString().toLowerCase().contains(
+              val.toLowerCase(),
+            ),
+          )
+          .toList();
+      state = state.copywith(
+        searchedPlans: searchedOutput,
+        isSearchingPlans: false,
+      );
+    });
   }
 
   Future<void> pickImage(Map<String, dynamic> planData) async {
@@ -88,7 +116,11 @@ class PostRecceProjectStateNotifier
         final List<Map<String, dynamic>> plansByID = apiData
             .where((p) => p["projectId"] == projectID)
             .toList();
-        state = state.copywith(status: ApiStatus.success, plans: plansByID);
+        state = state.copywith(
+          status: ApiStatus.success,
+          plans: plansByID,
+          searchedPlans: plansByID,
+        );
       },
     );
   }

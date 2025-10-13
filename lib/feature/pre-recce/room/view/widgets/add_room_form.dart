@@ -90,9 +90,6 @@ class _AddRoomFormState extends State<AddRoomForm> {
                             children: [
                               CustomTextField(
                                 controller: floorController,
-                                inputFormatter: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
                                 validator: (val) {
                                   if (val == null || val.isEmpty) {
                                     return "Required";

@@ -46,9 +46,16 @@ class _PostReccePanelPageState extends ConsumerState<PostReccePanelPage> {
             .map<Map<String, dynamic>>((c) => Map<String, dynamic>.from(c))
             .toList();
     final List<Map<String, dynamic>> panelImages =
-        ((widget.panelData["panelImages"] ?? []) as List)
+        ((widget.panelData["panelImagesToUpload"] ?? []) as List)
             .map<Map<String, dynamic>>((c) => Map<String, dynamic>.from(c))
             .toList();
+    final List<String> uploadedPanelImages =
+        widget.panelData["panelImages"] is String
+        ? widget.panelData["panelImages"].toString().split(" | ")
+        : ((widget.panelData["panelImages"] ?? []) as List)
+              .map<String>((c) => c.toString())
+              .toList();
+    CustomLogger.pP(uploadedPanelImages);
     final List<String> conditions = result
         .map<String>((r) => r["name"])
         .toList();
@@ -58,6 +65,7 @@ class _PostReccePanelPageState extends ConsumerState<PostReccePanelPage> {
       final notifier = ref.read(postRecceWallProvider.notifier);
       notifier.updateSelectedCondition(result);
       notifier.updatePanelImages(panelImages);
+      notifier.updateUploadedPanelImages(uploadedPanelImages);
     });
   }
 
@@ -159,6 +167,45 @@ class _PostReccePanelPageState extends ConsumerState<PostReccePanelPage> {
                                 }
                                 return null;
                               },
+                            ),
+                            const SizedBox(height: 16.0),
+                            QuestionText(
+                              text: "Uploaded Panel Photos",
+                              sndWidget: SvgPicture.asset(AssetIcons.images),
+                            ),
+                            const SizedBox(height: 16.0),
+                            GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: state.uploadedPanelImages.length,
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 4.0,
+                                    mainAxisSpacing: 4.0,
+                                  ),
+                              itemBuilder: (context, index) => GestureDetector(
+                                onTap: () => notifier.goToImageViewerPage(
+                                  state.uploadedPanelImages[index],
+                                  isNetwork: true,
+                                ),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8.0),
+                                    border: Border.all(
+                                      color: ColorsConst.violet.withValues(
+                                        alpha: 0.15,
+                                      ),
+                                    ),
+                                    image: DecorationImage(
+                                      image: NetworkImage(
+                                        state.uploadedPanelImages[index],
+                                      ),
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                             const SizedBox(height: 16.0),
                             QuestionText(

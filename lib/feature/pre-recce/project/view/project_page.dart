@@ -38,11 +38,6 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
     _searchController.dispose();
   }
 
-  final OutlineInputBorder borderDeco = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8.0),
-    borderSide: const BorderSide(color: ColorsConst.violet, width: 1.0),
-  );
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(projectProvider);

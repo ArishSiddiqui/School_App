@@ -31,7 +31,7 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
     required String folderAppendedPath,
   }) async {
     Head.to(
-      AppPages.executionRoomDetail,
+      AppPages.postRecceRoomDetail,
       arguments: ExecutionRoomDetailPageData(
         room: roomData,
         folderAppendedPath: folderAppendedPath,
@@ -46,12 +46,12 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
   }) async {
     if (state.preVideoPath.isEmpty) {
       showCustomSnackBar(
-        message: "Please upload the Pre Room video before proceeding.",
+        message: "Please upload the Room video before proceeding.",
       );
       return;
     }
     await Head.to(
-      AppPages.executionWall,
+      AppPages.postRecceWall,
       arguments: PreRecceWallPageData(
         roomData: roomData,
         wallData: wallData,
@@ -111,67 +111,6 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
     }
   }
 
-  Future<void> pickPostVideo({
-    required String id,
-    required String folderAppendedPath,
-  }) async {
-    state = state.copywith(uploadingPostVideo: true);
-    final bool isDataMissing = state.walls.any(
-      (w) => (w["isCompleted"] ?? false) == false,
-    );
-    final Map<String, dynamic> missingWall = state.walls.firstWhere(
-      (w) => (w["isCompleted"] ?? false) == false,
-      orElse: () => <String, dynamic>{},
-    );
-    if (isDataMissing) {
-      showCustomSnackBar(
-        message:
-            "Please upload ${missingWall["direction"] ?? "all"} wall details before proceeding.",
-      );
-      state = state.copywith(uploadingPostVideo: false);
-      return;
-    }
-    try {
-      _subscription = VideoCompress.compressProgress$.subscribe((progress) {
-        state = state.copywith(postCompressionProgress: progress);
-      });
-      final videoPath = await picker.pickAndSaveVideo(
-        appendedPath: folderAppendedPath,
-      );
-      if (videoPath != null) {
-        final List<String> vPaths = videoPath.split(",");
-        if (state.postVideoPath.isNotEmpty) {
-          final File video = File(state.postVideoPath);
-          if (await video.exists()) {
-            await video.delete();
-          }
-        }
-        if (state.postThumbnailPath.isNotEmpty) {
-          final File thumbnail = File(state.postThumbnailPath);
-          if (await thumbnail.exists()) {
-            await thumbnail.delete();
-          }
-        }
-        final Map<String, dynamic> postVideoData = {
-          "postRoomVideo": {
-            "videoPath": vPaths[0],
-            "thumbnailPath": vPaths[1],
-            "uploadedAt": "",
-            "serverUrl": "",
-          },
-        };
-        await _updateRoom(id: id, room: postVideoData);
-        getRoomByRoomID(id);
-      }
-    } catch (e) {
-      showCustomSnackBar(message: e.toString());
-    } finally {
-      _subscription?.unsubscribe();
-      _subscription = null;
-      state = state.copywith(uploadingPostVideo: false);
-    }
-  }
-
   void getRoomByRoomID(String id) {
     state = state.copywith(status: ApiStatus.loading);
     final localResult = repository.getLocalRoomByRoomId(id);
@@ -185,15 +124,9 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
         final String preVideoPath = apiData["preRoomVideo"]?["videoPath"] ?? "";
         final String preThumbnailPath =
             apiData["preRoomVideo"]?["thumbnailPath"] ?? "";
-        final String postVideoPath =
-            apiData["postRoomVideo"]?["videoPath"] ?? "";
-        final String postThumbnailPath =
-            apiData["postRoomVideo"]?["thumbnailPath"] ?? "";
         state = state.copywith(
           preVideoPath: preVideoPath,
           preThumbnailPath: preThumbnailPath,
-          postVideoPath: postVideoPath,
-          postThumbnailPath: postThumbnailPath,
           status: ApiStatus.success,
         );
       },
@@ -259,7 +192,7 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
   }) async {
     final String panelID = panel["panelId"].toString();
     List<Map<String, dynamic>> panelImages =
-        ((panel["panelImages"] ?? []) as List)
+        ((panel["panelImagesToUpload"] ?? []) as List)
             .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
             .toList();
     for (int i = 0; i < panelImages.length; i++) {
@@ -280,7 +213,7 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
             final String uploadedAt = DateTime.now().toIso8601String();
             panelImages[i]["uploadedAt"] = uploadedAt;
             panelImages[i]["serverUrl"] = (apiData["data"] as List).first;
-            panel["panelImages"] = panelImages;
+            panel["panelImagesToUpload"] = panelImages;
             await projectRepository.createPanelLocally(
               id: panelID,
               panel: panel,
@@ -288,7 +221,7 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
           },
         );
       } else {
-        showCustomSnackBar(message: 'Please upload object image');
+        showCustomSnackBar(message: 'Please upload panel images');
       }
     }
   }
@@ -400,9 +333,6 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
           );
         },
       );
-    } else {
-      showCustomSnackBar(message: "School WCC Photo has not been uploaded.");
-      return;
     }
     final storeResult = repository.getLocalRoomByRoomId(roomID);
     await storeResult.fold(
@@ -423,13 +353,8 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
         final String preRoomVid = room["preRoomVideo"]?["videoPath"] ?? "";
         final String preRoomVidServerUrl =
             room["preRoomVideo"]?["serverUrl"] ?? "";
-        final String postRoomVid = room["postRoomVideo"]?["videoPath"] ?? "";
-        final String postRoomVidServerUrl =
-            room["postRoomVideo"]?["serverUrl"] ?? "";
-        if (preRoomVid.isEmpty || postRoomVid.isEmpty) {
-          showCustomSnackBar(
-            message: "Pre-video or Post-video has not been uploaded.",
-          );
+        if (preRoomVid.isEmpty) {
+          showCustomSnackBar(message: "Room video has not been uploaded.");
           return;
         }
         if (preRoomVidServerUrl.isEmpty) {
@@ -448,27 +373,6 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
               final String uploadedAt = DateTime.now().toIso8601String();
               room["preRoomVideo"]["uploadedAt"] = uploadedAt;
               room["preRoomVideo"]["serverUrl"] =
-                  (roomVidData["data"] as List).first;
-              await repository.updateRoomLocally(id: roomID, room: room);
-            },
-          );
-        }
-        if (postRoomVidServerUrl.isEmpty) {
-          final roomVidResult = await repository.uploadVideo(
-            path: postRoomVid,
-            postData: postData,
-          );
-          await roomVidResult.fold(
-            (vidFailure) {
-              showCustomSnackBar(
-                message:
-                    vidFailure.message ?? 'Failed to upload post room video',
-              );
-            },
-            (roomVidData) async {
-              final String uploadedAt = DateTime.now().toIso8601String();
-              room["postRoomVideo"]["uploadedAt"] = uploadedAt;
-              room["postRoomVideo"]["serverUrl"] =
                   (roomVidData["data"] as List).first;
               await repository.updateRoomLocally(id: roomID, room: room);
             },
@@ -516,14 +420,6 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
       },
       (schoolData) async {
         final String wccUrl = schoolData["wccPhoto"]?["serverUrl"] ?? "";
-        if (wccUrl.isEmpty) {
-          showCustomSnackBar(
-            message:
-                "School WCC Photo is not uploaded to server. Please try again.",
-          );
-          hasError = true;
-          return;
-        }
         final storeResult = repository.getLocalRoomByRoomId(roomID);
         await storeResult.fold(
           (failure) {
@@ -534,12 +430,10 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
           (data) async {
             final String preVideoServerUrl =
                 data["preRoomVideo"]?["serverUrl"] ?? "";
-            final String postVideoServerUrl =
-                data["postRoomVideo"]?["serverUrl"] ?? "";
-            if (preVideoServerUrl.isEmpty || postVideoServerUrl.isEmpty) {
+            if (preVideoServerUrl.isEmpty) {
               showCustomSnackBar(
                 message:
-                    "Pre Room video or Post Room video is not uploaded to server. Please try again.",
+                    "Room video is not uploaded to server. Please try again.",
               );
               hasError = true;
               return;
@@ -547,7 +441,7 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
             final Map<String, dynamic> roomData = {
               "roomId": roomID,
               "prevideo": preVideoServerUrl,
-              "postVideo": postVideoServerUrl,
+              "postVideo": "",
               "schoolId": planID,
               "wccPhoto": wccUrl,
               "userId": userID,
@@ -577,19 +471,10 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
                       ((wall["wallPhoto"] ?? []) as List).any(
                         (p) => (p["serverUrl"]?.isEmpty ?? true) == true,
                       );
-                  final String monitoringUrl =
-                      wall["monitoringVideo"]?["serverUrl"] ?? "";
                   if (imageNotUploaded) {
                     showCustomSnackBar(
                       message:
                           "All images are not uploaded to server. Please try again.",
-                    );
-                    hasError = true;
-                    break;
-                  } else if (wall["wallMonitoring"] && monitoringUrl.isEmpty) {
-                    showCustomSnackBar(
-                      message:
-                          "Wall monitoring video is not uploaded. Please try again.",
                     );
                     hasError = true;
                     break;
@@ -599,7 +484,7 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
                     "wallPhoto": ((wall["wallPhoto"] ?? []) as List)
                         .map((p) => p["serverUrl"])
                         .toList(),
-                    "wallMonitoring": monitoringUrl,
+                    "wallMonitoring": "",
                     "legthofWire": wall["wireLength"] ?? 0,
                   };
                   final storeObjectResult = projectRepository
@@ -626,7 +511,7 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
                       List<Map<String, dynamic>> objectsData = [];
                       for (Map<String, dynamic> object in objects) {
                         final bool panelImgNotUploaded =
-                            ((object["panelImages"] ?? []) as List).any(
+                            ((object["panelImagesToUpload"] ?? []) as List).any(
                               (p) => (p["serverUrl"]?.isEmpty ?? true) == true,
                             );
                         if (panelImgNotUploaded) {
@@ -644,9 +529,10 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
                         Map<String, dynamic> objectData = {
                           "panelId": object["panelId"],
                           "remakrs": remarkIDs.join(","),
-                          "panelPhoto": ((object["panelImages"] ?? []) as List)
-                              .map((p) => p["serverUrl"])
-                              .toList(),
+                          "panelPhoto":
+                              ((object["panelImagesToUpload"] ?? []) as List)
+                                  .map((p) => p["serverUrl"])
+                                  .toList(),
                         };
                         objectsData.add(objectData);
                       }

@@ -42,7 +42,7 @@ class PostRecceWallPageState extends ConsumerState<PostRecceWallPage> {
   initialize() {
     folderAppendedPath =
         "${widget.folderAppendedPath}/${widget.wallData["mobileWallCode"]}";
-    wireLengthController.text = widget.wallData["wireLength"] ?? "";
+    wireLengthController.text = widget.wallData["wireLength"] ?? "0";
     wallID = widget.wallData["wallId"].toString();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final notifier = ref.read(postRecceWallProvider.notifier);
@@ -59,8 +59,6 @@ class PostRecceWallPageState extends ConsumerState<PostRecceWallPage> {
   @override
   Widget build(BuildContext context) {
     final bool isSynced = widget.roomData["isSynced"] ?? false;
-    final bool isMonitoringRequired =
-        widget.wallData["wallMonitoring"] ?? false;
     final state = ref.watch(postRecceWallProvider);
     final notifier = ref.read(postRecceWallProvider.notifier);
     return Scaffold(
@@ -129,7 +127,7 @@ class PostRecceWallPageState extends ConsumerState<PostRecceWallPage> {
                     ),
                     const SizedBox(height: 16.0),
                     CustomTextField(
-                      label: "Length of wire",
+                      label: "Length of wire (meter)",
                       controller: wireLengthController,
                       onChanged: (val) {
                         _timer?.cancel();
@@ -143,151 +141,6 @@ class PostRecceWallPageState extends ConsumerState<PostRecceWallPage> {
                       },
                     ),
                     const SizedBox(height: 16.0),
-                    if (isMonitoringRequired) ...[
-                      QuestionText(
-                        text: "Wall Monitoring",
-                        sndWidget: SvgPicture.asset(AssetIcons.video),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16.0),
-                        child: AspectRatio(
-                          aspectRatio: 16 / 9,
-                          child: GestureDetector(
-                            onTap: state.uploadingVideo
-                                ? null
-                                : state.videoPath.isNotEmpty
-                                ? () => notifier.goToVideoViewerPage(
-                                    widget.roomData["roomvideo"],
-                                  )
-                                : () => notifier.pickVideo(
-                                    id: wallID,
-                                    isMonitoringRequired: isMonitoringRequired,
-                                    folderAppendedPath: folderAppendedPath,
-                                  ),
-                            child: DottedBorder(
-                              radius: const Radius.circular(10.0),
-                              borderType: BorderType.RRect,
-                              strokeWidth: 0.5,
-                              color: ColorsConst.purple,
-                              dashPattern: const [8, 2],
-                              child: Container(
-                                padding: EdgeInsets.all(
-                                  state.thumbnailPath.isNotEmpty &&
-                                          !state.uploadingVideo
-                                      ? 4.0
-                                      : 16.0,
-                                ),
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  image:
-                                      state.thumbnailPath.isNotEmpty &&
-                                          !state.uploadingVideo
-                                      ? DecorationImage(
-                                          image: FileImage(
-                                            File(state.thumbnailPath),
-                                          ),
-                                          fit: BoxFit.cover,
-                                        )
-                                      : null,
-                                  borderRadius: BorderRadius.circular(10.0),
-                                  color: ColorsConst.lightPurple,
-                                ),
-                                child: state.compressionProgress != null
-                                    ? Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          LinearProgressIndicator(
-                                            value:
-                                                (state.compressionProgress!
-                                                    .toInt()) /
-                                                100,
-                                            color: ColorsConst.violet,
-                                          ),
-                                          const SizedBox(height: 8.0),
-                                          Row(
-                                            children: [
-                                              const Expanded(
-                                                child: Text(
-                                                  "Compressing...",
-                                                  style: TextStyle(
-                                                    color: ColorsConst
-                                                        .textDarkBlack,
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-                                              ),
-                                              Text(
-                                                "${state.compressionProgress?.toInt()}%",
-                                                style: const TextStyle(
-                                                  color: ColorsConst.violet,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      )
-                                    : state.uploadingVideo
-                                    ? const CustomLoader()
-                                    : state.thumbnailPath.isNotEmpty
-                                    ? isSynced
-                                          ? null
-                                          : Stack(
-                                              children: [
-                                                Positioned(
-                                                  right: 0.0,
-                                                  child: IconButton(
-                                                    style: IconButton.styleFrom(
-                                                      backgroundColor:
-                                                          ColorsConst.black
-                                                              .withValues(
-                                                                alpha: 0.4,
-                                                              ),
-                                                    ),
-                                                    onPressed: () =>
-                                                        notifier.pickVideo(
-                                                          id: wallID,
-                                                          isMonitoringRequired:
-                                                              isMonitoringRequired,
-                                                          folderAppendedPath:
-                                                              folderAppendedPath,
-                                                        ),
-                                                    icon: const Icon(
-                                                      Icons.cached_rounded,
-                                                      color: ColorsConst.white,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            )
-                                    : Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          SvgPicture.asset(
-                                            AssetIcons.uploadVieo,
-                                          ),
-                                          const SizedBox(height: 8.0),
-                                          const Text(
-                                            "Upload Video",
-                                            style: TextStyle(
-                                              color: ColorsConst.violet,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                     QuestionText(
                       text: "Wall Photos",
                       sndWidget: SvgPicture.asset(AssetIcons.images),
@@ -310,7 +163,6 @@ class PostRecceWallPageState extends ConsumerState<PostRecceWallPage> {
                           ? GestureDetector(
                               onTap: () => notifier.pickWallImage(
                                 wallID: wallID,
-                                isMonitoringRequired: isMonitoringRequired,
                                 folderAppendedPath: folderAppendedPath,
                               ),
                               child: DottedBorder(
@@ -387,8 +239,6 @@ class PostRecceWallPageState extends ConsumerState<PostRecceWallPage> {
                                                   notifier.deleteWallImage(
                                                     id: wallID,
                                                     index: index,
-                                                    isMonitoringRequired:
-                                                        isMonitoringRequired,
                                                   ),
                                               icon: const Icon(
                                                 Icons.delete_outline_rounded,
