@@ -675,7 +675,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                 "wallHeight": wall["wallHeight"],
                 "wallWidth": wall["wallWidth"],
                 "wallAreaSqft": wall["wallAreaSqft"],
-                "LengthOfWire": wall["wireLength"],
+                "lengthOfWire": double.parse(wall["wireLength"] ?? "0.0"),
                 "mobilewallcode": wall["mobilewallcode"],
               };
               final storeObjectResult = wallRepository
