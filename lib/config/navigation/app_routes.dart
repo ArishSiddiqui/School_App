@@ -24,6 +24,7 @@ import '../../feature/pre-recce/room/view/room_detail_page.dart';
 import '../../feature/pre-recce/room/view/room_page.dart';
 import '../../feature/pre-recce/wall/view/add_object_page.dart';
 import '../../feature/pre-recce/wall/view/wall_page.dart';
+import '../../feature/raise_issue/view/raise_issue_form_page.dart';
 import '../../feature/splash_screen/view/splash_page.dart';
 import '../../feature/video_image_viewer/image_viewer.dart';
 import '../../feature/video_image_viewer/video_player.dart';
@@ -238,6 +239,10 @@ class AppRoutes {
             folderAppendedPath: data.folderAppendedPath,
           );
         },
+      ),
+      AppPages.raiseTicket => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const RaiseIssueFormPage(),
       ),
       _ => MaterialPageRoute(
         settings: settings,

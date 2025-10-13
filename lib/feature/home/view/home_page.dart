@@ -101,6 +101,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     {
       "name": "Stock Module",
       "image": AssetImages.stock,
+      "pageName": AppPages.raiseTicket,
       "color": ColorsConst.lightPink,
     },
     {

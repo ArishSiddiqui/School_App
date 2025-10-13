@@ -31,6 +31,8 @@ class AppPages {
   static const String postRecceRoomDetail = '/postRecceRoomDetail';
   static const String postRecceWall = '/postRecceWall';
   static const String postReccePanel = '/postReccePanel';
+  //* Extra
+  static const String raiseTicket = '/raiseTicket';
 }
 
 class Head {
