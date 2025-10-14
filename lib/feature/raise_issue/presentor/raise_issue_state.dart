@@ -9,6 +9,10 @@ class RaiseIssueState extends Equatable {
   final List<Map<String, dynamic>> allRooms;
   final List<Map<String, dynamic>> allWalls;
   final List<Map<String, dynamic>> allPanels;
+  final List<Map<String, dynamic>> filteredPlans;
+  final List<Map<String, dynamic>> filteredRooms;
+  final List<Map<String, dynamic>> filteredWalls;
+  final List<Map<String, dynamic>> filteredPanels;
   final Map<String, dynamic>? project;
   final Map<String, dynamic>? plan;
   final Map<String, dynamic>? room;
@@ -16,6 +20,9 @@ class RaiseIssueState extends Equatable {
   final Map<String, dynamic>? panel;
   final String? department;
   final String? feature;
+  final String? filePath;
+  final bool pickingFile;
+  final bool isVideFile;
   final bool loadingData;
 
   const RaiseIssueState({
@@ -25,6 +32,10 @@ class RaiseIssueState extends Equatable {
     this.allRooms = const <Map<String, dynamic>>[],
     this.allWalls = const <Map<String, dynamic>>[],
     this.allPanels = const <Map<String, dynamic>>[],
+    this.filteredPlans = const <Map<String, dynamic>>[],
+    this.filteredPanels = const <Map<String, dynamic>>[],
+    this.filteredWalls = const <Map<String, dynamic>>[],
+    this.filteredRooms = const <Map<String, dynamic>>[],
     this.project,
     this.plan,
     this.room,
@@ -32,6 +43,9 @@ class RaiseIssueState extends Equatable {
     this.panel,
     this.department,
     this.feature,
+    this.filePath,
+    this.pickingFile = false,
+    this.isVideFile = false,
     this.loadingData = false,
   });
 
@@ -42,6 +56,10 @@ class RaiseIssueState extends Equatable {
     List<Map<String, dynamic>>? allRooms,
     List<Map<String, dynamic>>? allWalls,
     List<Map<String, dynamic>>? allPanels,
+    List<Map<String, dynamic>>? filteredPlans,
+    List<Map<String, dynamic>>? filteredRooms,
+    List<Map<String, dynamic>>? filteredWalls,
+    List<Map<String, dynamic>>? filteredPanels,
     Map<String, dynamic>? project,
     Map<String, dynamic>? plan,
     Map<String, dynamic>? room,
@@ -49,6 +67,9 @@ class RaiseIssueState extends Equatable {
     Map<String, dynamic>? panel,
     String? department,
     String? feature,
+    String? filePath,
+    bool? pickingFile,
+    bool? isVideFile,
     bool? loadingData,
   }) {
     return RaiseIssueState(
@@ -58,6 +79,10 @@ class RaiseIssueState extends Equatable {
       allRooms: allRooms ?? this.allRooms,
       allWalls: allWalls ?? this.allWalls,
       allPanels: allPanels ?? this.allPanels,
+      filteredPlans: filteredPlans ?? this.filteredPlans,
+      filteredRooms: filteredRooms ?? this.filteredRooms,
+      filteredWalls: filteredWalls ?? this.filteredWalls,
+      filteredPanels: filteredPanels ?? this.filteredPanels,
       project: project ?? this.project,
       plan: plan ?? this.plan,
       room: room ?? this.room,
@@ -65,6 +90,9 @@ class RaiseIssueState extends Equatable {
       panel: panel ?? this.panel,
       department: department ?? this.department,
       feature: feature ?? this.feature,
+      filePath: filePath ?? this.filePath,
+      pickingFile: pickingFile ?? this.pickingFile,
+      isVideFile: isVideFile ?? this.isVideFile,
       loadingData: loadingData ?? this.loadingData,
     );
   }
@@ -76,6 +104,10 @@ class RaiseIssueState extends Equatable {
     allRooms,
     allWalls,
     allPanels,
+    filteredPanels,
+    filteredPlans,
+    filteredRooms,
+    filteredWalls,
     project,
     plan,
     room,
@@ -83,6 +115,9 @@ class RaiseIssueState extends Equatable {
     panel,
     department,
     feature,
+    filePath,
+    pickingFile,
+    isVideFile,
     loadingData,
   ];
 }

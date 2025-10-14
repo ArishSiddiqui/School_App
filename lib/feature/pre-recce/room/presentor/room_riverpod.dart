@@ -7,8 +7,6 @@ import 'package:video_compress/video_compress.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
-// import '../../../../core/custom/custom.dart';
-import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
@@ -321,7 +319,6 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         );
         final String id = room["mobileroomcode"];
         room["totalWallArea"] = totalWallArea;
-        CustomLogger.pP(room);
         final storeResult = await repository.storeRoomLocally(
           id: id,
           room: room,
