@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
@@ -164,7 +165,7 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
                                 //   state.searchedPlans[index]["schoolId"],
                                 // ),
                                 plan: state.searchedPlans[index],
-                                onButtonTap: () {},
+                                onButtonTap: () => Head.to(AppPages.consentForm),
                                 onTileTap: () => notifier.goToRoomPage(
                                   school: state.searchedPlans[index],
                                 ),

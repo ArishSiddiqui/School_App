@@ -1,3 +1,4 @@
+import 'package:can_image/feature/pre-recce/project/view/consent_form_page.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/custom/custom.dart';
@@ -74,6 +75,10 @@ class AppRoutes {
       AppPages.preRecceProject => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => const ProjectPage(),
+      ),
+      AppPages.consentForm => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const ConsentFormPage(),
       ),
       AppPages.preRecceWall => MaterialPageRoute(
         settings: settings,
