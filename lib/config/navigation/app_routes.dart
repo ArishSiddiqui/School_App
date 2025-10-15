@@ -78,7 +78,9 @@ class AppRoutes {
       ),
       AppPages.consentForm => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => const ConsentFormPage(),
+        builder: (BuildContext context) => ConsentFormPage(
+          schoolData: settings.arguments as Map<String, dynamic>,
+        ),
       ),
       AppPages.preRecceWall => MaterialPageRoute(
         settings: settings,

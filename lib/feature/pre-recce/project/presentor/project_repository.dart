@@ -14,4 +14,9 @@ abstract class ProjectRepository {
     required String id,
     required Map<String, dynamic> plan,
   });
+  Future<Either<Failure, Map<String, dynamic>>> uploadConsentForm({
+    required String userId,
+    required String signaturePath,
+    required Map<String, dynamic> formData,
+  });
 }

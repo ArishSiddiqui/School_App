@@ -1,101 +1,22 @@
-// import 'package:can_image/core/const/color_const.dart';
-// import 'package:can_image/core/custom/custom.dart';
-// import 'package:flutter/material.dart';
-//
-// class ConsentFormPage extends StatefulWidget {
-//   const ConsentFormPage({super.key});
-//
-//   @override
-//   State<ConsentFormPage> createState() => _ConsentFormPageState();
-// }
-//
-// class _ConsentFormPageState extends State<ConsentFormPage> {
-//   final _fromKey = GlobalKey<FromState>();
-//
-//   // Controllers
-//   final classroomsController = TextEditingController();
-//   final adjustmentsController = TextEditingController();
-//   final electricianContactController = TextEditingController();
-//   final primaryNameController = TextEditingController();
-//   final primaryPhoneController = TextEditingController();
-//   final principalNameController = TextEditingController();
-//   final dayShiftGuardPhoneController = TextEditingController();
-//   final nightShiftGuardPhoneController = TextEditingController();
-//   final schoolLanguageController = TextEditingController();
-//   final workingHoursController = TextEditingController();
-//   final schoolHolidayController = TextEditingController();
-//
-//   // From variables
-//   String? electricianAvailability;
-//   bool principalConsent = false;
-//   String? nightShiftGuard;
-//   String? schoolGenderType;
-//   String? weekendWorkAllowed;
-//
-//
-//
-//
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar:AppBar(
-//         backgroundColor: ColorsConst.white,
-//         title: const Text(
-//           "Consent From School Project",
-//           style: TextStyle(
-//             color: ColorsConst.black,
-//             fontWeight: FontWeight.w600,
-//             fontSize: 20,
-//           ),
-//         ),
-//       ),
-//       body: SingleChildScrollView(
-//         padding: const EdgeInsets.all(10),
-//       child: Card(
-//         color: ColorsConst.lightYellow,
-//         elevation: 1,
-//         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-//         child: Padding(
-//           padding: const EdgeInsets.all(20),
-//           child: Form(
-//             key: _fromKey,
-//             child: Column(
-//               crossAxisAlignment: CrossAxisAlignment.start,
-//               children: [
-//                 sectionTitle("A. Product Introduction"),
-//                 const Text(
-//                   "Please read  below for a brief introduction to our product and the nature of the installation work. \n\n [Insert your product introduct here ] ",
-//                   style:  TextStyle(color: ColorsConst.black , height: 1.4),
-//                 ),
-//                 divider(),
-//                 sectionTile("B. School Details"),
-//                 CustomTextField("School Language / Medium *",),
-//                 controller:
-//               ],
-//             ),
-//           ),
-//         ),
-//       ),
-//       ),
-//     );
-//   }
-// }
-
-
 import 'package:can_image/core/const/color_const.dart';
 import 'package:can_image/core/custom/custom.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:signature/signature.dart';
 
-class ConsentFormPage extends StatefulWidget {
-  const ConsentFormPage({super.key});
+import '../../../../core/utils/custom_utils.dart';
+import '../presentor/project_riverpod.dart';
+
+class ConsentFormPage extends ConsumerStatefulWidget {
+  // Data of school
+  final Map<String, dynamic> schoolData;
+  const ConsentFormPage({required this.schoolData, super.key});
 
   @override
-  State<ConsentFormPage> createState() => _ConsentFormPageState();
+  ConsumerState<ConsentFormPage> createState() => _ConsentFormPageState();
 }
 
-class _ConsentFormPageState extends State<ConsentFormPage> {
+class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
   final _formKey = GlobalKey<FormState>();
 
   // Controllers
@@ -159,17 +80,43 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
   }
 
   void submitForm() async {
+    CustomLogger.pP(widget.schoolData);
+    // final signature = await signatureController.toImage();
     if (_formKey.currentState!.validate() &&
         principalConsent &&
         selectedDate != null &&
         !signatureController.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Form submitted successfully!')),
-      );
+      final Map<String, dynamic> formData = {
+        'SchoolCode': widget.schoolData["schoolCode"],
+        'SchoolStopTime': selectedCloseTime != null
+            ? "${selectedCloseTime?.hour}:${selectedCloseTime?.minute}"
+            : "",
+        'NightShiftGuardNumber': nightShiftGuardPhoneController.text,
+        'PlanId': widget.schoolData["planId"].toString(),
+        'SecurityGuard': nightShiftGuard ?? "",
+        'ProjectCode': widget.schoolData["projectCode"],
+        'DayShiftGuardNumber': dayShiftGuardPhoneController.text,
+        'NumberOfClassRoomToCovered': classroomsController.text,
+        'AvailabilitySchoolElectricial': electricianAvailability ?? "",
+        'SchoolMedium': 'string',
+        'Schooldays': selectedDays.join(","),
+        'Date': selectedDate?.toIso8601String() ?? "",
+        'SchoolGenderType': schoolGenderType ?? "",
+        'SchoolId': widget.schoolData["schoolId"].toString(),
+        'IsConsent': '0',
+        'WorkingONWeekend': weekendWorkAllowed ?? "",
+        'PhoneNumber': primaryPhoneController.text,
+        'ClassroomAdjusmentsTeamSchedule': 'string',
+        'PrincipalName': principalNameController.text,
+        'WorkHoursPermitted': workingHoursController.text,
+        'SchoolStartTime': selectedStartTime != null
+            ? "${selectedStartTime?.hour}:${selectedStartTime?.minute}"
+            : "",
+        'PrimaryContactPersonName': primaryNameController.text,
+      };
+      // await ref.read(projectProvider.notifier).uploadConsent(schoolData: widget.schoolData, formData: formData, signaturePath: );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please complete all required fields.')),
-      );
+      showCustomSnackBar(message: 'Please complete all required fields.');
     }
   }
 
@@ -195,7 +142,6 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(
         backgroundColor: ColorsConst.white,
@@ -238,11 +184,7 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
                   radioGroup(
                     groupValue: schoolGenderType,
                     onChanged: (v) => setState(() => schoolGenderType = v),
-                    options: const [
-                      "Girl School",
-                      "Boy School",
-                      "Coed School",
-                    ],
+                    options: const ["Girl School", "Boy School", "Coed School"],
                   ),
 
                   label("School Timings *"),
@@ -308,39 +250,39 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
                     children: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
                         .map(
                           (day) => FilterChip(
-                        label: Text(day),
-                        selected: selectedDays.contains(day),
-                        onSelected: (selected) {
-                          setState(() {
-                            selected
-                                ? selectedDays.add(day)
-                                : selectedDays.remove(day);
-                          });
-                        },
-                        selectedColor: ColorsConst.indigo.withOpacity(0.15),
-                        checkmarkColor: ColorsConst.indigo,
-                        labelStyle: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: selectedDays.contains(day)
-                              ? ColorsConst.indigo
-                              : Colors.black87,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(22),
-                          side: BorderSide(
-                            color: selectedDays.contains(day)
-                                ? ColorsConst.indigo
-                                : Colors.grey.shade400,
+                            label: Text(day),
+                            selected: selectedDays.contains(day),
+                            onSelected: (selected) {
+                              setState(() {
+                                selected
+                                    ? selectedDays.add(day)
+                                    : selectedDays.remove(day);
+                              });
+                            },
+                            selectedColor: ColorsConst.indigo.withOpacity(0.15),
+                            checkmarkColor: ColorsConst.indigo,
+                            labelStyle: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: selectedDays.contains(day)
+                                  ? ColorsConst.indigo
+                                  : Colors.black87,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(22),
+                              side: BorderSide(
+                                color: selectedDays.contains(day)
+                                    ? ColorsConst.indigo
+                                    : Colors.grey.shade400,
+                              ),
+                            ),
+                            backgroundColor:
+                                Colors.white, // optional clean background
+                            elevation: 1, // light shadow for depth
                           ),
-                        ),
-                        backgroundColor: Colors.white, // optional clean background
-                        elevation: 1, // light shadow for depth
-                      ),
-                    )
+                        )
                         .toList(),
                   ),
-
 
                   customTextField(
                     "Working Hours Permitted *",
@@ -392,7 +334,8 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
                           Radio<String>(
                             value: option,
                             groupValue: electricianAvailability,
-                            onChanged: (v) => setState(() => electricianAvailability = v),
+                            onChanged: (v) =>
+                                setState(() => electricianAvailability = v),
                           ),
                           Text(option),
                           const SizedBox(width: 50), // spacing between options
@@ -432,8 +375,8 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
                     items: ["Day Shift", "Night Shift"]
                         .map(
                           (name) =>
-                          DropdownMenuItem(value: name, child: Text(name)),
-                    )
+                              DropdownMenuItem(value: name, child: Text(name)),
+                        )
                         .toList(),
                     decoration: inputDecoration(),
                   ),
@@ -472,8 +415,13 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
                     padding: const EdgeInsets.all(8), // optional padding inside
                     decoration: BoxDecoration(
                       color: ColorsConst.white,
-                      borderRadius: BorderRadius.circular(10), // smooth curved edges
-                      border: Border.all(color: ColorsConst.iconGrey, width: 1.5),
+                      borderRadius: BorderRadius.circular(
+                        10,
+                      ), // smooth curved edges
+                      border: Border.all(
+                        color: ColorsConst.iconGrey,
+                        width: 1.5,
+                      ),
                       boxShadow: [
                         BoxShadow(
                           color: ColorsConst.iconGrey.withOpacity(0.2),
@@ -484,7 +432,9 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
                       ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20), // same radius for signature area
+                      borderRadius: BorderRadius.circular(
+                        20,
+                      ), // same radius for signature area
                       child: Signature(
                         controller: signatureController,
                         backgroundColor: ColorsConst.white,
@@ -511,7 +461,11 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
                         fontWeight: FontWeight.w500,
                       ),
                       suffixIcon: IconButton(
-                        icon: const Icon(Icons.calendar_today, size: 20, color: ColorsConst.black),
+                        icon: const Icon(
+                          Icons.calendar_today,
+                          size: 20,
+                          color: ColorsConst.black,
+                        ),
                         onPressed: () async {
                           final DateTime? picked = await showDatePicker(
                             context: context,
@@ -527,10 +481,16 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
                         },
                       ),
                       enabledBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(color: ColorsConst.purple, width: 1.5),
+                        borderSide: BorderSide(
+                          color: ColorsConst.purple,
+                          width: 1.5,
+                        ),
                       ),
                       focusedBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(color: ColorsConst.violet, width: 2),
+                        borderSide: BorderSide(
+                          color: ColorsConst.violet,
+                          width: 2,
+                        ),
                       ),
                     ),
                     onTap: () async {
@@ -548,7 +508,6 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
                     },
                   ),
 
-
                   const SizedBox(height: 20),
                   Center(
                     child: CustomButton(name: "Submit Form", onTap: submitForm),
@@ -565,8 +524,8 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
   // ------------------- UI HELPERS -------------------
 
   InputDecoration inputDecoration() {
-    return InputDecoration(
-      border: const UnderlineInputBorder(),
+    return const InputDecoration(
+      border: UnderlineInputBorder(),
       focusedBorder: UnderlineInputBorder(
         borderSide: BorderSide(color: ColorsConst.violet),
       ),
@@ -574,11 +533,11 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
   }
 
   Widget customTextField(
-      String labelText, {
-        TextEditingController? controller,
-        int maxLines = 1,
-        TextInputType? keyboardType,
-      }) {
+    String labelText, {
+    TextEditingController? controller,
+    int maxLines = 1,
+    TextInputType? keyboardType,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 12),
       child: TextFormField(
@@ -625,14 +584,14 @@ class _ConsentFormPageState extends State<ConsentFormPage> {
       children: options
           .map(
             (opt) => RadioListTile<String>(
-          title: Text(opt),
-          value: opt,
-          groupValue: groupValue,
-          onChanged: onChanged,
-          activeColor: ColorsConst.violet,
-          contentPadding: EdgeInsets.zero,
-        ),
-      )
+              title: Text(opt),
+              value: opt,
+              groupValue: groupValue,
+              onChanged: onChanged,
+              activeColor: ColorsConst.violet,
+              contentPadding: EdgeInsets.zero,
+            ),
+          )
           .toList(),
     );
   }
