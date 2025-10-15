@@ -11,14 +11,15 @@ class AppPages {
   static const String setPassword = '/setPassword';
   static const String verifyOtp = '/verifyOtp';
   static const String language = '/language';
+  static const String videoPlayer = '/videoPlayer';
+  static const String imageViewer = '/imageViewer';
+  //* Pre Recce
   static const String preRecceProject = '/preRecceProject';
   static const String consentForm = '/consentForm';
   static const String preRecceRoom = '/preRecceRoom';
   static const String preRecceRoomDetail = '/preRecceRoomDetail';
   static const String preRecceWall = '/preRecceWall';
   static const String addWallObject = '/addWallObject';
-  static const String videoPlayer = '/videoPlayer';
-  static const String imageViewer = '/imageViewer';
   //* Execution
   static const String executionProject = '/executionProject';
   static const String executionRoom = '/executionRoom';
@@ -32,6 +33,12 @@ class AppPages {
   static const String postRecceRoomDetail = '/postRecceRoomDetail';
   static const String postRecceWall = '/postRecceWall';
   static const String postReccePanel = '/postReccePanel';
+  //* Other
+  static const String otherProject = '/otherProject';
+  static const String otherRoom = '/otherRoom';
+  static const String otherRoomDetail = '/otherRoomDetail';
+  static const String otherWall = '/otherWall';
+  static const String otherPanel = '/otherPanel';
   //* Extra
   static const String raiseTicket = '/raiseTicket';
 }

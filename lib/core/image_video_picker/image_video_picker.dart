@@ -51,8 +51,11 @@ class ImageVideoPicker {
   }
 
   Future<File?> _compressVideo(File file) async {
+    // if (AppConst.androidSDK >= 29 && AppConst.androidSDK < 33) {
+    //   CustomLogger.p("Returning same file");
+    //   return file;
+    // }
     CustomLogger.p(file.lengthSync(), message: "Old Size");
-
     final MediaInfo? info = await VideoCompress.compressVideo(
       file.path,
       quality: VideoQuality.MediumQuality,

@@ -96,6 +96,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     {
       "name": "Others Project",
       "image": AssetImages.other,
+      // "pageName": AppPages.otherProject,
       "color": ColorsConst.veryPale,
     },
     {

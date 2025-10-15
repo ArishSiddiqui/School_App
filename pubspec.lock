@@ -909,10 +909,11 @@ packages:
   video_compress:
     dependency: "direct main"
     description:
-      name: video_compress
-      sha256: "31bc5cdb9a02ba666456e5e1907393c28e6e0e972980d7d8d619a7beda0d4f20"
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: master
+      resolved-ref: "69c0e3f15f8b5446483e93ad97878ea2e8784b96"
+      url: "https://github.com/jonataslaw/VideoCompress.git"
+    source: git
     version: "3.1.4"
   video_player:
     dependency: "direct main"

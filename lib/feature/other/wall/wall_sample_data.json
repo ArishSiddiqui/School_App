@@ -1,0 +1,36 @@
+{
+    "wallId": 1,
+    "roomID": "",
+    "wallDirection": "",
+    "wallCondition": "",
+    "wallConditions": [
+        {
+            "id": "",
+            "name": "",
+            "key": null,
+            "isActive": false,
+            "userId": null,
+            "roleId": null,
+            "isActiveFilter": null,
+            "searchText": null,
+            "sortColumn": null,
+            "sortOrder": null,
+            "pageSize": null,
+            "offset": null,
+            "isDeleted": null
+        }
+    ],
+    "wallPhoto": [
+        {
+            "imagePath": "",
+            "uploadedAt": "",
+            "serverUrl": ""
+        }
+    ],
+    "wallHeight": 0.0,
+    "wallWidth": 0.0,
+    "wallAreaSqft": 0.0,
+    "mobilewallcode": "",
+    "objectIDs": [],
+    "isCompleted": false
+}
