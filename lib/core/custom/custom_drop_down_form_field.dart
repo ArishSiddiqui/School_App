@@ -57,6 +57,7 @@ class _CustomDropDownFormFieldState extends State<CustomDropDownFormField> {
           value: widget.value,
           validator: widget.validator,
           isDense: true,
+          isExpanded: true,
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
             color: ColorsConst.iconGrey,

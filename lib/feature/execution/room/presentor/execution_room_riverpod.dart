@@ -400,10 +400,11 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
           );
         },
       );
-    } else {
-      showCustomSnackBar(message: "School WCC Photo has not been uploaded.");
-      return;
     }
+    // else {
+    //   showCustomSnackBar(message: "School WCC Photo has not been uploaded.");
+    //   return;
+    // }
     final storeResult = repository.getLocalRoomByRoomId(roomID);
     await storeResult.fold(
       (failure) {
@@ -516,14 +517,14 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
       },
       (schoolData) async {
         final String wccUrl = schoolData["wccPhoto"]?["serverUrl"] ?? "";
-        if (wccUrl.isEmpty) {
-          showCustomSnackBar(
-            message:
-                "School WCC Photo is not uploaded to server. Please try again.",
-          );
-          hasError = true;
-          return;
-        }
+        // if (wccUrl.isEmpty) {
+        //   showCustomSnackBar(
+        //     message:
+        //         "School WCC Photo is not uploaded to server. Please try again.",
+        //   );
+        //   hasError = true;
+        //   return;
+        // }
         final storeResult = repository.getLocalRoomByRoomId(roomID);
         await storeResult.fold(
           (failure) {

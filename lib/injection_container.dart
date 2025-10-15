@@ -73,6 +73,11 @@ import 'feature/pre-recce/wall/data/wall_local_data_source.dart';
 import 'feature/pre-recce/wall/data/wall_repository_impl.dart';
 import 'feature/pre-recce/wall/presentor/wall_repository.dart';
 import 'feature/pre-recce/wall/presentor/wall_riverpod.dart';
+import 'feature/raise_issue/data/raise_issue_data_source.dart';
+import 'feature/raise_issue/data/raise_issue_local_data_source.dart';
+import 'feature/raise_issue/data/raise_issue_repository_impl.dart';
+import 'feature/raise_issue/presentor/raise_issue_repository.dart';
+import 'feature/raise_issue/presentor/raise_issue_riverpod.dart';
 import 'feature/splash_screen/presentor/splash_riverpod.dart';
 
 final sl = GetIt.instance;
@@ -81,6 +86,9 @@ Future<void> init() async {
   // State Management
   /// Always use registerFactory for any state management registration.
   sl.registerFactory(() => LoginStateNotifier(repository: sl()));
+  sl.registerFactory(
+    () => RaiseIssueStateNotifier(repository: sl(), picker: sl()),
+  );
 
   sl.registerFactory(() => SignUpStateNotifier(repository: sl()));
   sl.registerFactory(() => ForgotPasswordStateNotifier(repository: sl()));
@@ -154,6 +162,10 @@ Future<void> init() async {
 
   sl.registerLazySingleton<LoginRepository>(
     () => LoginRepositoryImpl(dataSource: sl(), localDataSource: sl()),
+  );
+
+  sl.registerLazySingleton<RaiseIssueRepository>(
+    () => RaiseIssueRepositoryImpl(dataSource: sl(), localDataSource: sl()),
   );
 
   sl.registerLazySingleton<ProjectRepository>(
@@ -295,6 +307,27 @@ Future<void> init() async {
     () => WallLocalDataSourceImpl(
       wallDBPref: sl(instanceName: preRecceWallBox),
       objectDBPref: sl(instanceName: preRecceObjectBox),
+    ),
+  );
+  sl.registerLazySingleton<RaiseIssueDataSource>(
+    () => RaiseIssueDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton<RaiseIssueLocalDataSource>(
+    () => RaiseIssueLocalDataSourceImpl(
+      executionpanelDBPref: sl(instanceName: executionPanelBox),
+      preRecceprojectDBPref: sl(instanceName: preRecceProjectBox),
+      preRecceplanDBPref: sl(instanceName: preReccePlanBox),
+      preRecceroomDBPref: sl(instanceName: preRecceRoomBox),
+      preReccewallDBPref: sl(instanceName: preRecceWallBox),
+      executionprojectDBPref: sl(instanceName: executionProjectBox),
+      executionplanDBPref: sl(instanceName: executionPlanBox),
+      executionroomDBPref: sl(instanceName: executionRoomBox),
+      executionwallDBPref: sl(instanceName: executionWallBox),
+      postRecceprojectDBPref: sl(instanceName: postRecceProjectBox),
+      postRecceplanDBPref: sl(instanceName: postReccePlanBox),
+      postRecceroomDBPref: sl(instanceName: postRecceRoomBox),
+      postReccewallDBPref: sl(instanceName: postRecceWallBox),
+      postReccepanelDBPref: sl(instanceName: postReccePanelBox),
     ),
   );
 

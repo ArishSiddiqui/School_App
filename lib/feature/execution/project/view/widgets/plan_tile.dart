@@ -16,12 +16,7 @@ class PlanTile extends StatelessWidget {
   final Map<String, dynamic> plan;
   final void Function()? onTileTap;
   final void Function()? onImagePick;
-  PlanTile({
-    required this.plan,
-    this.onTileTap,
-    this.onImagePick,
-    super.key,
-  });
+  PlanTile({required this.plan, this.onTileTap, this.onImagePick, super.key});
 
   final ValueNotifier<bool> expandNotifier = ValueNotifier<bool>(false);
 
@@ -32,13 +27,13 @@ class PlanTile extends StatelessWidget {
     final double longitude = 72.899167;
     return GestureDetector(
       onTap: () {
-        if (wccImgPath.isEmpty) {
-          expandNotifier.value = true;
-          showCustomSnackBar(
-            message: 'Please upload the WCC image before proceeding.',
-          );
-          return;
-        }
+        // if (wccImgPath.isEmpty) {
+        //   expandNotifier.value = true;
+        //   showCustomSnackBar(
+        //     message: 'Please upload the WCC image before proceeding.',
+        //   );
+        //   return;
+        // }
         onTileTap?.call();
       },
       child: Container(

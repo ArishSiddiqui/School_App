@@ -5,8 +5,11 @@ import 'package:dio/dio.dart';
 abstract class ProjectDataSource {
   Future<Map<String, dynamic>> getProjects(String userId);
   Future<Map<String, dynamic>> getPlans(String userId);
- // Future<Map<String, dynamic>> uploadConsentForm({String userId});
-
+  Future<Map<String, dynamic>> uploadConsentForm({
+    required String userId,
+    required String signaturePath,
+    required Map<String, dynamic> formData,
+  });
 }
 
 class ProjectDataSourceImpl implements ProjectDataSource {
@@ -48,6 +51,40 @@ class ProjectDataSourceImpl implements ProjectDataSource {
       }
     } else {
       throw const ServerException('Failed to get Plans');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadConsentForm({
+    required String userId,
+    required String signaturePath,
+    required Map<String, dynamic> formData,
+  }) async {
+    Map<String, dynamic> tData = {
+      'PrincipalSignature': [
+        await MultipartFile.fromFile(
+          signaturePath,
+          filename: signaturePath.split("/").last,
+        ),
+      ],
+    };
+    tData.addAll(formData);
+    var data = FormData.fromMap(tData);
+    final response = await dioClient.dio.request(
+      'MobileApp/CreateSchoolConsert',
+      options: Options(method: 'POST'),
+      data: data,
+    );
+    if (response.statusCode == 200) {
+      if (response.data["status"] == 200) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(
+          response.data["message"] ?? "Failed to upload Consent Form",
+        );
+      }
+    } else {
+      throw const ServerException('Failed to upload consent form');
     }
   }
 }

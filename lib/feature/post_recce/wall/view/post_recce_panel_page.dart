@@ -55,7 +55,6 @@ class _PostReccePanelPageState extends ConsumerState<PostReccePanelPage> {
         : ((widget.panelData["panelImages"] ?? []) as List)
               .map<String>((c) => c.toString())
               .toList();
-    CustomLogger.pP(uploadedPanelImages);
     final List<String> conditions = result
         .map<String>((r) => r["name"])
         .toList();

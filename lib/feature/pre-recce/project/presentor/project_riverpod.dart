@@ -15,10 +15,8 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
   ProjectStateNotifier({required this.repository})
     : super(const ProjectState());
 
-  void goToConsentFormPage() {
-    // Head.to(
-    //   AppPages.preReccePlan,
-    // );
+  void goToConsentFormPage(Map<String, dynamic> schoolData) {
+    Head.to(AppPages.consentForm, arguments: schoolData);
   }
 
   void goToRoomPage({required Map<String, dynamic> school}) {
@@ -128,6 +126,46 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
         state = state.copywith(projects: apiData);
       },
     );
+  }
+
+  Future<void> uploadConsent({
+    required String signaturePath,
+    required Map<String, dynamic> formData,
+    required Map<String, dynamic> schoolData,
+  }) async {
+    final isConnected = await NetworkChecker.hasInternetConnection();
+    if (isConnected) {
+      final result = await repository.uploadConsentForm(
+        userId: userID,
+        formData: formData,
+        signaturePath: signaturePath,
+      );
+      await result.fold(
+        (failure) {
+          state = state.copywith(status: ApiStatus.error);
+          showCustomSnackBar(message: failure.message ?? 'An error occurred');
+        },
+        (apiData) async {
+          schoolData["consentFormSubmited"] = true;
+          final storeResult = await repository.storeProjectLocally(
+            id: schoolData["projectId"].toString(),
+            project: schoolData,
+          );
+          storeResult.fold((failure) {
+            showCustomSnackBar(
+              message:
+                  failure.message ??
+                  'Failed to store project with ID : ${schoolData["projectId"]}',
+            );
+          }, (_) {});
+          showCustomSnackBar(
+            message: apiData["message"] ?? 'Form submitted successfully!',
+          );
+        },
+      );
+    } else {
+      showCustomSnackBar(message: 'No internet. Please check your connection.');
+    }
   }
 
   Future<void> _loadPlans({bool isRefreshing = false}) async {

@@ -191,6 +191,60 @@ class ImageVideoPicker {
     }
   }
 
+  Future<String?> pickImage({required ImageSource source}) async {
+    if (await _requestStoragePermission()) {
+      final XFile? image = await _imagePicker.pickImage(source: source);
+      String? newPath;
+      if (image != null) {
+        CustomLogger.p(image.path, message: "Image Path");
+        final File? compressedFile = await _compressImage(
+          File(image.path),
+          image.path,
+        );
+        if (compressedFile != null) {
+          newPath = compressedFile.path;
+        } else {
+          showCustomSnackBar(
+            message: 'Image compression failed. Please try again.',
+          );
+          return null;
+        }
+        CustomLogger.p(newPath, message: "Image New Path");
+      }
+      return newPath;
+    } else {
+      showCustomSnackBar(message: 'Please allow permission to capture images.');
+      return null;
+    }
+  }
+
+  Future<String?> pickVideo({required ImageSource source}) async {
+    if (await _requestStoragePermission()) {
+      final XFile? video = await _imagePicker.pickVideo(
+        source: source,
+        maxDuration: const Duration(seconds: 30),
+      );
+      String? newPath;
+      if (video != null) {
+        CustomLogger.p(video.path, message: "Video Path");
+        final File? compressedFile = await _compressVideo(File(video.path));
+        if (compressedFile != null) {
+          newPath = compressedFile.path;
+        } else {
+          showCustomSnackBar(
+            message: 'Video compression failed. Please try again.',
+          );
+          return null;
+        }
+        CustomLogger.p(newPath, message: "Video New Path");
+      }
+      return newPath;
+    } else {
+      showCustomSnackBar(message: 'Please allow permission to record videos.');
+      return null;
+    }
+  }
+
   Future<String?> createAndSaveDXF({
     required String content,
     String? appendedPath,

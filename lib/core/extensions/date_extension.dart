@@ -16,6 +16,9 @@ const List<String> months = [
 ];
 
 extension DateExtension on DateTime {
+  /// Get Date as [day-month-year]
+  String get toDateText => "$day-$month-$year";
+
   String toNamedSuffixFormat() {
     String day = this.day.toString();
     String suffix = _getDaySuffix(this.day);
