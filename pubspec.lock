@@ -874,6 +874,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.4"
+  v_video_compressor:
+    dependency: "direct main"
+    description:
+      name: v_video_compressor
+      sha256: ae0093246c10073e002b2f423520c2325dca0bcc878e43b971eac153a874acd0
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.2.1"
   vector_graphics:
     dependency: transitive
     description:
@@ -906,15 +914,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.4"
-  video_compress:
-    dependency: "direct main"
-    description:
-      path: "."
-      ref: master
-      resolved-ref: "69c0e3f15f8b5446483e93ad97878ea2e8784b96"
-      url: "https://github.com/jonataslaw/VideoCompress.git"
-    source: git
-    version: "3.1.4"
   video_player:
     dependency: "direct main"
     description:
