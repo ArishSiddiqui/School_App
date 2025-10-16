@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+// import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
@@ -195,7 +196,7 @@ class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
 
   Future<void> _storePlan(Map<String, dynamic> plan) async {
     final List<Map<String, dynamic>> allRooms = List<Map<String, dynamic>>.from(
-      plan["roomDetails"],
+      plan["rooms"],
     );
     final List<String> roomIDs = allRooms
         .map<String>((r) => r["roomId"].toString())
@@ -204,7 +205,7 @@ class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
       room.addAll({"schoolId": plan["schoolId"]});
       await _storeRoom(room);
     }
-    plan.remove("roomDetails");
+    plan.remove("rooms");
     plan.addAll({"roomIDs": roomIDs});
     final storeResult = await repository.createPlanLocally(
       id: plan["planId"].toString(),
@@ -221,7 +222,7 @@ class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
 
   Future<void> _storeRoom(Map<String, dynamic> room) async {
     final List<Map<String, dynamic>> allWalls = List<Map<String, dynamic>>.from(
-      room["wallDetails"],
+      room["walls"],
     );
     final List<String> wallIDs = allWalls
         .map<String>((w) => w["wallId"].toString())
@@ -230,8 +231,9 @@ class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
       wall.addAll({"roomId": room["roomId"]});
       await _storeWall(wall);
     }
-    room.remove("wallDetails");
+    room.remove("walls");
     room.addAll({"wallIDs": wallIDs});
+    // CustomLogger.pP(room);
     final storeResult = await repository.createRoomLocally(
       id: room["roomId"].toString(),
       room: room,
@@ -246,17 +248,18 @@ class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
   }
 
   Future<void> _storeWall(Map<String, dynamic> wall) async {
-    final List<Map<String, dynamic>> allPanels =
-        List<Map<String, dynamic>>.from(wall["panelData"]);
-    final List<String> panelIDs = allPanels
-        .map<String>((p) => p["panelId"].toString())
-        .toList();
-    for (Map<String, dynamic> panel in allPanels) {
-      panel.addAll({"wallId": wall["wallId"]});
-      await _storePanel(panel);
-    }
-    wall.remove("panelData");
-    wall.addAll({"panelIDs": panelIDs});
+    // final List<Map<String, dynamic>> allPanels =
+    //     List<Map<String, dynamic>>.from(wall["panelData"]);
+    // final List<String> panelIDs = allPanels
+    //     .map<String>((p) => p["panelId"].toString())
+    //     .toList();
+    // for (Map<String, dynamic> panel in allPanels) {
+    //   panel.addAll({"wallId": wall["wallId"]});
+    //   await _storePanel(panel);
+    // }
+    // wall.remove("panelData");
+    // wall.addAll({"panelIDs": panelIDs});
+    // CustomLogger.pP(wall);
     final storeResult = await repository.createWallLocally(
       id: wall["wallId"].toString(),
       wall: wall,
@@ -270,19 +273,19 @@ class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
     }, (_) {});
   }
 
-  Future<void> _storePanel(Map<String, dynamic> panel) async {
-    final storeResult = await repository.createPanelLocally(
-      id: panel["panelId"].toString(),
-      panel: panel,
-    );
-    storeResult.fold((failure) {
-      showCustomSnackBar(
-        message:
-            failure.message ??
-            'Failed to store panel with ID : ${panel["panelId"]}',
-      );
-    }, (_) {});
-  }
+  // Future<void> _storePanel(Map<String, dynamic> panel) async {
+  // final storeResult = await repository.createPanelLocally(
+  //   id: panel["panelId"].toString(),
+  //   panel: panel,
+  // );
+  // storeResult.fold((failure) {
+  //   showCustomSnackBar(
+  //     message:
+  //         failure.message ??
+  //         'Failed to store panel with ID : ${panel["panelId"]}',
+  //   );
+  // }, (_) {});
+  // }
 }
 
 final otherProjectProvider =

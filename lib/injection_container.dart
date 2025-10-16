@@ -310,7 +310,7 @@ Future<void> init() async {
     () => OtherProjectLocalDataSourceImpl(
       planDBPref: sl(instanceName: otherPlanBox),
       projectDBPref: sl(instanceName: otherProjectBox),
-      panelDBPref: sl(instanceName: otherPanelBox),
+      // panelDBPref: sl(instanceName: otherPanelBox),
       roomDBPref: sl(instanceName: otherRoomBox),
       wallDBPref: sl(instanceName: otherWallBox),
     ),

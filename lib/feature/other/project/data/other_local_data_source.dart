@@ -4,7 +4,6 @@ import '../../../../core/error/exceptions.dart';
 abstract class OtherProjectLocalDataSource {
   List<Map<String, dynamic>> getProjects();
   List<Map<String, dynamic>> getPlans();
-  Map<String, dynamic> getPlanByID(String planID);
   Future<void> createProject({
     required String id,
     required Map<String, dynamic> project,
@@ -21,11 +20,12 @@ abstract class OtherProjectLocalDataSource {
     required String id,
     required Map<String, dynamic> wall,
   });
-  Future<void> createPanel({
-    required String id,
-    required Map<String, dynamic> panel,
-  });
-  List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids);
+  Map<String, dynamic> getPlanByID(String planID);
+  // Future<void> createPanel({
+  //   required String id,
+  //   required Map<String, dynamic> panel,
+  // });
+  // List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids);
 }
 
 class OtherProjectLocalDataSourceImpl implements OtherProjectLocalDataSource {
@@ -33,13 +33,13 @@ class OtherProjectLocalDataSourceImpl implements OtherProjectLocalDataSource {
   final AppLocalPrefs planDBPref;
   final AppLocalPrefs roomDBPref;
   final AppLocalPrefs wallDBPref;
-  final AppLocalPrefs panelDBPref;
+  // final AppLocalPrefs panelDBPref;
   OtherProjectLocalDataSourceImpl({
     required this.projectDBPref,
     required this.planDBPref,
     required this.roomDBPref,
     required this.wallDBPref,
-    required this.panelDBPref,
+    // required this.panelDBPref,
   });
   @override
   List<Map<String, dynamic>> getPlans() {
@@ -86,16 +86,6 @@ class OtherProjectLocalDataSourceImpl implements OtherProjectLocalDataSource {
   }
 
   @override
-  Future<void> createPanel({
-    required String id,
-    required Map<String, dynamic> panel,
-  }) async {
-    Map<String, dynamic> data = panelDBPref.read(id) ?? {};
-    data.addAll(panel);
-    await panelDBPref.createOrUpdate(id, data);
-  }
-
-  @override
   Future<void> createRoom({
     required String id,
     required Map<String, dynamic> room,
@@ -115,15 +105,25 @@ class OtherProjectLocalDataSourceImpl implements OtherProjectLocalDataSource {
     await wallDBPref.createOrUpdate(id, data);
   }
 
-  @override
-  List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids) {
-    List<Map<String, dynamic>> allObjects = [];
-    for (String id in ids) {
-      final Map<String, dynamic> object = panelDBPref.read(id) ?? {};
-      allObjects.add(object);
-    }
-    return allObjects;
-  }
+  // @override
+  // Future<void> createPanel({
+  //   required String id,
+  //   required Map<String, dynamic> panel,
+  // }) async {
+  //   Map<String, dynamic> data = panelDBPref.read(id) ?? {};
+  //   data.addAll(panel);
+  //   await panelDBPref.createOrUpdate(id, data);
+  // }
+
+  // @override
+  // List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids) {
+  //   List<Map<String, dynamic>> allObjects = [];
+  //   for (String id in ids) {
+  //     final Map<String, dynamic> object = panelDBPref.read(id) ?? {};
+  //     allObjects.add(object);
+  //   }
+  //   return allObjects;
+  // }
 
   @override
   Map<String, dynamic> getPlanByID(String planID) {

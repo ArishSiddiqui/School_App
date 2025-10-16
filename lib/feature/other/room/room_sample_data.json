@@ -1,15 +1,13 @@
 {
-    "roomId": 1,
-    "mobileRoomCode": "RM_4_15-9-2025_16_3_46_708",
-    "roomCode": "VK1-4C-",
-    "roomName": "4C",
-    "roomType": "Class Room",
-    "roomTypeId": null,
-    "floor": null,
+    "roomId": 10,
+    "roomName": "yash",
+    "roomCode": "VV-100-YASH-10",
     "numberOfWalls": 1,
+    "floor": "1",
+    "schoolId": 219,
+    "mobileRoomCode": "RM_4_10-10-2025_16_59_51_703",
     "wallIDs": [
-        "1",
-        "8"
+        "12"
     ],
     "preRoomVideo": {
         "videoPath": "",

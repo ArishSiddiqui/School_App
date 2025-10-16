@@ -115,10 +115,11 @@ class _OtherRoomPageState extends ConsumerState<OtherRoomPage> {
                         roomData: state.rooms[index],
                         folderAppendedPath: widget.folderAppendedPath,
                       ),
-                      onUploadTap: () => notifier.postCompleteData(
-                        room: state.rooms[index],
-                        schoolData: widget.school,
-                      ),
+                      onUploadTap: () {},
+                      // => notifier.postCompleteData(
+                      //   room: state.rooms[index],
+                      //   schoolData: widget.school,
+                      // ),
                     );
                   },
                   separatorBuilder: (_, __) => const SizedBox(height: 12.0),

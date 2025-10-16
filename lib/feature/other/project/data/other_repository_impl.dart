@@ -107,19 +107,6 @@ class OtherProjectRepositoryImpl implements OtherProjectRepository {
   }
 
   @override
-  Future<Either<Failure, void>> createPanelLocally({
-    required String id,
-    required Map<String, dynamic> panel,
-  }) async {
-    try {
-      await localDataSource.createPanel(id: id, panel: panel);
-      return const Right(null);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
-
-  @override
   Future<Either<Failure, void>> createRoomLocally({
     required String id,
     required Map<String, dynamic> room,
@@ -145,23 +132,40 @@ class OtherProjectRepositoryImpl implements OtherProjectRepository {
     }
   }
 
-  @override
-  Either<Failure, List<Map<String, dynamic>>> getLocalPanelsByPanelIds(
-    List<String> ids,
-  ) {
-    try {
-      final response = localDataSource.getPanelByPanelIds(ids);
-      return Right(response);
-    } catch (e) {
-      return Left(LocalDBFailure(e.toString()));
-    }
-  }
+  // @override
+  // Future<Either<Failure, void>> createPanelLocally({
+  //   required String id,
+  //   required Map<String, dynamic> panel,
+  // }) async {
+  //   try {
+  //     await localDataSource.createPanel(id: id, panel: panel);
+  //     return const Right(null);
+  //   } catch (e) {
+  //     return Left(ServerFailure(e.toString()));
+  //   }
+  // }
+
+  // @override
+  // Either<Failure, List<Map<String, dynamic>>> getLocalPanelsByPanelIds(
+  //   List<String> ids,
+  // ) {
+  //   try {
+  //     final response = localDataSource.getPanelByPanelIds(ids);
+  //     return Right(response);
+  //   } catch (e) {
+  //     return Left(LocalDBFailure(e.toString()));
+  //   }
+  // }
 
   @override
   Either<Failure, Map<String, dynamic>> getLocalPlanByID(String planID) {
     try {
       final response = localDataSource.getPlanByID(planID);
       return Right(response);
+    } on LocalDBException catch (e) {
+      return Left(
+        LocalDBFailure(e.message ?? "Failed to get Local Plan by ID : $planID"),
+      );
     } catch (e) {
       return Left(LocalDBFailure(e.toString()));
     }
