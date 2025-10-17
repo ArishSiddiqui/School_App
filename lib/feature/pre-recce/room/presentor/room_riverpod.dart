@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:video_compress/video_compress.dart';
+import 'package:v_video_compressor/v_video_compressor.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
@@ -28,7 +28,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     required this.picker,
   }) : super(const RoomState());
 
-  Subscription? _subscription;
+  StreamSubscription<VVideoProgressEvent>? _subscription;
 
   void goToRoomDetailPage({
     required Map<String, dynamic> roomData,
@@ -105,8 +105,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
   }) async {
     state = state.copywith(uploadingVideo: true);
     try {
-      _subscription = VideoCompress.compressProgress$.subscribe((progress) {
-        state = state.copywith(compressionProgress: progress);
+      _subscription = VVideoCompressor.progressStream.listen((progress) {
+        state = state.copywith(compressionProgress: progress.progress);
       });
       final videoPath = await picker.pickAndSaveVideo(
         appendedPath: folderAppendedPath,
@@ -136,8 +136,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     } finally {
-      _subscription?.unsubscribe();
-      _subscription = null;
+      _subscription?.cancel();
       state = state.copywith(uploadingVideo: false);
     }
   }

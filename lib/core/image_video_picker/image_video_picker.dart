@@ -6,7 +6,7 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:video_compress/video_compress.dart';
+import 'package:v_video_compressor/v_video_compressor.dart';
 
 import '../const/app_const.dart';
 import '../custom/custom.dart';
@@ -14,6 +14,7 @@ import '../utils/custom_utils.dart';
 
 class ImageVideoPicker {
   final ImagePicker _imagePicker = ImagePicker();
+  final VVideoCompressor _compressor = VVideoCompressor();
   // Check for the Storage permission is given or not.
   Future<bool> _requestStoragePermission() async {
     final bool isPermissionGranted = AppConst.androidSDK <= 29
@@ -52,17 +53,14 @@ class ImageVideoPicker {
 
   Future<File?> _compressVideo(File file) async {
     CustomLogger.p(file.lengthSync(), message: "Old Size");
-
-    final MediaInfo? info = await VideoCompress.compressVideo(
+    final VVideoCompressionResult? info = await _compressor.compressVideo(
       file.path,
-      quality: VideoQuality.MediumQuality,
-      deleteOrigin: true,
-      includeAudio: true,
+      const VVideoCompressionConfig.medium(),
     );
 
-    CustomLogger.p(info?.filesize, message: "New Size");
-    if (info != null && info.path != null) {
-      return File(info.path!);
+    if (info != null) {
+      CustomLogger.p(info.compressedSizeFormatted, message: "New Size");
+      return File(info.compressedFilePath);
     }
     return null;
   }
@@ -74,26 +72,29 @@ class ImageVideoPicker {
     String? appendedPath,
   }) async {
     File? newThumbFile;
-    final File tempThumb = await VideoCompress.getFileThumbnail(
-      videoFile.path,
-      quality: 50,
-      position: -1,
-    );
-    final String customPath =
-        "${AppConst.appStoragePath}/Uploads${appendedPath == null ? "" : "/$appendedPath"}/Videos/.thumbnail";
-    final Directory thumbCustomDir = Directory(customPath);
-    // Create folder if it doesn't exist
-    if (!await thumbCustomDir.exists()) {
-      await thumbCustomDir.create(recursive: true);
-    }
-    final String tFileName = fileName ?? videoFile.path.split("/").last;
-    final String thumbFileName = "${tFileName}_thumb";
-    final String thumbExtension = tempThumb.path.split(".").last;
-    final newThumbPath =
-        '${thumbCustomDir.path}/$thumbFileName.$thumbExtension';
+    final VVideoThumbnailResult? tempThumb = await _compressor
+        .getVideoThumbnail(
+          videoFile.path,
+          const VVideoThumbnailConfig(timeMs: 200),
+        );
+    if (tempThumb != null) {
+      final File tempThumbFile = File(tempThumb.thumbnailPath);
+      final String customPath =
+          "${AppConst.appStoragePath}/Uploads${appendedPath == null ? "" : "/$appendedPath"}/Videos/.thumbnail";
+      final Directory thumbCustomDir = Directory(customPath);
+      // Create folder if it doesn't exist
+      if (!await thumbCustomDir.exists()) {
+        await thumbCustomDir.create(recursive: true);
+      }
+      final String tFileName = fileName ?? videoFile.path.split("/").last;
+      final String thumbFileName = "${tFileName}_thumb";
+      final String thumbExtension = tempThumb.thumbnailPath.split(".").last;
+      final newThumbPath =
+          '${thumbCustomDir.path}/$thumbFileName.$thumbExtension';
 
-    newThumbFile = await tempThumb.copy(newThumbPath);
-    await tempThumb.delete();
+      newThumbFile = await tempThumbFile.copy(newThumbPath);
+      await tempThumbFile.delete();
+    }
     return newThumbFile;
   }
 

@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:video_compress/video_compress.dart';
+import 'package:v_video_compressor/v_video_compressor.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
@@ -17,7 +18,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
   ExecutionWallStateNotifier({required this.repository, required this.picker})
     : super(const ExecutionWallState());
 
-  Subscription? _subscription;
+  StreamSubscription<VVideoProgressEvent>? _subscription;
 
   void getWallData({required String wallID}) {
     state = state.copywith(status: ApiStatus.loading);
@@ -165,8 +166,8 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
   }) async {
     state = state.copywith(uploadingVideo: true);
     try {
-      _subscription = VideoCompress.compressProgress$.subscribe((progress) {
-        state = state.copywith(compressionProgress: progress);
+      _subscription = VVideoCompressor.progressStream.listen((progress) {
+        state = state.copywith(compressionProgress: progress.progress);
       });
       final videoPath = await picker.pickAndSaveVideo(
         isLargeVideo: true,
@@ -203,8 +204,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     } finally {
-      _subscription?.unsubscribe();
-      _subscription = null;
+      _subscription?.cancel();
       state = state.copywith(uploadingVideo: false);
     }
   }

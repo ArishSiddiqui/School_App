@@ -45,6 +45,20 @@ import 'feature/home/data/home_repository_impl.dart';
 import 'feature/home/presentor/home_repository.dart';
 import 'feature/home/presentor/home_riverpod.dart';
 import 'feature/language/presentor/language_riverpod.dart';
+import 'feature/other/project/data/other_data_source.dart';
+import 'feature/other/project/data/other_local_data_source.dart';
+import 'feature/other/project/data/other_repository_impl.dart';
+import 'feature/other/project/presentor/other_project_repository.dart';
+import 'feature/other/project/presentor/other_project_riverpod.dart';
+import 'feature/other/room/data/other_room_data_source.dart';
+import 'feature/other/room/data/other_room_local_data_source.dart';
+import 'feature/other/room/data/other_room_repository_impl.dart';
+import 'feature/other/room/presentor/other_room_repository.dart';
+import 'feature/other/room/presentor/other_room_riverpod.dart';
+import 'feature/other/wall/data/other_wall_local_data_source.dart';
+import 'feature/other/wall/data/other_wall_repository_impl.dart';
+import 'feature/other/wall/presentor/other_wall_repository.dart';
+import 'feature/other/wall/presentor/other_wall_riverpod.dart';
 import 'feature/post_recce/project/data/project_data_source.dart';
 import 'feature/post_recce/project/data/project_local_data_source.dart';
 import 'feature/post_recce/project/data/project_repository_impl.dart';
@@ -138,6 +152,19 @@ Future<void> init() async {
   sl.registerFactory(
     () => PostRecceWallStateNotifier(repository: sl(), picker: sl()),
   );
+  sl.registerFactory(
+    () => OtherProjectStateNotifier(repository: sl(), picker: sl()),
+  );
+  sl.registerFactory(
+    () => OtherRoomStateNotifier(
+      repository: sl(),
+      picker: sl(),
+      projectRepository: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => OtherWallStateNotifier(repository: sl(), picker: sl()),
+  );
 
   // Repository
   sl.registerLazySingleton<SignUpRepository>(
@@ -206,6 +233,18 @@ Future<void> init() async {
     () => PostRecceWallRepositoryImpl(localDataSource: sl()),
   );
 
+  sl.registerLazySingleton<OtherProjectRepository>(
+    () => OtherProjectRepositoryImpl(dataSource: sl(), localDataSource: sl()),
+  );
+
+  sl.registerLazySingleton<OtherRoomRepository>(
+    () => OtherRoomRepositoryImpl(dataSource: sl(), localDataSource: sl()),
+  );
+
+  sl.registerLazySingleton<OtherWallRepository>(
+    () => OtherWallRepositoryImpl(localDataSource: sl()),
+  );
+
   // Data Source
   sl.registerLazySingleton<SignUpDataSource>(
     () => SignUpDataSourceImpl(dioClient: sl()),
@@ -246,6 +285,9 @@ Future<void> init() async {
   sl.registerLazySingleton<PostRecceRoomDataSource>(
     () => PostRecceRoomDataSourceImpl(dioClient: sl()),
   );
+  sl.registerLazySingleton<OtherRoomDataSource>(
+    () => OtherRoomDataSourceImpl(dioClient: sl()),
+  );
   sl.registerLazySingleton<ExecutionProjectLocalDataSource>(
     () => ExecutionProjectLocalDataSourceImpl(
       planDBPref: sl(instanceName: executionPlanBox),
@@ -264,6 +306,15 @@ Future<void> init() async {
       wallDBPref: sl(instanceName: postRecceWallBox),
     ),
   );
+  sl.registerLazySingleton<OtherProjectLocalDataSource>(
+    () => OtherProjectLocalDataSourceImpl(
+      planDBPref: sl(instanceName: otherPlanBox),
+      projectDBPref: sl(instanceName: otherProjectBox),
+      // panelDBPref: sl(instanceName: otherPanelBox),
+      roomDBPref: sl(instanceName: otherRoomBox),
+      wallDBPref: sl(instanceName: otherWallBox),
+    ),
+  );
   sl.registerLazySingleton<ExecutionWallLocalDataSource>(
     () => ExecutionWallLocalDataSourceImpl(
       panelDBPref: sl(instanceName: executionPanelBox),
@@ -276,11 +327,20 @@ Future<void> init() async {
       wallDBPref: sl(instanceName: postRecceWallBox),
     ),
   );
+  sl.registerLazySingleton<OtherWallLocalDataSource>(
+    () => OtherWallLocalDataSourceImpl(
+      panelDBPref: sl(instanceName: otherPanelBox),
+      wallDBPref: sl(instanceName: otherWallBox),
+    ),
+  );
   sl.registerLazySingleton<ExecutionProjectDataSource>(
     () => ExecutionProjectDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton<PostRecceProjectDataSource>(
     () => PostRecceProjectDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton<OtherProjectDataSource>(
+    () => OtherProjectDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton<ExecutionRoomLocalDataSource>(
     () => ExecutionRoomLocalDataSourceImpl(
@@ -292,6 +352,12 @@ Future<void> init() async {
     () => PostRecceRoomLocalDataSourceImpl(
       roomDBPref: sl(instanceName: postRecceRoomBox),
       wallDBPref: sl(instanceName: postRecceWallBox),
+    ),
+  );
+  sl.registerLazySingleton<OtherRoomLocalDataSource>(
+    () => OtherRoomLocalDataSourceImpl(
+      roomDBPref: sl(instanceName: otherRoomBox),
+      wallDBPref: sl(instanceName: otherWallBox),
     ),
   );
   sl.registerLazySingleton<RoomDataSource>(
@@ -447,6 +513,41 @@ Future<void> init() async {
   sl.registerLazySingleton<AppLocalPrefs>(
     () => postReccePanelDB,
     instanceName: postReccePanelBox,
+  );
+  //! Other Prjoect DB
+  final otherProjectDB = AppLocalPrefs(otherProjectBox);
+  await otherProjectDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => otherProjectDB,
+    instanceName: otherProjectBox,
+  );
+  //! Other Plan DB
+  final otherPlanDB = AppLocalPrefs(otherPlanBox);
+  await otherPlanDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => otherPlanDB,
+    instanceName: otherPlanBox,
+  );
+  //! Other Room DB
+  final otherRoomDB = AppLocalPrefs(otherRoomBox);
+  await otherRoomDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => otherRoomDB,
+    instanceName: otherRoomBox,
+  );
+  //! Other Wall DB
+  final otherWallDB = AppLocalPrefs(otherWallBox);
+  await otherWallDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => otherWallDB,
+    instanceName: otherWallBox,
+  );
+  //! Other Panel DB
+  final otherPanelDB = AppLocalPrefs(otherPanelBox);
+  await otherPanelDB.init();
+  sl.registerLazySingleton<AppLocalPrefs>(
+    () => otherPanelDB,
+    instanceName: otherPanelBox,
   );
 
   // Internal

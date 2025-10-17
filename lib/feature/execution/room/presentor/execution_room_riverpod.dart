@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:video_compress/video_compress.dart';
+import 'package:v_video_compressor/v_video_compressor.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
@@ -24,7 +24,7 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
     required this.picker,
   }) : super(const ExecutionRoomState());
 
-  Subscription? _subscription;
+  StreamSubscription<VVideoProgressEvent>? _subscription;
 
   void goToRoomDetailPage({
     required Map<String, dynamic> roomData,
@@ -71,8 +71,8 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
   }) async {
     state = state.copywith(uploadingPreVideo: true);
     try {
-      _subscription = VideoCompress.compressProgress$.subscribe((progress) {
-        state = state.copywith(preCompressionProgress: progress);
+      _subscription = VVideoCompressor.progressStream.listen((progress) {
+        state = state.copywith(preCompressionProgress: progress.progress);
       });
       final videoPath = await picker.pickAndSaveVideo(
         appendedPath: folderAppendedPath,
@@ -105,8 +105,7 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     } finally {
-      _subscription?.unsubscribe();
-      _subscription = null;
+      _subscription?.cancel();
       state = state.copywith(uploadingPreVideo: false);
     }
   }
@@ -132,8 +131,8 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
       return;
     }
     try {
-      _subscription = VideoCompress.compressProgress$.subscribe((progress) {
-        state = state.copywith(postCompressionProgress: progress);
+      _subscription = VVideoCompressor.progressStream.listen((progress) {
+        state = state.copywith(postCompressionProgress: progress.progress);
       });
       final videoPath = await picker.pickAndSaveVideo(
         appendedPath: folderAppendedPath,
@@ -166,8 +165,7 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
     } catch (e) {
       showCustomSnackBar(message: e.toString());
     } finally {
-      _subscription?.unsubscribe();
-      _subscription = null;
+      _subscription?.cancel();
       state = state.copywith(uploadingPostVideo: false);
     }
   }

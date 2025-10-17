@@ -68,7 +68,7 @@ class PostRecceProjectStateNotifier
     try {
       final imagePath = await picker.pickAndSaveImage(
         appendedPath:
-            "Execution/${planData["projectId"]}/${planData["planId"]}",
+            "PostRecce/${planData["projectId"]}/${planData["planId"]}",
       );
       if (imagePath != null) {
         if (wccImgPath.isNotEmpty) {
