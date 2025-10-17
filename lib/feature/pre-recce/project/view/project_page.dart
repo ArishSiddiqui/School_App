@@ -46,6 +46,7 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
       floatingActionButton: state.status == ApiStatus.loading
           ? null
           : FloatingActionButton(
+              heroTag: null,
               onPressed: () =>
                   notifier.loadProjectsandPlans(isRefreshing: true),
               backgroundColor: ColorsConst.violet,

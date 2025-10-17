@@ -62,13 +62,11 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
   @override
   Future<Either<Failure, Map<String, dynamic>>> uploadConsentForm({
-    required String userId,
     required String signaturePath,
     required Map<String, dynamic> formData,
   }) async {
     try {
       final response = await dataSource.uploadConsentForm(
-        userId: userId,
         formData: formData,
         signaturePath: signaturePath,
       );

@@ -6,7 +6,6 @@ abstract class ProjectDataSource {
   Future<Map<String, dynamic>> getProjects(String userId);
   Future<Map<String, dynamic>> getPlans(String userId);
   Future<Map<String, dynamic>> uploadConsentForm({
-    required String userId,
     required String signaturePath,
     required Map<String, dynamic> formData,
   });
@@ -56,17 +55,14 @@ class ProjectDataSourceImpl implements ProjectDataSource {
 
   @override
   Future<Map<String, dynamic>> uploadConsentForm({
-    required String userId,
     required String signaturePath,
     required Map<String, dynamic> formData,
   }) async {
     Map<String, dynamic> tData = {
-      'PrincipalSignature': [
-        await MultipartFile.fromFile(
-          signaturePath,
-          filename: signaturePath.split("/").last,
-        ),
-      ],
+      'PrincipalSignature': await MultipartFile.fromFile(
+        signaturePath,
+        filename: signaturePath.split("/").last,
+      ),
     };
     tData.addAll(formData);
     var data = FormData.fromMap(tData);

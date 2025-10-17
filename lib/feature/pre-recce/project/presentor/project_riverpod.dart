@@ -135,8 +135,8 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
   }) async {
     final isConnected = await NetworkChecker.hasInternetConnection();
     if (isConnected) {
+      state = state.copywith(status: ApiStatus.loading);
       final result = await repository.uploadConsentForm(
-        userId: userID,
         formData: formData,
         signaturePath: signaturePath,
       );
@@ -158,6 +158,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
                   'Failed to store project with ID : ${schoolData["projectId"]}',
             );
           }, (_) {});
+          state = state.copywith(status: ApiStatus.initial);
           showCustomSnackBar(
             message: apiData["message"] ?? 'Form submitted successfully!',
           );
