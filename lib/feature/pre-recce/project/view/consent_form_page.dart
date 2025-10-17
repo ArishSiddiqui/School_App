@@ -1,14 +1,14 @@
+import 'dart:convert';
 import 'package:can_image/core/const/color_const.dart';
 import 'package:can_image/core/custom/custom.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:signature/signature.dart';
-
+import '../../../../core/const/app_const.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../presentor/project_riverpod.dart';
 
 class ConsentFormPage extends ConsumerStatefulWidget {
-  // Data of school
   final Map<String, dynamic> schoolData;
   const ConsentFormPage({required this.schoolData, super.key});
 
@@ -31,15 +31,16 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
   final schoolLanguageController = TextEditingController();
   final workingHoursController = TextEditingController();
   final schoolHolidayController = TextEditingController();
+  final dateController = TextEditingController();
 
-  // Form variables
+  // Variables
   String? electricianAvailability;
   bool principalConsent = false;
   String? nightShiftGuard;
   String? schoolGenderType;
   String? weekendWorkAllowed;
-  TimeOfDay? startTime;
-  TimeOfDay? closeTime;
+  TimeOfDay? selectedStartTime;
+  TimeOfDay? selectedCloseTime;
   List<String> selectedDays = [];
   DateTime? selectedDate;
 
@@ -48,6 +49,15 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
     penColor: ColorsConst.black,
   );
 
+  @override
+  void initState() {
+    super.initState();
+    // Initialize date display
+    final now = DateTime.now();
+    dateController.text = "${now.day}/${now.month}/${now.year}";
+  }
+
+  // --- Date and Time Pickers ---
   Future<void> pickTime(bool isStart) async {
     final picked = await showTimePicker(
       context: context,
@@ -56,9 +66,9 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
     if (picked != null) {
       setState(() {
         if (isStart) {
-          startTime = picked;
+          selectedStartTime = picked;
         } else {
-          closeTime = picked;
+          selectedCloseTime = picked;
         }
       });
     }
@@ -75,53 +85,115 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
     if (picked != null) {
       setState(() {
         selectedDate = picked;
+        dateController.text = "${picked.day}/${picked.month}/${picked.year}";
       });
     }
   }
 
-  void submitForm() async {
-    CustomLogger.pP(widget.schoolData);
-    // final signature = await signatureController.toImage();
-    if (_formKey.currentState!.validate() &&
-        principalConsent &&
-        selectedDate != null &&
-        !signatureController.isEmpty) {
-      final Map<String, dynamic> formData = {
-        'SchoolCode': widget.schoolData["schoolCode"],
-        'SchoolStopTime': selectedCloseTime != null
-            ? "${selectedCloseTime?.hour}:${selectedCloseTime?.minute}"
-            : "",
-        'NightShiftGuardNumber': nightShiftGuardPhoneController.text,
-        'PlanId': widget.schoolData["planId"].toString(),
-        'SecurityGuard': nightShiftGuard ?? "",
-        'ProjectCode': widget.schoolData["projectCode"],
-        'DayShiftGuardNumber': dayShiftGuardPhoneController.text,
-        'NumberOfClassRoomToCovered': classroomsController.text,
-        'AvailabilitySchoolElectricial': electricianAvailability ?? "",
-        'SchoolMedium': 'string',
-        'Schooldays': selectedDays.join(","),
-        'Date': selectedDate?.toIso8601String() ?? "",
-        'SchoolGenderType': schoolGenderType ?? "",
-        'SchoolId': widget.schoolData["schoolId"].toString(),
-        'IsConsent': '0',
-        'WorkingONWeekend': weekendWorkAllowed ?? "",
-        'PhoneNumber': primaryPhoneController.text,
-        'ClassroomAdjusmentsTeamSchedule': 'string',
-        'PrincipalName': principalNameController.text,
-        'WorkHoursPermitted': workingHoursController.text,
-        'SchoolStartTime': selectedStartTime != null
-            ? "${selectedStartTime?.hour}:${selectedStartTime?.minute}"
-            : "",
-        'PrimaryContactPersonName': primaryNameController.text,
-      };
-      // await ref.read(projectProvider.notifier).uploadConsent(schoolData: widget.schoolData, formData: formData, signaturePath: );
-    } else {
-      showCustomSnackBar(message: 'Please complete all required fields.');
+  // --- Form Submission ---
+  Future<void> submitForm() async {
+    if (!_formKey.currentState!.validate()) {
+      showCustomSnackBar(message: 'Please fill all required fields.');
+      return;
     }
-  }
+    if (!principalConsent) {
+      showCustomSnackBar(message: 'Please confirm Principal’s consent.');
+      return;
+    }
+    if (signatureController.isEmpty) {
+      showCustomSnackBar(message: 'Please add Principal’s signature.');
+      return;
+    }
+    if (schoolGenderType == null || schoolGenderType!.isEmpty) {
+      showCustomSnackBar(message: 'Please select school gender type.');
+      return;
+    }
+    if (weekendWorkAllowed == null || weekendWorkAllowed!.isEmpty) {
+      showCustomSnackBar(message: 'Please select if work on weekends is allowed.');
+      return;
+    }
+    if (electricianAvailability == null || electricianAvailability!.isEmpty) {
+      showCustomSnackBar(message: 'Please select electrician availability.');
+      return;
+    }
+    if (selectedDays.isEmpty) {
+      showCustomSnackBar(message: 'Please select school days.');
+      return;
+    }
+    if (selectedStartTime == null || selectedCloseTime == null) {
+      showCustomSnackBar(message: 'Please select school timings.');
+      return;
+    }
+    final numClassrooms = classroomsController.text.trim();
+    if (numClassrooms.isEmpty || int.tryParse(numClassrooms) == null || int.parse(numClassrooms) <= 0) {
+      showCustomSnackBar(message: 'Please enter a valid number of classrooms.');
+      return;
+    }
+    if (electricianAvailability == "Yes" && electricianContactController.text.trim().isEmpty) {
+      showCustomSnackBar(message: 'Please enter electrician contact.');
+      return;
+    }
+    if (primaryNameController.text.trim().isEmpty || primaryPhoneController.text.trim().isEmpty) {
+      showCustomSnackBar(message: 'Please enter primary contact details.');
+      return;
+    }
 
-  TimeOfDay? selectedStartTime;
-  TimeOfDay? selectedCloseTime;
+    // Convert signature to bytes
+    final signatureImage = await signatureController.toPngBytes();
+    if (signatureImage == null) {
+      showCustomSnackBar(message: 'Error capturing signature.');
+      return;
+    }
+    final signatureBase64 = base64Encode(signatureImage);
+
+    // Prepare POST Data
+    final formData = {
+      "SchoolId": widget.schoolData["schoolId"].toString(),
+      "PlanId": widget.schoolData["planId"].toString(),
+      "ProjectCode": widget.schoolData["projectCode"].toString(),
+      "SchoolCode": widget.schoolData["schoolCode"].toString(),
+
+      // --- Section B: School Details ---
+      "SchoolMedium": schoolLanguageController.text.trim(),
+      "SchoolGenderType": schoolGenderType ?? "",
+      "SchoolStartTime": selectedStartTime != null
+          ? "${selectedStartTime!.hour}:${selectedStartTime!.minute}"
+          : "",
+      "SchoolStopTime": selectedCloseTime != null
+          ? "${selectedCloseTime!.hour}:${selectedCloseTime!.minute}"
+          : "",
+      "Schooldays": selectedDays.join(","),
+      "WorkingONWeekend": weekendWorkAllowed ?? "",
+      "WorkHoursPermitted": workingHoursController.text.trim(),
+      "SchoolHolidayDetails": schoolHolidayController.text.trim(),
+
+      "NumberOfClassRoomToCovered": classroomsController.text.trim(),
+      "ClassroomAdjusmentsTeamSchedule": adjustmentsController.text.trim(),
+
+
+      "AvailabilitySchoolElectricial": electricianAvailability ?? "",
+      "ElectricianContact": electricianContactController.text.trim(),
+
+
+      "PrimaryContactPersonName": primaryNameController.text.trim(),
+      "PhoneNumber": primaryPhoneController.text.trim(),
+      "SecurityGuard": nightShiftGuard ?? "",
+      "DayShiftGuardNumber": dayShiftGuardPhoneController.text.trim(),
+      "NightShiftGuardNumber": nightShiftGuardPhoneController.text.trim(),
+
+
+      "PrincipalName": principalNameController.text.trim(),
+      "IsConsent": principalConsent ? "1" : "0",
+      "Date": selectedDate?.toIso8601String(),
+      "PrincipalSignature": signatureBase64,
+      "CreatedBy": userID,
+    };
+
+    CustomLogger.pP(formData);
+
+
+    showCustomSnackBar(message: 'Form submitted successfully!');
+  }
 
   @override
   void dispose() {
@@ -136,10 +208,12 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
     schoolLanguageController.dispose();
     workingHoursController.dispose();
     schoolHolidayController.dispose();
+    dateController.dispose();
     signatureController.dispose();
     super.dispose();
   }
 
+  // ------------------- UI -------------------
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -148,10 +222,9 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
         title: const Text(
           "Consent Form – School Project",
           style: TextStyle(
-            color: ColorsConst.black,
-            fontWeight: FontWeight.w600,
-            fontSize: 20,
-          ),
+              color: ColorsConst.black,
+              fontWeight: FontWeight.w600,
+              fontSize: 20),
         ),
       ),
       body: SingleChildScrollView(
@@ -159,7 +232,8 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
         child: Card(
           color: ColorsConst.lightYellow,
           elevation: 1,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape:
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Form(
@@ -169,16 +243,14 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
                 children: [
                   sectionTitle("A. Product Introduction"),
                   const Text(
-                    "Please read below for a brief introduction to our product and the nature of the installation work.\n\n[Insert your product introduction here]",
+                    "Please read below for a brief introduction to our product and the nature of the installation work.",
                     style: TextStyle(color: ColorsConst.black, height: 1.4),
                   ),
                   divider(),
 
                   sectionTitle("B. School Details"),
-                  customTextField(
-                    "School Language / Medium *",
-                    controller: schoolLanguageController,
-                  ),
+                  customTextField("School Language / Medium *",
+                      controller: schoolLanguageController, required: true),
 
                   label("School Gender Type *"),
                   radioGroup(
@@ -189,55 +261,22 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
 
                   label("School Timings *"),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(30),
-                          child: SizedBox(
-                            height: 46, // short height
-                            child: CustomButton(
-                              name: selectedStartTime == null
-                                  ? "Pick Start Time"
-                                  : "Start: ${selectedStartTime!.format(context)}",
-                              onTap: () async {
-                                final TimeOfDay? picked = await showTimePicker(
-                                  context: context,
-                                  initialTime: TimeOfDay.now(),
-                                );
-                                if (picked != null) {
-                                  setState(() {
-                                    selectedStartTime = picked;
-                                  });
-                                }
-                              },
-                            ),
-                          ),
+                        child: CustomButton(
+                          name: selectedStartTime == null
+                              ? "Pick Start Time"
+                              : "Start: ${selectedStartTime!.format(context)}",
+                          onTap: () => pickTime(true),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(30),
-                          child: SizedBox(
-                            height: 46, // short height
-                            child: CustomButton(
-                              name: selectedCloseTime == null
-                                  ? "Pick Close Time"
-                                  : "Close: ${selectedCloseTime!.format(context)}",
-                              onTap: () async {
-                                final TimeOfDay? picked = await showTimePicker(
-                                  context: context,
-                                  initialTime: TimeOfDay.now(),
-                                );
-                                if (picked != null) {
-                                  setState(() {
-                                    selectedCloseTime = picked;
-                                  });
-                                }
-                              },
-                            ),
-                          ),
+                        child: CustomButton(
+                          name: selectedCloseTime == null
+                              ? "Pick Close Time"
+                              : "Close: ${selectedCloseTime!.format(context)}",
+                          onTap: () => pickTime(false),
                         ),
                       ),
                     ],
@@ -246,266 +285,141 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
                   label("School Days *"),
                   Wrap(
                     spacing: 8,
-                    runSpacing: 8,
                     children: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
                         .map(
                           (day) => FilterChip(
-                            label: Text(day),
-                            selected: selectedDays.contains(day),
-                            onSelected: (selected) {
-                              setState(() {
-                                selected
-                                    ? selectedDays.add(day)
-                                    : selectedDays.remove(day);
-                              });
-                            },
-                            selectedColor: ColorsConst.indigo.withOpacity(0.15),
-                            checkmarkColor: ColorsConst.indigo,
-                            labelStyle: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: selectedDays.contains(day)
-                                  ? ColorsConst.indigo
-                                  : Colors.black87,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(22),
-                              side: BorderSide(
-                                color: selectedDays.contains(day)
-                                    ? ColorsConst.indigo
-                                    : Colors.grey.shade400,
-                              ),
-                            ),
-                            backgroundColor:
-                                Colors.white, // optional clean background
-                            elevation: 1, // light shadow for depth
-                          ),
-                        )
+                        label: Text(day),
+                        selected: selectedDays.contains(day),
+                        onSelected: (sel) {
+                          setState(() {
+                            sel
+                                ? selectedDays.add(day)
+                                : selectedDays.remove(day);
+                          });
+                        },
+                      ),
+                    )
                         .toList(),
                   ),
 
-                  customTextField(
-                    "Working Hours Permitted *",
-                    controller: workingHoursController,
-                  ),
+                  customTextField("Working Hours Permitted *",
+                      controller: workingHoursController, required: true),
 
-                  label("Can we work on weekends? *"),
+                  label("Work on Weekends? *"),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.start, // aligns left
-                    children: [
-                      for (var option in ["Yes", "No"])
-                        Row(
-                          children: [
-                            Radio<String>(
-                              value: option,
-                              groupValue: weekendWorkAllowed,
-                              onChanged: (v) =>
-                                  setState(() => weekendWorkAllowed = v),
-                            ),
-                            Text(option),
-                            const SizedBox(width: 50), // space between options
-                          ],
+                    children: ["Yes", "No"].map((opt) {
+                      return Row(children: [
+                        Radio<String>(
+                          value: opt,
+                          groupValue: weekendWorkAllowed,
+                          onChanged: (v) =>
+                              setState(() => weekendWorkAllowed = v),
                         ),
-                    ],
-                  ),
-
-                  divider(),
-                  sectionTitle("C. Classroom Coverage Details"),
-                  customTextField(
-                    "Number of Classrooms to be Covered *",
-                    controller: classroomsController,
-                    keyboardType: TextInputType.number,
-                  ),
-
-                  divider(),
-                  sectionTitle("D. Classroom Adjustments & Team Schedule"),
-                  customTextField(
-                    "Adjustments/Suggestions for \nAdditionalWorking Hours *",
-                    controller: adjustmentsController,
-                    maxLines: 4,
-                  ),
-
-                  divider(),
-                  sectionTitle("E. Availability of School Electrician"),
-                  Row(
-                    children: ["Yes", "No"].map((option) {
-                      return Row(
-                        children: [
-                          Radio<String>(
-                            value: option,
-                            groupValue: electricianAvailability,
-                            onChanged: (v) =>
-                                setState(() => electricianAvailability = v),
-                          ),
-                          Text(option),
-                          const SizedBox(width: 50), // spacing between options
-                        ],
-                      );
+                        Text(opt),
+                        const SizedBox(width: 20),
+                      ]);
                     }).toList(),
                   ),
 
-                  if (electricianAvailability == "Yes")
-                    customTextField(
-                      "Name and Contact Number of Electrician",
-                      controller: electricianContactController,
-                    ),
-
-                  customTextField(
-                    "School Holiday Details *",
-                    controller: schoolHolidayController,
-                  ),
+                  customTextField("School Holiday Details *",
+                      controller: schoolHolidayController, required: true),
 
                   divider(),
-                  sectionTitle("F. Contact Person Details"),
-                  customTextField(
-                    "Primary Contact Person – Name *",
-                    controller: primaryNameController,
+                  sectionTitle("C. Classroom Coverage Details"),
+                  customTextField("Number of Classrooms *",
+                      controller: classroomsController,
+                      keyboardType: TextInputType.number, required: true),
+
+                  divider(),
+                  sectionTitle("D. Adjustments / Team Schedule"),
+                  customTextField("Adjustments / Suggestions *",
+                      controller: adjustmentsController, maxLines: 3, required: true),
+
+                  divider(),
+                  sectionTitle("E. School Electrician"),
+                  Row(
+                    children: ["Yes", "No"].map((opt) {
+                      return Row(children: [
+                        Radio<String>(
+                          value: opt,
+                          groupValue: electricianAvailability,
+                          onChanged: (v) =>
+                              setState(() => electricianAvailability = v),
+                        ),
+                        Text(opt),
+                        const SizedBox(width: 20),
+                      ]);
+                    }).toList(),
                   ),
-                  customTextField(
-                    "Phone Number *",
-                    controller: primaryPhoneController,
-                    keyboardType: TextInputType.phone,
-                  ),
+                  if (electricianAvailability == "Yes")
+                    customTextField("Electrician Contact *",
+                        controller: electricianContactController, required: true),
+
+                  divider(),
+                  sectionTitle("F. Contact Person"),
+                  customTextField("Primary Contact Name *",
+                      controller: primaryNameController, required: true),
+                  customTextField("Phone Number *",
+                      controller: primaryPhoneController,
+                      keyboardType: TextInputType.phone, required: true),
 
                   DropdownButtonFormField<String>(
                     value: nightShiftGuard,
-                    hint: const Text("Security Guard"),
-                    onChanged: (value) =>
-                        setState(() => nightShiftGuard = value),
+                    hint: const Text("Security Guard Type"),
+                    onChanged: (v) => setState(() => nightShiftGuard = v),
                     items: ["Day Shift", "Night Shift"]
-                        .map(
-                          (name) =>
-                              DropdownMenuItem(value: name, child: Text(name)),
-                        )
+                        .map((e) =>
+                        DropdownMenuItem(value: e, child: Text(e)))
                         .toList(),
-                    decoration: inputDecoration(),
                   ),
 
-                  customTextField(
-                    "Day Shift Guard – Phone Number",
-                    controller: dayShiftGuardPhoneController,
-                    keyboardType: TextInputType.phone,
-                  ),
-                  customTextField(
-                    "Night Shift Guard – Phone Number",
-                    controller: nightShiftGuardPhoneController,
-                    keyboardType: TextInputType.phone,
-                  ),
+                  customTextField("Day Guard Phone",
+                      controller: dayShiftGuardPhoneController,
+                      keyboardType: TextInputType.phone, required: false),
+                  customTextField("Night Guard Phone",
+                      controller: nightShiftGuardPhoneController,
+                      keyboardType: TextInputType.phone, required: false),
 
                   divider(),
-                  sectionTitle("G. Principal’s Consent & Operational Steps"),
+                  sectionTitle("G. Principal’s Consent"),
                   CheckboxListTile(
                     value: principalConsent,
-                    onChanged: (val) => setState(() => principalConsent = val!),
+                    onChanged: (v) => setState(() => principalConsent = v!),
                     title: const Text(
-                      "I, the principal, have verified the above information and provide my consent.",
-                      style: TextStyle(fontSize: 14),
-                    ),
+                        "I, the principal, have verified the above information and provide my consent."),
                     controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
                   ),
-                  customTextField(
-                    "Principal’s Name *",
-                    controller: principalNameController,
-                  ),
+                  customTextField("Principal Name *",
+                      controller: principalNameController, required: true),
 
-                  label("Principal’s Signature (Sign Below):"),
+                  label("Signature (below):"),
                   Container(
-                    height: 130,
-                    padding: const EdgeInsets.all(8), // optional padding inside
+                    height: 120,
                     decoration: BoxDecoration(
+                      border: Border.all(color: ColorsConst.iconGrey),
+                      borderRadius: BorderRadius.circular(8),
                       color: ColorsConst.white,
-                      borderRadius: BorderRadius.circular(
-                        10,
-                      ), // smooth curved edges
-                      border: Border.all(
-                        color: ColorsConst.iconGrey,
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: ColorsConst.iconGrey.withOpacity(0.2),
-                          spreadRadius: 2,
-                          blurRadius: 5,
-                          offset: const Offset(0, 3), // shadow position
-                        ),
-                      ],
                     ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(
-                        20,
-                      ), // same radius for signature area
-                      child: Signature(
-                        controller: signatureController,
-                        backgroundColor: ColorsConst.white,
-                      ),
-                    ),
+                    child: Signature(controller: signatureController),
                   ),
-
                   TextButton(
-                    onPressed: () => signatureController.clear(),
-                    child: const Text("Clear"),
-                  ),
+                      onPressed: () => signatureController.clear(),
+                      child: const Text("Clear Signature")),
 
                   TextFormField(
-                    controller: TextEditingController(
-                      text: selectedDate == null
-                          ? ''
-                          : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
-                    ),
-                    readOnly: true, // disables typing, opens date picker on tap
+                    readOnly: true,
+                    controller: dateController,
                     decoration: InputDecoration(
-                      labelText: "Date*",
-                      labelStyle: const TextStyle(
-                        color: ColorsConst.black,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      suffixIcon: IconButton(
-                        icon: const Icon(
-                          Icons.calendar_today,
-                          size: 20,
-                          color: ColorsConst.black,
-                        ),
-                        onPressed: () async {
-                          final DateTime? picked = await showDatePicker(
-                            context: context,
-                            initialDate: selectedDate ?? DateTime.now(),
-                            firstDate: DateTime(2000),
-                            lastDate: DateTime(2100),
-                          );
-                          if (picked != null) {
-                            setState(() {
-                              selectedDate = picked;
-                            });
-                          }
-                        },
-                      ),
-                      enabledBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: ColorsConst.purple,
-                          width: 1.5,
-                        ),
-                      ),
-                      focusedBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(
-                          color: ColorsConst.violet,
-                          width: 2,
-                        ),
-                      ),
+                      labelText: "Date *",
+                      suffixIcon: selectedDate == null
+                          ? IconButton(
+                        icon: const Icon(Icons.calendar_today),
+                        onPressed: pickDate,
+                      )
+                          : null,
                     ),
-                    onTap: () async {
-                      final DateTime? picked = await showDatePicker(
-                        context: context,
-                        initialDate: selectedDate ?? DateTime.now(),
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime(2100),
-                      );
-                      if (picked != null) {
-                        setState(() {
-                          selectedDate = picked;
-                        });
-                      }
-                    },
+                    validator: (value) =>
+                    value?.isEmpty ?? true ? 'Please select a date.' : null,
                   ),
 
                   const SizedBox(height: 20),
@@ -521,59 +435,41 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
     );
   }
 
-  // ------------------- UI HELPERS -------------------
+  // --- Helpers ---
+  Widget sectionTitle(String text) => Padding(
+    padding: const EdgeInsets.only(top: 15, bottom: 5),
+    child: Text(text,
+        style: const TextStyle(
+            fontWeight: FontWeight.bold, color: ColorsConst.black)),
+  );
 
-  InputDecoration inputDecoration() {
-    return const InputDecoration(
-      border: UnderlineInputBorder(),
-      focusedBorder: UnderlineInputBorder(
-        borderSide: BorderSide(color: ColorsConst.violet),
-      ),
-    );
-  }
+  Widget label(String text) => Padding(
+    padding: const EdgeInsets.only(top: 10, bottom: 4),
+    child: Text(text,
+        style: const TextStyle(
+            fontWeight: FontWeight.w600, color: ColorsConst.black)),
+  );
 
-  Widget customTextField(
-    String labelText, {
-    TextEditingController? controller,
-    int maxLines = 1,
-    TextInputType? keyboardType,
-  }) {
+  Widget divider() => const Divider(height: 25, thickness: 1);
+
+  Widget customTextField(String labelText,
+      {TextEditingController? controller,
+        int maxLines = 1,
+        TextInputType? keyboardType,
+        bool required = true}) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 12),
+      padding: const EdgeInsets.only(top: 8, bottom: 10),
       child: TextFormField(
         controller: controller,
         maxLines: maxLines,
         keyboardType: keyboardType,
         decoration: InputDecoration(labelText: labelText),
-        validator: (val) => val!.isEmpty ? 'Required' : null,
+        validator: required
+            ? (val) => val == null || val.isEmpty ? 'Required' : null
+            : null,
       ),
     );
   }
-
-  Widget label(String text) => Padding(
-    padding: const EdgeInsets.only(top: 12, bottom: 4),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontWeight: FontWeight.w600,
-        color: ColorsConst.black,
-      ),
-    ),
-  );
-
-  Widget sectionTitle(String title) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    child: Text(
-      title,
-      style: const TextStyle(
-        fontSize: 17,
-        fontWeight: FontWeight.bold,
-        color: ColorsConst.black,
-      ),
-    ),
-  );
-
-  Widget divider() => const Divider(height: 28);
 
   Widget radioGroup({
     required String? groupValue,
@@ -582,29 +478,14 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
   }) {
     return Column(
       children: options
-          .map(
-            (opt) => RadioListTile<String>(
-              title: Text(opt),
-              value: opt,
-              groupValue: groupValue,
-              onChanged: onChanged,
-              activeColor: ColorsConst.violet,
-              contentPadding: EdgeInsets.zero,
-            ),
-          )
+          .map((opt) => RadioListTile<String>(
+        title: Text(opt),
+        value: opt,
+        groupValue: groupValue,
+        onChanged: onChanged,
+        activeColor: ColorsConst.violet,
+      ))
           .toList(),
-    );
-  }
-
-  Widget timeButton(BuildContext context, String text, VoidCallback onPressed) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: ColorsConst.violet,
-        foregroundColor: ColorsConst.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      child: Text(text, style: const TextStyle(fontSize: 13)),
     );
   }
 }
