@@ -1,2 +1,2 @@
 # Keep PathProvider plugin classes
--keep class io.flutter.plugins.pathprovider.** { *; }
+# -keep class io.flutter.plugins.pathprovider.** { *; }

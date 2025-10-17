@@ -77,11 +77,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           ],
                         ),
 
-                        Image.asset(
-                          AssetImages.singIn,
-                          height: 100,
-                          width: 82,
-                          fit: BoxFit.contain,
+                        Flexible(
+                          child: Image.asset(
+                            AssetImages.singIn,
+                            // height: 80,
+                          ),
                         ),
                       ],
                     ),

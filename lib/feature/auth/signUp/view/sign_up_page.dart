@@ -30,7 +30,8 @@ class _SignUpPageState extends State<SignUpPage> {
     return Scaffold(
       body: SingleChildScrollView(
         child: Container(
-          height: screenHeight,
+          // height: screenHeight,
+          constraints: BoxConstraints(minHeight: screenHeight!),
           padding: const EdgeInsets.all(16.0),
           child: Consumer(
             builder: (context, ref, _) {
@@ -74,11 +75,8 @@ class _SignUpPageState extends State<SignUpPage> {
                           ],
                         ),
 
-                        Image.asset(
-                          AssetImages.singIn,
-                          height: 100,
-                          width: 82,
-                          fit: BoxFit.contain,
+                        Flexible(
+                          child: Image.asset(AssetImages.singIn, width: 80),
                         ),
                       ],
                     ),
