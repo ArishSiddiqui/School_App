@@ -39,7 +39,7 @@ class WallTile extends StatelessWidget {
             SvgPicture.asset(AssetIcons.wall, width: 18.0),
             Expanded(
               child: Text(
-                wall["direction"],
+                wall["wallName"],
                 style: const TextStyle(
                   fontSize: 16.0,
                   color: ColorsConst.textDarkBlack,

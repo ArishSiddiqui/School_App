@@ -29,7 +29,7 @@ class OtherWallStateNotifier extends StateNotifier<OtherWallState> {
             ((data["wallPhoto"] ?? []) as List)
                 .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
                 .toList();
-        _getPanelsByIds(List<String>.from(data["panelIDs"]));
+        // _getPanelsByIds(List<String>.from(data["panelIDs"]));
         state = state.copywith(
           status: ApiStatus.success,
           wallImages: wallImages,
@@ -94,19 +94,19 @@ class OtherWallStateNotifier extends StateNotifier<OtherWallState> {
     );
   }
 
-  void _getPanelsByIds(List<String> ids) {
-    final storeResult = repository.getLocalPanelsByPanelIds(ids);
-    storeResult.fold(
-      (failure) {
-        showCustomSnackBar(
-          message: failure.message ?? 'Failed to get objects data',
-        );
-      },
-      (data) {
-        state = state.copywith(panels: data);
-      },
-    );
-  }
+  // void _getPanelsByIds(List<String> ids) {
+  //   final storeResult = repository.getLocalPanelsByPanelIds(ids);
+  //   storeResult.fold(
+  //     (failure) {
+  //       showCustomSnackBar(
+  //         message: failure.message ?? 'Failed to get objects data',
+  //       );
+  //     },
+  //     (data) {
+  //       state = state.copywith(panels: data);
+  //     },
+  //   );
+  // }
 
   Future<void> pickWallImage({
     required String wallID,

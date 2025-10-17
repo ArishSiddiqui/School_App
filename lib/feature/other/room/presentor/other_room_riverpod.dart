@@ -31,7 +31,7 @@ class OtherRoomStateNotifier extends StateNotifier<OtherRoomState> {
     required String folderAppendedPath,
   }) async {
     Head.to(
-      AppPages.postRecceRoomDetail,
+      AppPages.otherRoomDetail,
       arguments: ExecutionRoomDetailPageData(
         room: roomData,
         folderAppendedPath: folderAppendedPath,
@@ -51,7 +51,7 @@ class OtherRoomStateNotifier extends StateNotifier<OtherRoomState> {
       return;
     }
     await Head.to(
-      AppPages.postRecceWall,
+      AppPages.otherWall,
       arguments: PreRecceWallPageData(
         roomData: roomData,
         wallData: wallData,

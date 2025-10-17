@@ -21,7 +21,7 @@ class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
 
   void goToRoomPage({required Map<String, dynamic> school}) {
     Head.to(
-      AppPages.postRecceRoom,
+      AppPages.otherRoom,
       arguments: ExecutionRoomPageData(
         school: school,
         folderAppendedPath: "Other/${school["projectId"]}/${school["planId"]}",

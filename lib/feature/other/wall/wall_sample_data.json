@@ -5,6 +5,7 @@
     "printFiles": "https:\\\\schapi.cimtapps.com\\Uploads\\Images\\CSP-1\\CSP-1-PH1-PreRecce\\PHASE1-PL100-PreRecce\\VV-100\\RM_4_10-10-2025_16_59_51_703\\WL_4_10-10-2025_16_59_51_747\\CI_Img_4_10-10-2025_17_0_26_423.jpg",
     "allocatedSqFt": 1000.0,
     "mobileWallCode": "WL_4_10-10-2025_16_59_51_747",
+    "wireLength": "0",
     "wallConditions": [
         {
             "id": "",
