@@ -1,5 +1,5 @@
 import 'package:can_image/core/const/app_const.dart';
-import 'package:dotted_border/dotted_border.dart';
+// import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -11,18 +11,15 @@ class PlanTile extends StatelessWidget {
   final Map<String, dynamic> plan;
   final void Function()? onButtonTap;
   final void Function()? onTileTap;
-  PlanTile({
-    required this.plan,
-    this.onButtonTap,
-    this.onTileTap,
-    super.key});
+  PlanTile({required this.plan, this.onButtonTap, this.onTileTap, super.key});
 
   final ValueNotifier<bool> expandNotifier = ValueNotifier<bool>(false);
 
   @override
   Widget build(BuildContext context) {
-    final double latitude = 19.444167;
-    final double longitude = 72.899167;
+    CustomLogger.pP(plan);
+    // final double latitude = 19.444167;
+    // final double longitude = 72.899167;
     return GestureDetector(
       onTap: onTileTap,
       child: Container(
@@ -118,10 +115,11 @@ class PlanTile extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    child: CustomButton(
-                      name: "Consent Form",
-                      onTap: onButtonTap,
-                    ),
+                    child: (plan["consentFormSubmited"] ?? false)
+                        ? CustomButton(name: "Consent Form", onTap: onButtonTap)
+                        : const Center(
+                            child: Text("Consent Form Has Been Submitted"),
+                          ),
                   ),
                   // QuestionText(
                   //   text: "VRI Photos",
