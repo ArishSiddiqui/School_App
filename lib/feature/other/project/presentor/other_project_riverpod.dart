@@ -182,7 +182,11 @@ class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
         },
         (apiData) async {
           final List<Map<String, dynamic>> allPlans =
-              List<Map<String, dynamic>>.from(apiData["data"]);
+              List<Map<String, dynamic>>.from(
+                (apiData["data"] is List
+                    ? apiData["data"]
+                    : <Map<String, dynamic>>[]),
+              );
           for (Map<String, dynamic> plan in allPlans) {
             _storePlan(plan);
           }

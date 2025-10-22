@@ -18,7 +18,7 @@ import '../../feature/language/view/language_page.dart';
 import '../../feature/other/project/view/other_project_page.dart';
 import '../../feature/other/room/view/other_room_detail_page.dart';
 import '../../feature/other/room/view/other_room_page.dart';
-import '../../feature/other/wall/view/other_panel_page.dart';
+// import '../../feature/other/wall/view/other_panel_page.dart';
 import '../../feature/other/wall/view/other_wall_page.dart';
 import '../../feature/post_recce/project/view/post_recce_project_page.dart';
 import '../../feature/post_recce/room/view/post_recce_room_detail_page.dart';
@@ -294,19 +294,19 @@ class AppRoutes {
           );
         },
       ),
-      AppPages.otherPanel => MaterialPageRoute(
-        settings: settings,
-        builder: (BuildContext context) {
-          final ExecutionPanelPageData data =
-              settings.arguments as ExecutionPanelPageData;
-          return OtherPanelPage(
-            isSynced: data.isSynced,
-            panelData: data.panelData,
-            wallData: data.wallData,
-            folderAppendedPath: data.folderAppendedPath,
-          );
-        },
-      ),
+      // AppPages.otherPanel => MaterialPageRoute(
+      //   settings: settings,
+      //   builder: (BuildContext context) {
+      //     final ExecutionPanelPageData data =
+      //         settings.arguments as ExecutionPanelPageData;
+      //     return OtherPanelPage(
+      //       isSynced: data.isSynced,
+      //       panelData: data.panelData,
+      //       wallData: data.wallData,
+      //       folderAppendedPath: data.folderAppendedPath,
+      //     );
+      //   },
+      // ),
       // Extra Navigations
       AppPages.raiseTicket => MaterialPageRoute(
         settings: settings,

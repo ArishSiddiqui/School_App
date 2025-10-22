@@ -61,7 +61,7 @@ const String otherProjectBox = "otherProjectBox";
 const String otherPlanBox = "otherPlanBox";
 const String otherRoomBox = "otherRoomBox";
 const String otherWallBox = "otherWallBox";
-const String otherPanelBox = "otherPanelBox";
+// const String otherPanelBox = "otherPanelBox";
 
 const LinearGradient lightYellowGradient = LinearGradient(
   colors: [ColorsConst.white, ColorsConst.lightYellow],

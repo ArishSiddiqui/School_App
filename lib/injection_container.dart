@@ -329,7 +329,7 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<OtherWallLocalDataSource>(
     () => OtherWallLocalDataSourceImpl(
-      panelDBPref: sl(instanceName: otherPanelBox),
+      // panelDBPref: sl(instanceName: otherPanelBox),
       wallDBPref: sl(instanceName: otherWallBox),
     ),
   );
@@ -394,6 +394,10 @@ Future<void> init() async {
       postRecceroomDBPref: sl(instanceName: postRecceRoomBox),
       postReccewallDBPref: sl(instanceName: postRecceWallBox),
       postReccepanelDBPref: sl(instanceName: postReccePanelBox),
+      otherprojectDBPref: sl(instanceName: otherProjectBox),
+      otherplanDBPref: sl(instanceName: otherPlanBox),
+      otherroomDBPref: sl(instanceName: otherRoomBox),
+      otherwallDBPref: sl(instanceName: otherWallBox),
     ),
   );
 
@@ -542,13 +546,13 @@ Future<void> init() async {
     () => otherWallDB,
     instanceName: otherWallBox,
   );
-  //! Other Panel DB
-  final otherPanelDB = AppLocalPrefs(otherPanelBox);
-  await otherPanelDB.init();
-  sl.registerLazySingleton<AppLocalPrefs>(
-    () => otherPanelDB,
-    instanceName: otherPanelBox,
-  );
+  // //! Other Panel DB
+  // final otherPanelDB = AppLocalPrefs(otherPanelBox);
+  // await otherPanelDB.init();
+  // sl.registerLazySingleton<AppLocalPrefs>(
+  //   () => otherPanelDB,
+  //   instanceName: otherPanelBox,
+  // );
 
   // Internal
   sl.registerLazySingleton(() => DioClient());

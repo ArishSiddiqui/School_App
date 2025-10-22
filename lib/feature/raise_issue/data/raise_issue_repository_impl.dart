@@ -155,4 +155,45 @@ class RaiseIssueRepositoryImpl implements RaiseIssueRepository {
       return Left(LocalDBFailure(e.toString()));
     }
   }
+
+  // Other
+  @override
+  Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherPlans() {
+    try {
+      final response = localDataSource.getAllOtherPlans();
+      return Right(response);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
+  Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherProjects() {
+    try {
+      final response = localDataSource.getAllOtherProjects();
+      return Right(response);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
+  Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherRooms() {
+    try {
+      final response = localDataSource.getAllOtherRooms();
+      return Right(response);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
+  Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherWalls() {
+    try {
+      final response = localDataSource.getAllOtherWalls();
+      return Right(response);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
 }

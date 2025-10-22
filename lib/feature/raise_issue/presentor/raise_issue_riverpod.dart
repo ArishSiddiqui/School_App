@@ -98,7 +98,9 @@ class RaiseIssueStateNotifier extends StateNotifier<RaiseIssueState> {
       _getAllExecutionData();
     } else if (feature == "Post Recce") {
       _getAllPostRecceData();
-    } else if (feature == "Other") {}
+    } else if (feature == "Other") {
+      _getAllOtherData();
+    }
     state = state.copyWith(loadingData: false);
   }
 
@@ -402,6 +404,74 @@ class RaiseIssueStateNotifier extends StateNotifier<RaiseIssueState> {
         state = state.copyWith(
           allPanels: apiData,
           status: ApiStatus.success,
+          filteredPanels: <Map<String, dynamic>>[],
+        );
+      },
+    );
+  }
+
+  _getAllOtherData() {
+    final localResult1 = repository.getAllLocalOtherProjects();
+    localResult1.fold(
+      (failure) {
+        state = state.copyWith(status: ApiStatus.error);
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to load Other project data.',
+        );
+      },
+      (apiData) {
+        state = state.copyWith(allProjects: apiData, status: ApiStatus.success);
+      },
+    );
+
+    final localResult2 = repository.getAllLocalOtherPlans();
+    localResult2.fold(
+      (failure) {
+        state = state.copyWith(status: ApiStatus.error);
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to load Other plan data.',
+        );
+      },
+      (apiData) {
+        state = state.copyWith(
+          allPlans: apiData,
+          status: ApiStatus.success,
+          filteredPlans: <Map<String, dynamic>>[],
+        );
+      },
+    );
+
+    final localResult3 = repository.getAllLocalOtherRooms();
+    localResult3.fold(
+      (failure) {
+        state = state.copyWith(status: ApiStatus.error);
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to load Other room data.',
+        );
+      },
+      (apiData) {
+        state = state.copyWith(
+          allRooms: apiData,
+          status: ApiStatus.success,
+          filteredRooms: <Map<String, dynamic>>[],
+        );
+      },
+    );
+
+    final localResult4 = repository.getAllLocalOtherWalls();
+    localResult4.fold(
+      (failure) {
+        state = state.copyWith(status: ApiStatus.error);
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to load Other wall data.',
+        );
+      },
+      (apiData) {
+        state = state.copyWith(
+          allWalls: apiData,
+          status: ApiStatus.success,
+          filteredWalls: <Map<String, dynamic>>[],
+          allPanels: <Map<String, dynamic>>[],
           filteredPanels: <Map<String, dynamic>>[],
         );
       },

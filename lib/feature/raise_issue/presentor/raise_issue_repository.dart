@@ -21,4 +21,10 @@ abstract class RaiseIssueRepository {
   Either<Failure, List<Map<String, dynamic>>> getAllLocalPostRecceRooms();
   Either<Failure, List<Map<String, dynamic>>> getAllLocalPostRecceWalls();
   Either<Failure, List<Map<String, dynamic>>> getAllLocalPostReccePanels();
+
+  // Other
+  Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherProjects();
+  Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherPlans();
+  Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherRooms();
+  Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherWalls();
 }
