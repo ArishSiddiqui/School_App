@@ -207,8 +207,6 @@ class _ConsentFormPageState extends ConsumerState<ConsentFormPage> {
       "Date": selectedDate.toIso8601String(),
       "CreatedBy": userID,
     };
-
-    CustomLogger.pP(formData);
     await ref
         .read(projectProvider.notifier)
         .uploadConsent(

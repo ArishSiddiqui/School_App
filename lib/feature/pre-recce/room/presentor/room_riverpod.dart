@@ -250,6 +250,11 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           "serverUrl": "",
           "isAIImage": true,
         },
+        "wallDimesionPhoto": {
+          "imagePath": "",
+          "uploadedAt": "",
+          "serverUrl": "",
+        },
         "wallPhoto": [],
         "wallHeight": null,
         "wallWidth": null,

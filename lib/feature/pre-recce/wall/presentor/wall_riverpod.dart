@@ -109,6 +109,32 @@ class WallStateNotifier extends StateNotifier<WallState> {
     }
   }
 
+  Future<String?> _saveAIImageWD({
+    required GlobalKey widgetKey,
+    required String folderAppendedPath,
+  }) async {
+    try {
+      // Find the RenderRepaintBoundary
+      RenderRepaintBoundary boundary =
+          widgetKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      // Convert to image
+      ui.Image image = await boundary.toImage(pixelRatio: 20.0);
+      ByteData? byteData = await image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      Uint8List pngBytes = byteData!.buffer.asUint8List();
+      // Save file
+      String? imgPath = await picker.saveAIImage(
+        bytes: pngBytes,
+        dimensions: "${state.height.toString()}x${state.width.toString()}_WD",
+        appendedPath: folderAppendedPath,
+      );
+      return imgPath;
+    } catch (e) {
+      return null;
+    }
+  }
+
   Future<String?> _createDXFFile({required String folderAppendedPath}) async {
     // DXF Header
     StringBuffer dxf = StringBuffer();
@@ -194,6 +220,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
 
   Future<void> updateAdditionalWallData({
     required GlobalKey widgetKey,
+    required GlobalKey wDWidgetKey,
     required Map<String, dynamic> wallData,
     required String folderAppendedPath,
   }) async {
@@ -213,6 +240,13 @@ class WallStateNotifier extends StateNotifier<WallState> {
         await img.delete();
       }
     }
+    if (wallData["wallDimesionPhoto"]?["imagePath"] != null ||
+        (wallData["wallDimesionPhoto"]?["imagePath"].isNotEmpty ?? false)) {
+      final File img = File(wallData["wallDimesionPhoto"]["imagePath"]);
+      if (await img.exists()) {
+        await img.delete();
+      }
+    }
     if (wallData["wallDXFFile"]["filePath"] != null ||
         wallData["wallDXFFile"]["filePath"].isNotEmpty) {
       final File dxf = File(wallData["wallDXFFile"]["filePath"]);
@@ -226,7 +260,12 @@ class WallStateNotifier extends StateNotifier<WallState> {
             folderAppendedPath: folderAppendedPath,
           )
         : state.measurementImagePath;
-
+    final String? aiImageWDPath = state.isAIImage
+        ? await _saveAIImageWD(
+            widgetKey: wDWidgetKey,
+            folderAppendedPath: folderAppendedPath,
+          )
+        : null;
     final String? dxfPath = await _createDXFFile(
       folderAppendedPath: folderAppendedPath,
     );
@@ -251,6 +290,11 @@ class WallStateNotifier extends StateNotifier<WallState> {
     } else {
       showCustomSnackBar(message: 'Failed to create and save the DXF file.');
     }
+    wallData["wallDimesionPhoto"] = {
+      "imagePath": aiImageWDPath ?? "",
+      "uploadedAt": "",
+      "serverUrl": "",
+    };
     wallData["isCompleted"] = aiImagePath != null && dxfPath != null;
     await updateWallData(id: wallData["mobilewallcode"], wall: wallData);
     state = state.copywith(status: ApiStatus.initial);
