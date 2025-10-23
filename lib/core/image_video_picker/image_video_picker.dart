@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -288,6 +289,34 @@ class ImageVideoPicker {
       return newPath;
     } else {
       showCustomSnackBar(message: 'Please allow permission to save DXF files.');
+      return null;
+    }
+  }
+
+  Future<String?> saveJsonFile({
+    required Map<String, dynamic> data,
+    required String appendedPath,
+  }) async {
+    if (await _requestStoragePermission()) {
+      try {
+        final Directory directory = Directory(
+          "${AppConst.appStoragePath}/Uploads/$appendedPath",
+        );
+        if (!await directory.exists()) {
+          await directory.create(recursive: true);
+        }
+        final String fileName = "data.json";
+        final String newPath = "${directory.path}/$fileName";
+        File file = File(newPath);
+        final jsonString = jsonEncode(data);
+        await file.writeAsString(jsonString, flush: true);
+        return newPath;
+      } catch (_) {
+        showCustomSnackBar(message: 'Error saving JSON file.');
+        return null;
+      }
+    } else {
+      showCustomSnackBar(message: 'Please allow permission to save JSON file.');
       return null;
     }
   }

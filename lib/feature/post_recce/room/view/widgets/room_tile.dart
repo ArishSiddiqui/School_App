@@ -9,10 +9,12 @@ class RoomTile extends StatelessWidget {
   final Map<String, dynamic> room;
   final void Function()? onTileTap;
   final void Function()? onUploadTap;
+  final void Function()? onShareTap;
   const RoomTile({
     required this.room,
     this.onTileTap,
     this.onUploadTap,
+    this.onShareTap,
     super.key,
   });
 
@@ -20,6 +22,7 @@ class RoomTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final String name = "${room["roomType"]} - ${room["roomName"]}";
     final bool isSynced = room["isSynced"] ?? false;
+    final Size size = const Size(40.0, 40.0);
     return InkWell(
       onTap: onTileTap,
       child: Container(
@@ -35,29 +38,31 @@ class RoomTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(8.0),
         ),
         child: Row(
-          spacing: 8.0,
           children: [
             SvgPicture.asset(AssetIcons.classRoom, width: 18.0),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4.0,
-                children: [
-                  Text(
-                    name,
-                    style: const TextStyle(
-                      fontSize: 16.0,
-                      color: ColorsConst.textDarkBlack,
-                      fontWeight: FontWeight.w600,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4.0,
+                  children: [
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 16.0,
+                        color: ColorsConst.textDarkBlack,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             IconButton(
               style: IconButton.styleFrom(
                 backgroundColor: ColorsConst.lightPurple,
-                minimumSize: const Size(40.0, 40.0),
+                minimumSize: size,
               ),
               tooltip: isSynced ? null : "Upload",
               onPressed: isSynced ? onTileTap : onUploadTap,
@@ -67,6 +72,15 @@ class RoomTile extends StatelessWidget {
                     : Icons.file_upload_outlined,
                 color: ColorsConst.violet,
               ),
+            ),
+            IconButton(
+              style: IconButton.styleFrom(
+                backgroundColor: ColorsConst.lightPurple,
+                minimumSize: size,
+              ),
+              tooltip: "Share",
+              onPressed: onShareTap,
+              icon: const Icon(Icons.share, color: ColorsConst.violet),
             ),
           ],
         ),
