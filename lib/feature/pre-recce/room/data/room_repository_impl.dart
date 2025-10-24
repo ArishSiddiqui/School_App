@@ -98,6 +98,18 @@ class RoomRepositoryImpl implements RoomRepository {
   }
 
   @override
+  Either<Failure, Map<String, dynamic>> getLocalWallByWallId(String wallID) {
+    try {
+      final response = localDataSource.getWallByWallID(wallID);
+      return Right(response);
+    } on LocalDBException catch (e) {
+      return Left(LocalDBFailure(e.message ?? "Local DB exception occured"));
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, Map<String, dynamic>>> uploadImage({
     required String path,
     required Map<String, dynamic> postData,

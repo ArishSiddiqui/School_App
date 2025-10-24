@@ -27,5 +27,6 @@
     "syncedAt": "",
     "serverUrl": "",
     "wallIDs": [],
-    "totalWallArea": 200.0
+    "totalWallArea": 200.0,
+    "isRework": false
 }

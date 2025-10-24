@@ -5,6 +5,7 @@ import '../../../../config/local_storage/app_local_prefs.dart';
 abstract class RoomLocalDataSource {
   Map<String, dynamic> getRoomByRoomID(String roomID);
   List<Map<String, dynamic>> getRoomsBySchoolID(int shoolID);
+  Map<String, dynamic> getWallByWallID(String wallID);
   List<Map<String, dynamic>> getWallByWallIds(List<String> ids);
   Future<void> deleteRoom(String id);
   Future<void> deleteWall(String id);
@@ -29,6 +30,16 @@ class RoomLocalDataSourceImpl implements RoomLocalDataSource {
       return room;
     } else {
       throw LocalDBException("Failed to find room with id: $roomID");
+    }
+  }
+
+  @override
+  Map<String, dynamic> getWallByWallID(String wallID) {
+    final Map<String, dynamic>? wall = wallDBPref.read(wallID);
+    if (wall != null) {
+      return wall;
+    } else {
+      throw LocalDBException("Failed to find room with id: $wallID");
     }
   }
 
