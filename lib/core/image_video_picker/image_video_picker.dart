@@ -56,7 +56,7 @@ class ImageVideoPicker {
     CustomLogger.p(file.lengthSync(), message: "Old Size");
     final VVideoCompressionResult? info = await _compressor.compressVideo(
       file.path,
-      const VVideoCompressionConfig.medium(),
+      const VVideoCompressionConfig.high(),
     );
 
     if (info != null) {

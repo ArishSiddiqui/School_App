@@ -1,12 +1,12 @@
 import 'dart:async';
-import 'dart:io';
+// import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 // import '../../../../core/custom/custom.dart';
-import '../../../../core/image_video_picker/image_video_picker.dart';
+// import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -15,16 +15,19 @@ import 'other_project_state.dart';
 
 class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
   final OtherProjectRepository repository;
-  final ImageVideoPicker picker;
-  OtherProjectStateNotifier({required this.repository, required this.picker})
-    : super(const OtherProjectState());
+  // final ImageVideoPicker picker;
+  OtherProjectStateNotifier({
+    required this.repository,
+    // required this.picker
+  }) : super(const OtherProjectState());
 
   void goToRoomPage({required Map<String, dynamic> school}) {
     Head.to(
       AppPages.otherRoom,
       arguments: ExecutionRoomPageData(
         school: school,
-        folderAppendedPath: "Other/${school["projectId"]}/${school["planId"]}",
+        folderAppendedPath:
+            "Other/${school["projectId"]}/${school["parentPlanId"]}",
       ),
     );
   }
@@ -60,45 +63,46 @@ class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
     });
   }
 
-  Future<void> pickImage(Map<String, dynamic> planData) async {
-    final String wccImgPath = planData["wccPhoto"]?["imagePath"] ?? "";
-    try {
-      final imagePath = await picker.pickAndSaveImage(
-        appendedPath: "Other/${planData["projectId"]}/${planData["planId"]}",
-      );
-      if (imagePath != null) {
-        if (wccImgPath.isNotEmpty) {
-          final File image = File(wccImgPath);
-          if (await image.exists()) {
-            await image.delete();
-          }
-        }
-        planData["wccPhoto"] = {
-          "imagePath": imagePath,
-          "uploadedAt": "",
-          "serverUrl": "",
-        };
-        final storeResult = await repository.createPlanLocally(
-          id: planData["planId"].toString(),
-          plan: planData,
-        );
-        storeResult.fold(
-          (failure) {
-            showCustomSnackBar(
-              message:
-                  failure.message ??
-                  'Failed to store plan with ID : ${planData["planId"]}',
-            );
-          },
-          (_) {
-            loadPlansByProjectID(projectID: planData["projectId"]);
-          },
-        );
-      }
-    } catch (e) {
-      showCustomSnackBar(message: e.toString());
-    }
-  }
+  // Future<void> pickImage(Map<String, dynamic> planData) async {
+  //   final String wccImgPath = planData["wccPhoto"]?["imagePath"] ?? "";
+  //   try {
+  //     final imagePath = await picker.pickAndSaveImage(
+  //       appendedPath:
+  //           "Other/${planData["projectId"]}/${planData["parentPlanId"]}",
+  //     );
+  //     if (imagePath != null) {
+  //       if (wccImgPath.isNotEmpty) {
+  //         final File image = File(wccImgPath);
+  //         if (await image.exists()) {
+  //           await image.delete();
+  //         }
+  //       }
+  //       planData["wccPhoto"] = {
+  //         "imagePath": imagePath,
+  //         "uploadedAt": "",
+  //         "serverUrl": "",
+  //       };
+  //       final storeResult = await repository.createPlanLocally(
+  //         id: planData["planId"].toString(),
+  //         plan: planData,
+  //       );
+  //       storeResult.fold(
+  //         (failure) {
+  //           showCustomSnackBar(
+  //             message:
+  //                 failure.message ??
+  //                 'Failed to store plan with ID : ${planData["planId"]}',
+  //           );
+  //         },
+  //         (_) {
+  //           loadPlansByProjectID(projectID: planData["projectId"]);
+  //         },
+  //       );
+  //     }
+  //   } catch (e) {
+  //     showCustomSnackBar(message: e.toString());
+  //   }
+  // }
 
   void loadPlansByProjectID({required int projectID}) {
     state = state.copywith(status: ApiStatus.loading);

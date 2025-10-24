@@ -12,8 +12,13 @@ import '../../../../../core/utils/custom_utils.dart';
 class PlanTile extends StatelessWidget {
   final Map<String, dynamic> plan;
   final void Function()? onTileTap;
-  final void Function()? onImagePick;
-  PlanTile({required this.plan, this.onTileTap, this.onImagePick, super.key});
+  // final void Function()? onImagePick;
+  PlanTile({
+    required this.plan,
+    this.onTileTap,
+    // this.onImagePick,
+    super.key,
+  });
 
   final ValueNotifier<bool> expandNotifier = ValueNotifier<bool>(false);
 

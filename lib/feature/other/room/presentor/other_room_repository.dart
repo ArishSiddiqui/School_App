@@ -15,7 +15,7 @@ abstract class OtherRoomRepository {
     required Map<String, dynamic> postData,
   });
   Future<Either<Failure, Map<String, dynamic>>> uploadRoomData({
-    required Map<String, dynamic> roomData,
+    required List<Map<String, dynamic>> roomData,
   });
   Either<Failure, Map<String, dynamic>> getLocalRoomByRoomId(String roomID);
   Either<Failure, List<Map<String, dynamic>>> getLocalRoomsByRoomIDs(

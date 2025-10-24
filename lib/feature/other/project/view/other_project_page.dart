@@ -164,9 +164,9 @@ class _OtherProjectPageState extends ConsumerState<OtherProjectPage> {
                                 onTileTap: () => notifier.goToRoomPage(
                                   school: state.searchedPlans[index],
                                 ),
-                                onImagePick: () => notifier.pickImage(
-                                  state.searchedPlans[index],
-                                ),
+                                // onImagePick: () => notifier.pickImage(
+                                //   state.searchedPlans[index],
+                                // ),
                               ),
                               separatorBuilder: (_, __) =>
                                   const SizedBox(height: 28.0),

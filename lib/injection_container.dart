@@ -153,7 +153,10 @@ Future<void> init() async {
     () => PostRecceWallStateNotifier(repository: sl(), picker: sl()),
   );
   sl.registerFactory(
-    () => OtherProjectStateNotifier(repository: sl(), picker: sl()),
+    () => OtherProjectStateNotifier(
+      repository: sl(),
+      // picker: sl()
+    ),
   );
   sl.registerFactory(
     () => OtherRoomStateNotifier(

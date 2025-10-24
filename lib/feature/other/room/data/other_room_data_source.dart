@@ -18,7 +18,7 @@ abstract class OtherRoomDataSource {
     required Map<String, dynamic> postData,
   });
   Future<Map<String, dynamic>> uploadRoomData({
-    required Map<String, dynamic> roomData,
+    required List<Map<String, dynamic>> roomData,
   });
 }
 
@@ -118,11 +118,11 @@ class OtherRoomDataSourceImpl implements OtherRoomDataSource {
 
   @override
   Future<Map<String, dynamic>> uploadRoomData({
-    required Map<String, dynamic> roomData,
+    required List<Map<String, dynamic>> roomData,
   }) async {
     var data = json.encode(roomData);
     final response = await dioClient.dio.request(
-      'MobileApp/UpdatePostRecceData',
+      'MobileApp/UpdateOtherPlansData',
       options: Options(method: 'POST'),
       data: data,
     );
