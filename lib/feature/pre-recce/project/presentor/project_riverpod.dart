@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
-import '../../../../core/custom/custom.dart';
+// import '../../../../core/custom/custom.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -188,7 +188,6 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
             if (plan["isRework"] ?? false) {
               final List<Map<String, dynamic>> allRooms =
                   List<Map<String, dynamic>>.from(plan["roomDetails"]);
-              CustomLogger.pP(allRooms);
               for (Map<String, dynamic> room in allRooms) {
                 _addRoom(room: room, schoolID: plan["schoolId"]);
               }
@@ -217,17 +216,16 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
     required Map<String, dynamic> room,
     required int schoolID,
   }) async {
+    final String roomID = room["mobileRoomCode"];
     final List<Map<String, dynamic>> allWalls = List<Map<String, dynamic>>.from(
       room["wallDetails"],
     );
     for (Map<String, dynamic> wall in allWalls) {
-      _addWall(wall: wall);
+      _addWall(wall: wall, roomID: roomID);
     }
-    final String roomID = room["mobileRoomCode"];
     final List<String> wallIDs = allWalls
         .map<String>((w) => w["mobileWallCode"])
         .toList();
-    Map<String, dynamic> oldRoom = {};
     Map<String, dynamic> newRoom = {
       "mobileroomcode": roomID,
       "floor": room["floor"].toString(),
@@ -249,12 +247,92 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
       "totalWallArea": 0.0,
       "isRework": true,
     };
-    CustomLogger.pP(newRoom);
     final roomResult = roomRepository.getLocalRoomByRoomId(roomID);
-    roomResult.fold((_) {}, (oldroom) => oldRoom = oldroom);
+    await roomResult.fold(
+      (_) async {
+        await _addRoomLocally(roomID: roomID, newRoom: newRoom);
+      },
+      (oldRoom) async {
+        if (oldRoom["isRework"] != newRoom["isRework"]) {
+          await roomRepository.deleteLocalRoom(roomID);
+          await _addRoomLocally(roomID: roomID, newRoom: newRoom);
+        }
+      },
+    );
   }
 
-  Future<void> _addWall({required Map<String, dynamic> wall}) async {}
+  _addRoomLocally({
+    required String roomID,
+    required Map<String, dynamic> newRoom,
+  }) async {
+    final addRoomResult = await roomRepository.storeRoomLocally(
+      id: roomID,
+      room: newRoom,
+    );
+    addRoomResult.fold((addFailure) {
+      showCustomSnackBar(
+        message: addFailure.message ?? 'Failed to store room with ID : $roomID',
+      );
+    }, (_) {});
+  }
+
+  Future<void> _addWall({
+    required Map<String, dynamic> wall,
+    required String roomID,
+  }) async {
+    final String wallID = wall["mobileWallCode"];
+    Map<String, dynamic> newWall = {
+      "roomID": roomID,
+      "wallDirection": wall["direction"],
+      "wallCondition": "",
+      "wallConditions": [],
+      "wallExecution": true,
+      "wallDXFFile": {"filePath": "", "uploadedAt": "", "serverUrl": ""},
+      "wallMeasurementphoto": {
+        "imagePath": "",
+        "uploadedAt": "",
+        "serverUrl": "",
+        "isAIImage": true,
+      },
+      "wallDimesionPhoto": {"imagePath": "", "uploadedAt": "", "serverUrl": ""},
+      "wallPhoto": [],
+      "wallHeight": 0.0,
+      "wallWidth": 0.0,
+      "wallAreaSqft": 0.0,
+      "wireLength": "",
+      "mobilewallcode": wallID,
+      "objectIDs": [],
+      "isCompleted": false,
+      "isRework": true,
+    };
+    final wallResult = roomRepository.getLocalWallByWallId(wallID);
+    await wallResult.fold(
+      (_) async {
+        await _addWallLocally(wallID: wallID, newWall: newWall);
+      },
+      (oldWall) async {
+        if (oldWall["isRework"] != newWall["isRework"]) {
+          await roomRepository.deleteLocalWall(wallID);
+          await _addWallLocally(wallID: wallID, newWall: newWall);
+        }
+      },
+    );
+  }
+
+  _addWallLocally({
+    required String wallID,
+    required Map<String, dynamic> newWall,
+  }) async {
+    final addRoomResult = await roomRepository.storeWallLocally(
+      id: wallID,
+      wall: newWall,
+    );
+    addRoomResult.fold((addFailure) {
+      showCustomSnackBar(
+        message: addFailure.message ?? 'Failed to store wall with ID : $wallID',
+      );
+    }, (_) {});
+  }
 }
 
 final projectProvider =

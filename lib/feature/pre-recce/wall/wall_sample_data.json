@@ -49,5 +49,6 @@
     "wireLength": "",
     "mobilewallcode": "",
     "objectIDs": [],
-    "isCompleted": false
+    "isCompleted": false,
+    "isRework": false
 }

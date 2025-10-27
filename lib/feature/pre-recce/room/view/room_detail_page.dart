@@ -48,6 +48,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
   @override
   Widget build(BuildContext context) {
     final bool isSynced = widget.roomData["isSynced"] ?? false;
+    final bool isRework = widget.roomData["isRework"] ?? false;
     return Scaffold(
       appBar: const CustomAppBar(showBackButton: true, title: "Add Class"),
       body: SafeArea(
@@ -277,6 +278,7 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                         key: ValueKey(state.walls[index]["mobilewallcode"]),
                         wall: state.walls[index],
                         isSynced: isSynced,
+                        isRework: isRework,
                         onDeleteTap: () => notifier.deleteWall(
                           id: state.walls[index]["mobilewallcode"],
                           roomData: widget.roomData,

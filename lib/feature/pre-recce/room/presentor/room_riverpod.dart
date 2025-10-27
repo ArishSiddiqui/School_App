@@ -475,6 +475,33 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
             'Measurement image not found for ${wall["wallDirection"]} wall',
       );
     }
+    // Uploading Measurement File with dimension and Updating server url
+    final String measurementWDFilePath =
+        wall["wallDimesionPhoto"]?["imagePath"] ?? '';
+    final String measurementWDServerUrl =
+        wall["wallDimesionPhoto"]?["serverUrl"] ?? '';
+    if (measurementWDServerUrl.isEmpty && measurementWDFilePath.isNotEmpty) {
+      final measurementResult = await repository.uploadImage(
+        path: measurementWDFilePath,
+        postData: wallPostData,
+      );
+      await measurementResult.fold(
+        (measurementWDFailure) {
+          showCustomSnackBar(
+            message:
+                measurementWDFailure.message ??
+                'Failed to upload measurement image',
+          );
+        },
+        (measurementWDData) async {
+          final String uploadedAt = DateTime.now().toIso8601String();
+          wall["wallDimesionPhoto"]["uploadedAt"] = uploadedAt;
+          wall["wallDimesionPhoto"]["serverUrl"] =
+              (measurementWDData["data"] as List).first;
+          await repository.storeWallLocally(id: wallID, wall: wall);
+        },
+      );
+    }
     // Uploading Wall Images and Updating server url
     List<Map<String, dynamic>> wallImages = (wall["wallPhoto"] as List)
         .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
@@ -637,6 +664,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           "floor": data["floor"],
           "roomvideo": roomServerUrl,
           "mobileroomcode": data["mobileroomcode"],
+          "isRework": data["isRework"] ?? false,
         };
         completeRoomData.addAll(roomData);
         final storeWallsResult = repository.getLocalWallsByWallIds(
@@ -670,6 +698,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                 "wallDXFFile": wall["wallDXFFile"]["serverUrl"],
                 "wallMeasurementphoto":
                     wall["wallMeasurementphoto"]["serverUrl"],
+                "wallDimensionImage": wall["wallDimesionPhoto"]["serverUrl"],
                 "wallVideo": null,
                 "wallPhoto": (wall["wallPhoto"] as List)
                     .map((img) => img["serverUrl"])
@@ -718,6 +747,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                       "left": object["left"],
                       "right": object["right"],
                       "mobileobstaclecode": object["mobileobstaclecode"],
+                      "isBillableObstacle": object["billable"],
                     };
                     objectsData.add(objectData);
                   }

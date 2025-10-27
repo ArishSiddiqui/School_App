@@ -235,6 +235,8 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                       "isSynced":
                                           widget.room?["isSynced"] ?? false,
                                       "syncedAt": widget.room?["syncedAt"],
+                                      "isRework":
+                                          widget.room?["isRework"] ?? false,
                                       "wallIDs": wallIDs,
                                     };
                                     await notifier.storeRoom(

@@ -23,6 +23,7 @@ class RoomTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final String name = "${room["roomtype"]["name"]} - ${room["roomname"]}";
     final bool isSynced = room["isSynced"];
+    final bool isRework = room["isRework"] ?? false;
     final Size size = const Size(45.0, 45.0);
     final double alpha = 0.125;
     return InkWell(
@@ -33,6 +34,9 @@ class RoomTile extends StatelessWidget {
         child: Row(
           spacing: 8.0,
           children: [
+            if (isRework) ...[
+              const Icon(Icons.repeat_rounded, color: ColorsConst.violet),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,32 +66,36 @@ class RoomTile extends StatelessWidget {
                 ),
               ),
             ] else ...[
-              IconButton(
-                style: IconButton.styleFrom(
-                  backgroundColor: ColorsConst.violet.withValues(alpha: alpha),
-                  minimumSize: size,
-                ),
-                onPressed: onEditTap,
-                tooltip: "Edit",
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  color: ColorsConst.violet,
-                ),
-              ),
-              IconButton(
-                style: IconButton.styleFrom(
-                  backgroundColor: ColorsConst.warningRed.withValues(
-                    alpha: alpha,
+              if (!isRework) ...[
+                IconButton(
+                  style: IconButton.styleFrom(
+                    backgroundColor: ColorsConst.violet.withValues(
+                      alpha: alpha,
+                    ),
+                    minimumSize: size,
                   ),
-                  minimumSize: size,
+                  onPressed: onEditTap,
+                  tooltip: "Edit",
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: ColorsConst.violet,
+                  ),
                 ),
-                onPressed: onDeleteTap,
-                tooltip: "Delete",
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
-                  color: ColorsConst.warningRed,
+                IconButton(
+                  style: IconButton.styleFrom(
+                    backgroundColor: ColorsConst.warningRed.withValues(
+                      alpha: alpha,
+                    ),
+                    minimumSize: size,
+                  ),
+                  onPressed: onDeleteTap,
+                  tooltip: "Delete",
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: ColorsConst.warningRed,
+                  ),
                 ),
-              ),
+              ],
               IconButton(
                 style: IconButton.styleFrom(
                   backgroundColor: ColorsConst.coolGreen.withValues(

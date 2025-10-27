@@ -146,10 +146,8 @@ class AddObjectPage extends ConsumerWidget {
                               builder: (context, constraints) {
                                 final parentWidth = constraints.maxWidth;
                                 final parentHeight = constraints.maxHeight;
-
                                 final rectWidth = state.width!;
                                 final rectHeight = state.height!;
-
                                 // Scale factor so rectangle fits inside container
                                 final scale = [
                                   parentWidth / rectWidth,
@@ -157,7 +155,6 @@ class AddObjectPage extends ConsumerWidget {
                                 ].reduce((a, b) => a < b ? a : b);
                                 final scaledWidth = rectWidth * scale;
                                 final scaledHeight = rectHeight * scale;
-
                                 return InteractiveViewer(
                                   minScale: scale > 1 ? 0.5 : scale,
                                   maxScale: scale * 9.0,
@@ -169,16 +166,218 @@ class AddObjectPage extends ConsumerWidget {
                                       scale: scale > 1 ? 0.5 : scale,
                                       child: RepaintBoundary(
                                         key: aiAreaWDKey,
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.end,
+                                        child: Stack(
                                           children: [
-                                            // Height Label
-                                            RotatedBox(
-                                              quarterTurns: -1,
+                                            // Beneath layer without dimensions
+                                            RepaintBoundary(
+                                              key: aiAreaKey,
                                               child: Container(
-                                                width: scaledHeight,
+                                                height: scaledHeight,
+                                                width: scaledWidth,
+                                                decoration: const BoxDecoration(
+                                                  color: ColorsConst.white,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      offset: Offset(2, 2),
+                                                      blurRadius: 4.0,
+                                                      spreadRadius: 0.0,
+                                                      color: ColorsConst
+                                                          .disabledGrey,
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Stack(
+                                                  children: state.objects
+                                                      .map<Widget>(
+                                                        (o) => Positioned(
+                                                          left:
+                                                              scale * o["left"],
+                                                          bottom:
+                                                              scale *
+                                                              o["bottom"],
+                                                          child: Container(
+                                                            color:
+                                                                o["billable"] ??
+                                                                    false
+                                                                ? ColorsConst
+                                                                      .sFYellow
+                                                                : ColorsConst
+                                                                      .black,
+                                                            height:
+                                                                scale *
+                                                                o["height"],
+                                                            width:
+                                                                scale *
+                                                                o["Width"],
+                                                          ),
+                                                        ),
+                                                      )
+                                                      .toList(),
+                                                ),
+                                              ),
+                                            ),
+                                            // Top layer with dimensions
+                                            Container(
+                                              height: scaledHeight,
+                                              width: scaledWidth,
+                                              decoration: const BoxDecoration(
+                                                color: ColorsConst.white,
+                                              ),
+                                              child: Stack(
+                                                children: state.objects.map<Widget>((
+                                                  o,
+                                                ) {
+                                                  final double height =
+                                                      o["height"]?.toDouble() ??
+                                                      0.0;
+                                                  final double width =
+                                                      o["Width"]?.toDouble() ??
+                                                      0.0;
+                                                  final double textScale =
+                                                      ((height + width) / 200)
+                                                          .clamp(0.6, 1.2);
+                                                  return Positioned(
+                                                    left: scale * o["left"],
+                                                    bottom: scale * o["bottom"],
+                                                    child: Container(
+                                                      color:
+                                                          o["billable"] ?? false
+                                                          ? ColorsConst.sFYellow
+                                                          : ColorsConst.black,
+                                                      height: scale * height,
+                                                      width: scale * width,
+                                                      child: Stack(
+                                                        alignment:
+                                                            Alignment.center,
+                                                        clipBehavior: Clip.none,
+                                                        children: [
+                                                          // Position of Object
+                                                          if (o["top"] >
+                                                              0.0) ...[
+                                                            Positioned(
+                                                              top:
+                                                                  -15.0 *
+                                                                  textScale,
+                                                              child: Text(
+                                                                "(T: ${o["top"]}\")",
+                                                                style: TextStyle(
+                                                                  fontSize:
+                                                                      10.0 *
+                                                                      textScale,
+                                                                  color:
+                                                                      ColorsConst
+                                                                          .black,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                          if (o["left"] >
+                                                              0.0) ...[
+                                                            Positioned(
+                                                              left:
+                                                                  -30.0 *
+                                                                  textScale,
+                                                              child: RotatedBox(
+                                                                quarterTurns:
+                                                                    -1,
+                                                                child: Text(
+                                                                  "(L: ${o["left"]}\")",
+                                                                  style: TextStyle(
+                                                                    fontSize:
+                                                                        10.0 *
+                                                                        textScale,
+                                                                    color: ColorsConst
+                                                                        .black,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                          if (o["right"] >
+                                                              0.0) ...[
+                                                            Positioned(
+                                                              right:
+                                                                  -30.0 *
+                                                                  textScale,
+                                                              child: RotatedBox(
+                                                                quarterTurns:
+                                                                    -1,
+                                                                child: Text(
+                                                                  "(R: ${o["right"]}\")",
+                                                                  style: TextStyle(
+                                                                    fontSize:
+                                                                        10.0 *
+                                                                        textScale,
+                                                                    color: ColorsConst
+                                                                        .black,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                          if (o["bottom"] >
+                                                              0.0) ...[
+                                                            Positioned(
+                                                              bottom:
+                                                                  -15.0 *
+                                                                  textScale,
+                                                              child: Text(
+                                                                "(B: ${o["bottom"]}\")",
+                                                                style: TextStyle(
+                                                                  fontSize:
+                                                                      10.0 *
+                                                                      textScale,
+                                                                  color:
+                                                                      ColorsConst
+                                                                          .black,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                          Column(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            children: [
+                                                              FittedBox(
+                                                                child: Text(
+                                                                  o["objectType"]["name"],
+                                                                  style: const TextStyle(
+                                                                    color: ColorsConst
+                                                                        .white,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .bold,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              // Dimenssion of Object
+                                                              FittedBox(
+                                                                child: Text(
+                                                                  "H: $height\", W: $width\"",
+                                                                  style: const TextStyle(
+                                                                    color: ColorsConst
+                                                                        .white,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w500,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  );
+                                                }).toList(),
+                                              ),
+                                            ),
+                                            // Width Label
+                                            Positioned(
+                                              top: 0.0,
+                                              child: Container(
+                                                width: scaledWidth,
                                                 decoration: const BoxDecoration(
                                                   border: Border(
                                                     left: BorderSide(
@@ -201,7 +400,7 @@ class AddObjectPage extends ConsumerWidget {
                                                     ),
                                                     const Spacer(),
                                                     Text(
-                                                      "$rectHeight in",
+                                                      "$rectWidth in",
                                                       style: const TextStyle(
                                                         color: ColorsConst
                                                             .iconGrey,
@@ -220,611 +419,59 @@ class AddObjectPage extends ConsumerWidget {
                                                 ),
                                               ),
                                             ),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.end,
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  // Width Label
-                                                  Container(
-                                                    width: scaledWidth,
-                                                    decoration:
-                                                        const BoxDecoration(
-                                                          border: Border(
-                                                            left: BorderSide(
-                                                              color: ColorsConst
-                                                                  .iconGrey,
-                                                            ),
-                                                            right: BorderSide(
-                                                              color: ColorsConst
-                                                                  .iconGrey,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                    child: Row(
-                                                      children: [
-                                                        const Icon(
-                                                          Icons
-                                                              .arrow_back_rounded,
-                                                          size: 16.0,
-                                                          color: ColorsConst
-                                                              .iconGrey,
-                                                        ),
-                                                        const Spacer(),
-                                                        Text(
-                                                          "$rectWidth in",
-                                                          style: const TextStyle(
+                                            // Height Label
+                                            Positioned(
+                                              left: 0.0,
+                                              child: RotatedBox(
+                                                quarterTurns: -1,
+                                                child: Container(
+                                                  width: scaledHeight,
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                        border: Border(
+                                                          left: BorderSide(
                                                             color: ColorsConst
                                                                 .iconGrey,
-                                                            fontSize: 12,
                                                           ),
-                                                        ),
-                                                        const Spacer(),
-                                                        const Icon(
-                                                          Icons
-                                                              .arrow_forward_rounded,
-                                                          size: 16.0,
-                                                          color: ColorsConst
-                                                              .iconGrey,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  Stack(
-                                                    // clipBehavior: Clip.none,
-                                                    children: [
-                                                      // Beneath layer without dimensions
-                                                      RepaintBoundary(
-                                                        key: aiAreaKey,
-                                                        child: Container(
-                                                          height: scaledHeight,
-                                                          width: scaledWidth,
-                                                          decoration: const BoxDecoration(
+                                                          right: BorderSide(
                                                             color: ColorsConst
-                                                                .white,
-                                                            boxShadow: [
-                                                              BoxShadow(
-                                                                offset: Offset(
-                                                                  2,
-                                                                  2,
-                                                                ),
-                                                                blurRadius: 4.0,
-                                                                spreadRadius:
-                                                                    0.0,
-                                                                color: ColorsConst
-                                                                    .disabledGrey,
-                                                              ),
-                                                            ],
-                                                          ),
-                                                          child: Stack(
-                                                            children: state
-                                                                .objects
-                                                                .map<Widget>(
-                                                                  (
-                                                                    o,
-                                                                  ) => Positioned(
-                                                                    left:
-                                                                        scale *
-                                                                        o["left"],
-                                                                    bottom:
-                                                                        scale *
-                                                                        o["bottom"],
-                                                                    child: Container(
-                                                                      color:
-                                                                          o["billable"] ??
-                                                                              false
-                                                                          ? ColorsConst.sFYellow
-                                                                          : ColorsConst.black,
-                                                                      height:
-                                                                          scale *
-                                                                          o["height"],
-                                                                      width:
-                                                                          scale *
-                                                                          o["Width"],
-                                                                    ),
-                                                                  ),
-                                                                )
-                                                                .toList(),
+                                                                .iconGrey,
                                                           ),
                                                         ),
                                                       ),
-                                                      // Top layer with dimensions
-                                                      RepaintBoundary(
-                                                        child: Container(
-                                                          height: scaledHeight,
-                                                          width: scaledWidth,
-                                                          decoration:
-                                                              const BoxDecoration(
-                                                                color:
-                                                                    ColorsConst
-                                                                        .white,
-                                                              ),
-                                                          child: Stack(
-                                                            children: state.objects.map<Widget>((
-                                                              o,
-                                                            ) {
-                                                              final double
-                                                              height =
-                                                                  o["height"]
-                                                                      ?.toDouble() ??
-                                                                  0.0;
-                                                              final double
-                                                              width =
-                                                                  o["Width"]
-                                                                      ?.toDouble() ??
-                                                                  0.0;
-                                                              final double
-                                                              textScale =
-                                                                  ((height +
-                                                                              width) /
-                                                                          200)
-                                                                      .clamp(
-                                                                        0.6,
-                                                                        1.2,
-                                                                      );
-                                                              return Positioned(
-                                                                left:
-                                                                    scale *
-                                                                    o["left"],
-                                                                bottom:
-                                                                    scale *
-                                                                    o["bottom"],
-                                                                child: Container(
-                                                                  color:
-                                                                      o["billable"] ??
-                                                                          false
-                                                                      ? ColorsConst
-                                                                            .sFYellow
-                                                                      : ColorsConst
-                                                                            .black,
-                                                                  height:
-                                                                      scale *
-                                                                      height,
-                                                                  width:
-                                                                      scale *
-                                                                      width,
-                                                                  child: Stack(
-                                                                    alignment:
-                                                                        Alignment
-                                                                            .center,
-                                                                    clipBehavior:
-                                                                        Clip.none,
-                                                                    children: [
-                                                                      // Position of Object
-                                                                      if (o["top"] >
-                                                                          0.0) ...[
-                                                                        Positioned(
-                                                                          top:
-                                                                              -15.0 *
-                                                                              textScale,
-                                                                          child: Text(
-                                                                            "(T: ${o["top"]}\")",
-                                                                            style: TextStyle(
-                                                                              fontSize:
-                                                                                  10.0 *
-                                                                                  textScale,
-                                                                              color: ColorsConst.black,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                      if (o["left"] >
-                                                                          0.0) ...[
-                                                                        Positioned(
-                                                                          left:
-                                                                              -30.0 *
-                                                                              textScale,
-                                                                          child: RotatedBox(
-                                                                            quarterTurns:
-                                                                                -1,
-                                                                            child: Text(
-                                                                              "(L: ${o["left"]}\")",
-                                                                              style: TextStyle(
-                                                                                fontSize:
-                                                                                    10.0 *
-                                                                                    textScale,
-                                                                                color: ColorsConst.black,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                      if (o["right"] >
-                                                                          0.0) ...[
-                                                                        Positioned(
-                                                                          right:
-                                                                              -30.0 *
-                                                                              textScale,
-                                                                          child: RotatedBox(
-                                                                            quarterTurns:
-                                                                                -1,
-                                                                            child: Text(
-                                                                              "(R: ${o["right"]}\")",
-                                                                              style: TextStyle(
-                                                                                fontSize:
-                                                                                    10.0 *
-                                                                                    textScale,
-                                                                                color: ColorsConst.black,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                      if (o["bottom"] >
-                                                                          0.0) ...[
-                                                                        Positioned(
-                                                                          bottom:
-                                                                              -15.0 *
-                                                                              textScale,
-                                                                          child: Text(
-                                                                            "(B: ${o["bottom"]}\")",
-                                                                            style: TextStyle(
-                                                                              fontSize:
-                                                                                  10.0 *
-                                                                                  textScale,
-                                                                              color: ColorsConst.black,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                      Column(
-                                                                        mainAxisSize:
-                                                                            MainAxisSize.min,
-                                                                        children: [
-                                                                          FittedBox(
-                                                                            child: Text(
-                                                                              o["objectType"]["name"],
-                                                                              style: const TextStyle(
-                                                                                color: ColorsConst.white,
-                                                                                fontWeight: FontWeight.bold,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                          // Dimenssion of Object
-                                                                          FittedBox(
-                                                                            child: Text(
-                                                                              "H: $height\", W: $width\"",
-                                                                              style: const TextStyle(
-                                                                                color: ColorsConst.white,
-                                                                                fontWeight: FontWeight.w500,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ),
-                                                              );
-                                                            }).toList(),
-                                                          ),
+                                                  child: Row(
+                                                    children: [
+                                                      const Icon(
+                                                        Icons
+                                                            .arrow_back_rounded,
+                                                        size: 16.0,
+                                                        color: ColorsConst
+                                                            .iconGrey,
+                                                      ),
+                                                      const Spacer(),
+                                                      Text(
+                                                        "$rectHeight in",
+                                                        style: const TextStyle(
+                                                          color: ColorsConst
+                                                              .iconGrey,
+                                                          fontSize: 12,
                                                         ),
+                                                      ),
+                                                      const Spacer(),
+                                                      const Icon(
+                                                        Icons
+                                                            .arrow_forward_rounded,
+                                                        size: 16.0,
+                                                        color: ColorsConst
+                                                            .iconGrey,
                                                       ),
                                                     ],
                                                   ),
-                                                ],
+                                                ),
                                               ),
                                             ),
                                           ],
                                         ),
-                                        // Stack(
-                                        //   clipBehavior: Clip.none,
-                                        //   children: [
-                                        //     // Beneath layer without dimensions
-                                        //     RepaintBoundary(
-                                        //       key: aiAreaKey,
-                                        //       child: Container(
-                                        //         height: scaledHeight,
-                                        //         width: scaledWidth,
-                                        //         decoration: const BoxDecoration(
-                                        //           color: ColorsConst.white,
-                                        //           boxShadow: [
-                                        //             BoxShadow(
-                                        //               offset: Offset(2, 2),
-                                        //               blurRadius: 4.0,
-                                        //               spreadRadius: 0.0,
-                                        //               color: ColorsConst
-                                        //                   .disabledGrey,
-                                        //             ),
-                                        //           ],
-                                        //         ),
-                                        //         child: Stack(
-                                        //           children: state.objects
-                                        //               .map<Widget>(
-                                        //                 (o) => Positioned(
-                                        //                   left:
-                                        //                       scale * o["left"],
-                                        //                   bottom:
-                                        //                       scale *
-                                        //                       o["bottom"],
-                                        //                   child: Container(
-                                        //                     color:
-                                        //                         o["billable"] ??
-                                        //                             false
-                                        //                         ? ColorsConst
-                                        //                               .sFYellow
-                                        //                         : ColorsConst
-                                        //                               .black,
-                                        //                     height:
-                                        //                         scale *
-                                        //                         o["height"],
-                                        //                     width:
-                                        //                         scale *
-                                        //                         o["Width"],
-                                        //                   ),
-                                        //                 ),
-                                        //               )
-                                        //               .toList(),
-                                        //         ),
-                                        //       ),
-                                        //     ),
-                                        //     // Top layer with dimensions
-                                        //     RepaintBoundary(
-                                        //       child: Container(
-                                        //         height: scaledHeight,
-                                        //         width: scaledWidth,
-                                        //         decoration: const BoxDecoration(
-                                        //           color: ColorsConst.white,
-                                        //         ),
-                                        //         child: Stack(
-                                        //           children: state.objects.map<Widget>((
-                                        //             o,
-                                        //           ) {
-                                        //             final double height =
-                                        //                 o["height"]
-                                        //                     ?.toDouble() ??
-                                        //                 0.0;
-                                        //             final double width =
-                                        //                 o["Width"]
-                                        //                     ?.toDouble() ??
-                                        //                 0.0;
-                                        //             final double textScale =
-                                        //                 ((height + width) / 200)
-                                        //                     .clamp(0.6, 1.2);
-                                        //             return Positioned(
-                                        //               left: scale * o["left"],
-                                        //               bottom:
-                                        //                   scale * o["bottom"],
-                                        //               child: Container(
-                                        //                 color:
-                                        //                     o["billable"] ??
-                                        //                         false
-                                        //                     ? ColorsConst
-                                        //                           .sFYellow
-                                        //                     : ColorsConst.black,
-                                        //                 height: scale * height,
-                                        //                 width: scale * width,
-                                        //                 child: Stack(
-                                        //                   alignment:
-                                        //                       Alignment.center,
-                                        //                   clipBehavior:
-                                        //                       Clip.none,
-                                        //                   children: [
-                                        //                     // Position of Object
-                                        //                     if (o["top"] >
-                                        //                         0.0) ...[
-                                        //                       Positioned(
-                                        //                         top:
-                                        //                             -15.0 *
-                                        //                             textScale,
-                                        //                         child: Text(
-                                        //                           "(T: ${o["top"]}\")",
-                                        //                           style: TextStyle(
-                                        //                             fontSize:
-                                        //                                 10.0 *
-                                        //                                 textScale,
-                                        //                             color: ColorsConst
-                                        //                                 .black,
-                                        //                           ),
-                                        //                         ),
-                                        //                       ),
-                                        //                     ],
-                                        //                     if (o["left"] >
-                                        //                         0.0) ...[
-                                        //                       Positioned(
-                                        //                         left:
-                                        //                             -30.0 *
-                                        //                             textScale,
-                                        //                         child: RotatedBox(
-                                        //                           quarterTurns:
-                                        //                               -1,
-                                        //                           child: Text(
-                                        //                             "(L: ${o["left"]}\")",
-                                        //                             style: TextStyle(
-                                        //                               fontSize:
-                                        //                                   10.0 *
-                                        //                                   textScale,
-                                        //                               color: ColorsConst
-                                        //                                   .black,
-                                        //                             ),
-                                        //                           ),
-                                        //                         ),
-                                        //                       ),
-                                        //                     ],
-                                        //                     if (o["right"] >
-                                        //                         0.0) ...[
-                                        //                       Positioned(
-                                        //                         right:
-                                        //                             -30.0 *
-                                        //                             textScale,
-                                        //                         child: RotatedBox(
-                                        //                           quarterTurns:
-                                        //                               -1,
-                                        //                           child: Text(
-                                        //                             "(R: ${o["right"]}\")",
-                                        //                             style: TextStyle(
-                                        //                               fontSize:
-                                        //                                   10.0 *
-                                        //                                   textScale,
-                                        //                               color: ColorsConst
-                                        //                                   .black,
-                                        //                             ),
-                                        //                           ),
-                                        //                         ),
-                                        //                       ),
-                                        //                     ],
-                                        //                     if (o["bottom"] >
-                                        //                         0.0) ...[
-                                        //                       Positioned(
-                                        //                         bottom:
-                                        //                             -15.0 *
-                                        //                             textScale,
-                                        //                         child: Text(
-                                        //                           "(B: ${o["bottom"]}\")",
-                                        //                           style: TextStyle(
-                                        //                             fontSize:
-                                        //                                 10.0 *
-                                        //                                 textScale,
-                                        //                             color: ColorsConst
-                                        //                                 .black,
-                                        //                           ),
-                                        //                         ),
-                                        //                       ),
-                                        //                     ],
-                                        //                     Column(
-                                        //                       mainAxisSize:
-                                        //                           MainAxisSize
-                                        //                               .min,
-                                        //                       children: [
-                                        //                         FittedBox(
-                                        //                           child: Text(
-                                        //                             o["objectType"]["name"],
-                                        //                             style: const TextStyle(
-                                        //                               color: ColorsConst
-                                        //                                   .white,
-                                        //                               fontWeight:
-                                        //                                   FontWeight
-                                        //                                       .bold,
-                                        //                             ),
-                                        //                           ),
-                                        //                         ),
-                                        //                         // Dimenssion of Object
-                                        //                         FittedBox(
-                                        //                           child: Text(
-                                        //                             "H: $height\", W: $width\"",
-                                        //                             style: const TextStyle(
-                                        //                               color: ColorsConst
-                                        //                                   .white,
-                                        //                               fontWeight:
-                                        //                                   FontWeight
-                                        //                                       .w500,
-                                        //                             ),
-                                        //                           ),
-                                        //                         ),
-                                        //                       ],
-                                        //                     ),
-                                        //                   ],
-                                        //                 ),
-                                        //               ),
-                                        //             );
-                                        //           }).toList(),
-                                        //         ),
-                                        //       ),
-                                        //     ),
-
-                                        //     // --- Width Label ---
-                                        //     Positioned(
-                                        //       top: -20,
-                                        //       left: 0,
-                                        //       right: 0,
-                                        //       child: Container(
-                                        //         decoration: const BoxDecoration(
-                                        //           border: Border(
-                                        //             left: BorderSide(
-                                        //               color:
-                                        //                   ColorsConst.iconGrey,
-                                        //             ),
-                                        //             right: BorderSide(
-                                        //               color:
-                                        //                   ColorsConst.iconGrey,
-                                        //             ),
-                                        //           ),
-                                        //         ),
-                                        //         child: Row(
-                                        //           children: [
-                                        //             const Icon(
-                                        //               Icons.arrow_back_rounded,
-                                        //               size: 16.0,
-                                        //               color:
-                                        //                   ColorsConst.iconGrey,
-                                        //             ),
-                                        //             const Spacer(),
-                                        //             Text(
-                                        //               "$rectWidth in",
-                                        //               style: const TextStyle(
-                                        //                 color: ColorsConst
-                                        //                     .textDarkBlack,
-                                        //                 fontSize: 12,
-                                        //               ),
-                                        //             ),
-                                        //             const Spacer(),
-                                        //             const Icon(
-                                        //               Icons
-                                        //                   .arrow_forward_rounded,
-                                        //               size: 16.0,
-                                        //               color:
-                                        //                   ColorsConst.iconGrey,
-                                        //             ),
-                                        //           ],
-                                        //         ),
-                                        //       ),
-                                        //     ),
-
-                                        //     // --- Height Label ---
-                                        //     Positioned(
-                                        //       left: -20,
-                                        //       top: 0,
-                                        //       bottom: 0,
-                                        //       child: RotatedBox(
-                                        //         quarterTurns: -1,
-                                        //         child: Container(
-                                        //           decoration:
-                                        //               const BoxDecoration(
-                                        //                 border: Border(
-                                        //                   left: BorderSide(
-                                        //                     color: ColorsConst
-                                        //                         .iconGrey,
-                                        //                   ),
-                                        //                   right: BorderSide(
-                                        //                     color: ColorsConst
-                                        //                         .iconGrey,
-                                        //                   ),
-                                        //                 ),
-                                        //               ),
-                                        //           child: Row(
-                                        //             children: [
-                                        //               const Icon(
-                                        //                 Icons
-                                        //                     .arrow_back_rounded,
-                                        //                 size: 16.0,
-                                        //                 color: ColorsConst
-                                        //                     .iconGrey,
-                                        //               ),
-                                        //               const Spacer(),
-                                        //               Text(
-                                        //                 "$rectHeight in",
-                                        //                 style: const TextStyle(
-                                        //                   color: ColorsConst
-                                        //                       .textDarkBlack,
-                                        //                   fontSize: 12,
-                                        //                 ),
-                                        //               ),
-                                        //               const Spacer(),
-                                        //               const Icon(
-                                        //                 Icons
-                                        //                     .arrow_forward_rounded,
-                                        //                 size: 16.0,
-                                        //                 color: ColorsConst
-                                        //                     .iconGrey,
-                                        //               ),
-                                        //             ],
-                                        //           ),
-                                        //         ),
-                                        //       ),
-                                        //     ),
-                                        //   ],
-                                        // ),
                                       ),
                                     ),
                                   ),
