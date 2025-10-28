@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:can_image/core/error/exceptions.dart';
 import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:v_video_compressor/v_video_compressor.dart';
 
 import '../../../../config/navigation/navigator.dart';
@@ -635,6 +636,10 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     required String roomID,
     required Map<String, dynamic> schoolData,
   }) async {
+    final Position? position = await getCurrentLocation();
+    if (position == null) {
+      return;
+    }
     Map<String, dynamic> completeRoomData = {};
     bool hasError = false;
     final storeResult = repository.getLocalRoomByRoomId(roomID);
@@ -664,6 +669,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           "floor": data["floor"],
           "roomvideo": roomServerUrl,
           "mobileroomcode": data["mobileroomcode"],
+          "latitude": position.latitude,
+          "longitude": position.longitude,
           "isRework": data["isRework"] ?? false,
         };
         completeRoomData.addAll(roomData);

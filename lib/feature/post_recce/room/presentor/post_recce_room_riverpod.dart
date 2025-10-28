@@ -428,9 +428,9 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
             );
           },
           (data) async {
-            final String preVideoServerUrl =
+            final String postVideoServerUrl =
                 data["preRoomVideo"]?["serverUrl"] ?? "";
-            if (preVideoServerUrl.isEmpty) {
+            if (postVideoServerUrl.isEmpty) {
               showCustomSnackBar(
                 message:
                     "Room video is not uploaded to server. Please try again.",
@@ -440,8 +440,8 @@ class PostRecceRoomStateNotifier extends StateNotifier<PostRecceRoomState> {
             }
             final Map<String, dynamic> roomData = {
               "roomId": roomID,
-              "prevideo": preVideoServerUrl,
-              "postVideo": "",
+              "prevideo": "",
+              "postVideo": postVideoServerUrl,
               "schoolId": planID,
               "wccPhoto": wccUrl,
               "userId": userID,
