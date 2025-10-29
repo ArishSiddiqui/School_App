@@ -204,7 +204,10 @@ class ExecutionProjectStateNotifier
       await _storeWall(wall);
     }
     room.remove("wallDetails");
-    room.addAll({"wallIDs": wallIDs});
+    room.addAll({
+      "wallIDs": wallIDs,
+      "createdAt": DateTime.now().toIso8601String(),
+    });
     final storeResult = await repository.createRoomLocally(
       id: room["roomId"].toString(),
       room: room,

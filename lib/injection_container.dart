@@ -109,7 +109,11 @@ Future<void> init() async {
   sl.registerFactory(() => SetPasswordStateNotifier(repository: sl()));
   sl.registerFactory(() => VerfiyOtpStateNotifier(repository: sl()));
   sl.registerFactory(
-    () => ProjectStateNotifier(repository: sl(), roomRepository: sl()),
+    () => ProjectStateNotifier(
+      repository: sl(),
+      roomRepository: sl(),
+      picker: sl(),
+    ),
   );
   sl.registerFactory(
     () => RoomStateNotifier(

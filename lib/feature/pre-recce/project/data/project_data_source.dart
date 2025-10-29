@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../../../config/dio/dio_config.dart';
 import '../../../../core/error/exceptions.dart';
 import 'package:dio/dio.dart';
@@ -8,6 +10,13 @@ abstract class ProjectDataSource {
   Future<Map<String, dynamic>> uploadConsentForm({
     required String signaturePath,
     required Map<String, dynamic> formData,
+  });
+  Future<Map<String, dynamic>> uploadVRIData({
+    required Map<String, dynamic> vriData,
+  });
+  Future<Map<String, dynamic>> uploadImage({
+    required String path,
+    required Map<String, dynamic> postData,
   });
 }
 
@@ -81,6 +90,59 @@ class ProjectDataSourceImpl implements ProjectDataSource {
       }
     } else {
       throw const ServerException('Failed to upload consent form');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadImage({
+    required String path,
+    required Map<String, dynamic> postData,
+  }) async {
+    Map<String, dynamic> formData = {
+      'File': [
+        await MultipartFile.fromFile(path, filename: path.split("/").last),
+      ],
+    };
+    formData.addAll(postData);
+    var data = FormData.fromMap(formData);
+    final response = await dioClient.dio.request(
+      'Upload/UploadImages',
+      options: Options(method: 'POST'),
+      data: data,
+    );
+    if (response.statusCode == 200) {
+      if (response.data["status"] == 200) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(
+          response.data["message"] ?? "Failed to upload image",
+        );
+      }
+    } else {
+      throw const ServerException('Failed to Upload Image');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadVRIData({
+    required Map<String, dynamic> vriData,
+  }) async {
+    var data = json.encode(vriData);
+    final response = await dioClient.dio.request(
+      'MobileApp/UpdateSchoolVriData',
+      options: Options(method: 'POST'),
+      data: data,
+    );
+    if (response.statusCode == 200) {
+      if (response.data["status"] == 200) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(
+          response.data["message"] ?? "Failed to upload image",
+        );
+      }
+    } else {
+      throw const ServerException('Failed to Upload Image');
     }
   }
 }

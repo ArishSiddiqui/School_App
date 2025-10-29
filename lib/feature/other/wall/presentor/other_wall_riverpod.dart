@@ -43,6 +43,7 @@ class OtherWallStateNotifier extends StateNotifier<OtherWallState> {
     required Map<String, dynamic> wall,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
+    wall["startedAt"] = wall["startedAt"] ?? DateTime.now().toIso8601String();
     final localResult = await repository.updateWallLocally(id: id, wall: wall);
     await localResult.fold(
       (failure) {
@@ -136,6 +137,7 @@ class OtherWallStateNotifier extends StateNotifier<OtherWallState> {
         final Map<String, dynamic> wallData = {
           "wallPhoto": images,
           "isCompleted": isCompleted,
+          "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
         };
         await _updateWallData(id: wallID, wall: wallData);
       }
@@ -188,6 +190,7 @@ class OtherWallStateNotifier extends StateNotifier<OtherWallState> {
       final Map<String, dynamic> wallData = {
         "wallPhoto": images,
         "isCompleted": isCompleted,
+        "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
       };
       _updateWallData(id: id, wall: wallData);
     } catch (e) {

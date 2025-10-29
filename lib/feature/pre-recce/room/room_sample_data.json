@@ -28,5 +28,6 @@
     "serverUrl": "",
     "wallIDs": [],
     "totalWallArea": 200.0,
+    "createdAt": "",
     "isRework": false
 }

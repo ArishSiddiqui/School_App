@@ -161,15 +161,15 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
                               ),
                               itemCount: state.searchedPlans.length,
                               itemBuilder: (context, index) => PlanTile(
-                                // key: ValueKey(
-                                //   state.searchedPlans[index]["schoolId"],
-                                // ),
                                 plan: state.searchedPlans[index],
                                 onButtonTap: () => notifier.goToConsentFormPage(
                                   state.searchedPlans[index],
                                 ),
                                 onTileTap: () => notifier.goToRoomPage(
                                   school: state.searchedPlans[index],
+                                ),
+                                onVRIUpload: () => notifier.uploadVRIData(
+                                  schoolData: state.searchedPlans[index],
                                 ),
                               ),
                               separatorBuilder: (_, __) =>

@@ -45,6 +45,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
   Future<void> _updateWallData({
     required String id,
     required Map<String, dynamic> wall,
+    bool showSnackBar = true,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
     final localResult = await repository.updateWallLocally(id: id, wall: wall);
@@ -56,9 +57,11 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
       (apiData) async {
         getWallData(wallID: id);
         state = state.copywith(status: ApiStatus.success);
-        showCustomSnackBar(
-          message: 'Wall details have been successfully updated.',
-        );
+        if (showSnackBar) {
+          showCustomSnackBar(
+            message: 'Wall details have been successfully updated.',
+          );
+        }
       },
     );
   }
@@ -143,6 +146,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         final Map<String, dynamic> wallData = {
           "wallPhoto": images,
           "isCompleted": isCompleted,
+          "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
         };
         await _updateWallData(id: wallID, wall: wallData);
       }
@@ -198,6 +202,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
             "serverUrl": "",
           },
           "isCompleted": isCompleted,
+          "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
         };
         await _updateWallData(id: id, wall: videoData);
       }
@@ -251,6 +256,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
       final Map<String, dynamic> wallData = {
         "wallPhoto": images,
         "isCompleted": isCompleted,
+        "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
       };
       _updateWallData(id: id, wall: wallData);
     } catch (e) {
@@ -302,7 +308,7 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
     }
     final code = await Head.to(AppPages.qrScanner);
     if (code.toString() == panelData["panelCode"]) {
-      Head.to(
+      await Head.to(
         AppPages.executionPanel,
         arguments: ExecutionPanelPageData(
           wallData: wallData,
@@ -311,6 +317,12 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
           folderAppendedPath: folderAppendedPath,
         ),
       );
+      if (wallData["startedAt"] == null) {
+        wallData["startedAt"] =
+            wallData["startedAt"] ?? DateTime.now().toIso8601String();
+        final String wallID = wallData["wallId"].toString();
+        await _updateWallData(id: wallID, wall: wallData, showSnackBar: false);
+      }
     } else if (code != null) {
       showCustomSnackBar(
         message: "Barcode mismatch — the scanned code doesn't match.",
