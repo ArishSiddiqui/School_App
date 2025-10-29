@@ -29,7 +29,7 @@ class OtherWallStateNotifier extends StateNotifier<OtherWallState> {
             ((data["wallPhoto"] ?? []) as List)
                 .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
                 .toList();
-        _getPanelsByIds(List<String>.from(data["panelIDs"]));
+        // _getPanelsByIds(List<String>.from(data["panelIDs"]));
         state = state.copywith(
           status: ApiStatus.success,
           wallImages: wallImages,
@@ -59,54 +59,54 @@ class OtherWallStateNotifier extends StateNotifier<OtherWallState> {
     );
   }
 
-  Future<void> updatePanel({required String id, required String wallID}) async {
-    state = state.copywith(status: ApiStatus.loading);
-    if (state.panelImages.length < 2) {
-      showCustomSnackBar(
-        message: "Please upload at least 2 panel images to continue.",
-      );
-      state = state.copywith(status: ApiStatus.initial);
-      return;
-    }
-    final Map<String, dynamic> panelAdditionalData = {
-      "remark": state.selectedConditions,
-      "panelImagesToUpload": state.panelImages,
-      "isCompleted": true,
-    };
-    final storeResult = await repository.updatePanelLocally(
-      id: id,
-      panel: panelAdditionalData,
-    );
-    storeResult.fold(
-      (failure) {
-        showCustomSnackBar(
-          message: failure.message ?? 'Failed to update panel with ID : $id',
-        );
-        state = state.copywith(status: ApiStatus.error);
-      },
-      (_) {
-        showCustomSnackBar(
-          message: "Panel details have been updated successfully.",
-        );
-        state = state.copywith(status: ApiStatus.success);
-        getWallData(wallID: wallID);
-      },
-    );
-  }
+  // Future<void> updatePanel({required String id, required String wallID}) async {
+  //   state = state.copywith(status: ApiStatus.loading);
+  //   if (state.panelImages.length < 2) {
+  //     showCustomSnackBar(
+  //       message: "Please upload at least 2 panel images to continue.",
+  //     );
+  //     state = state.copywith(status: ApiStatus.initial);
+  //     return;
+  //   }
+  //   final Map<String, dynamic> panelAdditionalData = {
+  //     "remark": state.selectedConditions,
+  //     "panelImagesToUpload": state.panelImages,
+  //     "isCompleted": true,
+  //   };
+  //   final storeResult = await repository.updatePanelLocally(
+  //     id: id,
+  //     panel: panelAdditionalData,
+  //   );
+  //   storeResult.fold(
+  //     (failure) {
+  //       showCustomSnackBar(
+  //         message: failure.message ?? 'Failed to update panel with ID : $id',
+  //       );
+  //       state = state.copywith(status: ApiStatus.error);
+  //     },
+  //     (_) {
+  //       showCustomSnackBar(
+  //         message: "Panel details have been updated successfully.",
+  //       );
+  //       state = state.copywith(status: ApiStatus.success);
+  //       getWallData(wallID: wallID);
+  //     },
+  //   );
+  // }
 
-  void _getPanelsByIds(List<String> ids) {
-    final storeResult = repository.getLocalPanelsByPanelIds(ids);
-    storeResult.fold(
-      (failure) {
-        showCustomSnackBar(
-          message: failure.message ?? 'Failed to get objects data',
-        );
-      },
-      (data) {
-        state = state.copywith(panels: data);
-      },
-    );
-  }
+  // void _getPanelsByIds(List<String> ids) {
+  //   final storeResult = repository.getLocalPanelsByPanelIds(ids);
+  //   storeResult.fold(
+  //     (failure) {
+  //       showCustomSnackBar(
+  //         message: failure.message ?? 'Failed to get objects data',
+  //       );
+  //     },
+  //     (data) {
+  //       state = state.copywith(panels: data);
+  //     },
+  //   );
+  // }
 
   Future<void> pickWallImage({
     required String wallID,

@@ -38,30 +38,30 @@ class OtherWallRepositoryImpl implements OtherWallRepository {
     }
   }
 
-  @override
-  Either<Failure, List<Map<String, dynamic>>> getLocalPanelsByPanelIds(
-    List<String> ids,
-  ) {
-    try {
-      final response = localDataSource.getPanelByPanelIds(ids);
-      return Right(response);
-    } catch (e) {
-      return Left(LocalDBFailure(e.toString()));
-    }
-  }
+  // @override
+  // Either<Failure, List<Map<String, dynamic>>> getLocalPanelsByPanelIds(
+  //   List<String> ids,
+  // ) {
+  //   try {
+  //     final response = localDataSource.getPanelByPanelIds(ids);
+  //     return Right(response);
+  //   } catch (e) {
+  //     return Left(LocalDBFailure(e.toString()));
+  //   }
+  // }
 
-  @override
-  Future<Either<Failure, void>> updatePanelLocally({
-    required String id,
-    required Map<String, dynamic> panel,
-  }) async {
-    try {
-      await localDataSource.updatePanel(id: id, panel: panel);
-      return const Right(null);
-    } catch (e) {
-      return Left(LocalDBFailure(e.toString()));
-    }
-  }
+  // @override
+  // Future<Either<Failure, void>> updatePanelLocally({
+  //   required String id,
+  //   required Map<String, dynamic> panel,
+  // }) async {
+  //   try {
+  //     await localDataSource.updatePanel(id: id, panel: panel);
+  //     return const Right(null);
+  //   } catch (e) {
+  //     return Left(LocalDBFailure(e.toString()));
+  //   }
+  // }
 
   // @override
   // Either<Failure, Map<String, dynamic>> getLocalPanelById(String id) {

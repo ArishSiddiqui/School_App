@@ -9,10 +9,12 @@ class RoomTile extends StatelessWidget {
   final Map<String, dynamic> room;
   final void Function()? onTileTap;
   final void Function()? onUploadTap;
+  final void Function()? onShareTap;
   const RoomTile({
     required this.room,
     this.onTileTap,
     this.onUploadTap,
+    this.onShareTap,
     super.key,
   });
 
@@ -20,6 +22,7 @@ class RoomTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final String name = "${room["roomType"]} - ${room["roomName"]}";
     final bool isSynced = room["isSynced"] ?? false;
+    final Size size = const Size(40.0, 40.0);
     return InkWell(
       onTap: onTileTap,
       child: Container(
@@ -67,6 +70,15 @@ class RoomTile extends StatelessWidget {
                     : Icons.file_upload_outlined,
                 color: ColorsConst.violet,
               ),
+            ),
+            IconButton(
+              style: IconButton.styleFrom(
+                backgroundColor: ColorsConst.lightPurple,
+                minimumSize: size,
+              ),
+              tooltip: "Share",
+              onPressed: onShareTap,
+              icon: const Icon(Icons.share, color: ColorsConst.violet),
             ),
           ],
         ),

@@ -150,7 +150,7 @@ class OtherRoomRepositoryImpl implements OtherRoomRepository {
 
   @override
   Future<Either<Failure, Map<String, dynamic>>> uploadRoomData({
-    required Map<String, dynamic> roomData,
+    required List<Map<String, dynamic>> roomData,
   }) async {
     try {
       final response = await dataSource.uploadRoomData(roomData: roomData);

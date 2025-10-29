@@ -220,6 +220,8 @@ class RaiseIssueFormPageState extends ConsumerState<RaiseIssueFormPage> {
                                     value:
                                         state.wall?[state.feature == "Pre Recce"
                                             ? "wallDirection"
+                                            : state.feature == "Other"
+                                            ? "wallName"
                                             : "direction"],
                                     items: state.filteredWalls
                                         .map(
@@ -227,10 +229,14 @@ class RaiseIssueFormPageState extends ConsumerState<RaiseIssueFormPage> {
                                             value:
                                                 d[state.feature == "Pre Recce"
                                                     ? "wallDirection"
+                                                    : state.feature == "Other"
+                                                    ? "wallName"
                                                     : "direction"],
                                             child: Text(
                                               d[state.feature == "Pre Recce"
                                                       ? "wallDirection"
+                                                      : state.feature == "Other"
+                                                      ? "wallName"
                                                       : "direction"] ??
                                                   "",
                                             ),

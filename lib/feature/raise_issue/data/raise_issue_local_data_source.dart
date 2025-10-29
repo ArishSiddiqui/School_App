@@ -20,6 +20,12 @@ abstract class RaiseIssueLocalDataSource {
   List<Map<String, dynamic>> getAllPostRecceRooms();
   List<Map<String, dynamic>> getAllPostRecceWalls();
   List<Map<String, dynamic>> getAllPostReccePanels();
+
+  // Pre-Recce
+  List<Map<String, dynamic>> getAllOtherProjects();
+  List<Map<String, dynamic>> getAllOtherPlans();
+  List<Map<String, dynamic>> getAllOtherRooms();
+  List<Map<String, dynamic>> getAllOtherWalls();
 }
 
 class RaiseIssueLocalDataSourceImpl implements RaiseIssueLocalDataSource {
@@ -37,6 +43,10 @@ class RaiseIssueLocalDataSourceImpl implements RaiseIssueLocalDataSource {
   final AppLocalPrefs postRecceroomDBPref;
   final AppLocalPrefs postReccewallDBPref;
   final AppLocalPrefs postReccepanelDBPref;
+  final AppLocalPrefs otherprojectDBPref;
+  final AppLocalPrefs otherplanDBPref;
+  final AppLocalPrefs otherroomDBPref;
+  final AppLocalPrefs otherwallDBPref;
 
   RaiseIssueLocalDataSourceImpl({
     required this.preRecceprojectDBPref,
@@ -53,6 +63,10 @@ class RaiseIssueLocalDataSourceImpl implements RaiseIssueLocalDataSource {
     required this.postRecceroomDBPref,
     required this.postReccewallDBPref,
     required this.postReccepanelDBPref,
+    required this.otherprojectDBPref,
+    required this.otherplanDBPref,
+    required this.otherroomDBPref,
+    required this.otherwallDBPref,
   });
 
   // Pre-Recce
@@ -126,6 +140,27 @@ class RaiseIssueLocalDataSourceImpl implements RaiseIssueLocalDataSource {
   @override
   List<Map<String, dynamic>> getAllPostReccePanels() {
     return _getAllFromPref(postReccepanelDBPref);
+  }
+
+  // Other
+  @override
+  List<Map<String, dynamic>> getAllOtherProjects() {
+    return _getAllFromPref(otherprojectDBPref);
+  }
+
+  @override
+  List<Map<String, dynamic>> getAllOtherPlans() {
+    return _getAllFromPref(otherplanDBPref);
+  }
+
+  @override
+  List<Map<String, dynamic>> getAllOtherRooms() {
+    return _getAllFromPref(otherroomDBPref);
+  }
+
+  @override
+  List<Map<String, dynamic>> getAllOtherWalls() {
+    return _getAllFromPref(otherwallDBPref);
   }
 
   // Helper method to reduce code repetition

@@ -1,28 +1,29 @@
 import 'dart:io';
 
 import 'package:can_image/core/const/app_const.dart';
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../../config/navigation/navigator.dart';
 import '../../../../../core/const/asset_const.dart';
 import '../../../../../core/const/color_const.dart';
-import '../../../../../core/custom/custom.dart';
 import '../../../../../core/utils/custom_utils.dart';
 
 class PlanTile extends StatelessWidget {
   final Map<String, dynamic> plan;
   final void Function()? onTileTap;
-  final void Function()? onImagePick;
-  PlanTile({required this.plan, this.onTileTap, this.onImagePick, super.key});
+  // final void Function()? onImagePick;
+  PlanTile({
+    required this.plan,
+    this.onTileTap,
+    // this.onImagePick,
+    super.key,
+  });
 
   final ValueNotifier<bool> expandNotifier = ValueNotifier<bool>(false);
 
   @override
   Widget build(BuildContext context) {
-    final String wccImgPath = plan["wccPhoto"]?["imagePath"] ?? "";
     final double latitude = 19.444167;
     final double longitude = 72.899167;
     return GestureDetector(
@@ -51,7 +52,8 @@ class PlanTile extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${plan["projectName"]}',
+                        "${plan["schoolName"]}",
+                        // '${plan["projectName"]}',
                         style: const TextStyle(
                           fontSize: 16.0,
                           color: ColorsConst.iconBlack,
@@ -59,7 +61,7 @@ class PlanTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SvgPicture.asset(AssetIcons.project, height: 22.0),
+                    SvgPicture.asset(AssetIcons.school, width: 22.0),
                   ],
                 ),
                 const SizedBox(height: 16.0),
@@ -79,30 +81,30 @@ class PlanTile extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 12.0),
-                const Text(
-                  'School',
-                  style: TextStyle(
-                    color: ColorsConst.iconBlack,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4.0),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        "${plan["schoolName"]}",
-                        style: const TextStyle(
-                          fontSize: 20.0,
-                          color: ColorsConst.violet,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    SvgPicture.asset(AssetIcons.school, width: 22.0),
-                  ],
-                ),
+                // const SizedBox(height: 12.0),
+                // const Text(
+                //   'School',
+                //   style: TextStyle(
+                //     color: ColorsConst.iconBlack,
+                //     fontWeight: FontWeight.bold,
+                //   ),
+                // ),
+                // const SizedBox(height: 4.0),
+                // Row(
+                //   children: [
+                //     Expanded(
+                //       child: Text(
+                //         "${plan["schoolName"]}",
+                //         style: const TextStyle(
+                //           fontSize: 20.0,
+                //           color: ColorsConst.violet,
+                //           fontWeight: FontWeight.bold,
+                //         ),
+                //       ),
+                //     ),
+                //     SvgPicture.asset(AssetIcons.school, width: 22.0),
+                //   ],
+                // ),
                 const SizedBox(height: 16.0),
                 Row(
                   spacing: 8.0,
@@ -112,91 +114,12 @@ class PlanTile extends StatelessWidget {
                       value: '${plan["plannedSqft"]}',
                     ),
                     _SqFtCard(
-                      title: "Completed Sq. Ft:",
-                      value: '${plan["executionSqft"]}',
+                      title: "Allocated Sq. Ft:",
+                      value: '${plan["allocatedSqFt"]}',
                     ),
                   ],
                 ),
                 if (isExpanded) ...[
-                  const SizedBox(height: 16.0),
-                  QuestionText(
-                    text: "WCC Photo",
-                    sndWidget: SvgPicture.asset(AssetIcons.images),
-                  ),
-                  const SizedBox(height: 8.0),
-                  GestureDetector(
-                    onTap: wccImgPath.isEmpty
-                        ? onImagePick
-                        : () => Head.to(
-                            AppPages.imageViewer,
-                            arguments: VideoImageViewerData(path: wccImgPath),
-                          ),
-                    child: AspectRatio(
-                      aspectRatio: 16 / 9,
-                      child: DottedBorder(
-                        radius: const Radius.circular(8.0),
-                        borderType: BorderType.RRect,
-                        strokeWidth: 0.5,
-                        color: ColorsConst.purple,
-                        dashPattern: const [8, 2],
-                        child: Container(
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8.0),
-                            image: wccImgPath.isEmpty
-                                ? null
-                                : DecorationImage(
-                                    image: FileImage(File(wccImgPath)),
-                                    fit: BoxFit.cover,
-                                  ),
-                            color: wccImgPath.isEmpty
-                                ? ColorsConst.lightPurple
-                                : null,
-                          ),
-                          child: wccImgPath.isEmpty
-                              ? Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.add,
-                                      color: ColorsConst.violet.withValues(
-                                        alpha: 0.5,
-                                      ),
-                                    ),
-                                    Text(
-                                      "Add Photo",
-                                      style: TextStyle(
-                                        color: ColorsConst.violet.withValues(
-                                          alpha: 0.5,
-                                        ),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Stack(
-                                  children: [
-                                    Positioned(
-                                      right: 0.0,
-                                      child: IconButton(
-                                        style: IconButton.styleFrom(
-                                          backgroundColor: ColorsConst.black
-                                              .withValues(alpha: 0.4),
-                                        ),
-                                        onPressed: onImagePick,
-                                        icon: const Icon(
-                                          Icons.cached_rounded,
-                                          color: ColorsConst.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                        ),
-                      ),
-                    ),
-                  ),
                   const SizedBox(height: 16.0),
                   Row(
                     spacing: 12.0,

@@ -38,7 +38,7 @@ class AppPages {
   static const String otherRoom = '/otherRoom';
   static const String otherRoomDetail = '/otherRoomDetail';
   static const String otherWall = '/otherWall';
-  static const String otherPanel = '/otherPanel';
+  // static const String otherPanel = '/otherPanel';
   //* Extra
   static const String raiseTicket = '/raiseTicket';
 }

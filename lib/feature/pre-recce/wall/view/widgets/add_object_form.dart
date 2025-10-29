@@ -573,6 +573,15 @@ class _AddObjectFormState extends State<AddObjectForm> {
                             );
                           },
                         ),
+                        const SizedBox(height: 12.0),
+                        const Text(
+                          'Obstacle image is required.',
+                          style: TextStyle(
+                            color: ColorsConst.warningRed,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ],
                     ),
                   ),

@@ -11,7 +11,7 @@ import '../../../../core/const/asset_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../presentor/other_wall_riverpod.dart';
-import 'widgets/widgets.dart';
+// import 'widgets/widgets.dart';
 
 class OtherWallPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> roomData;
@@ -64,7 +64,7 @@ class OtherWallPageState extends ConsumerState<OtherWallPage> {
     return Scaffold(
       appBar: CustomAppBar(
         showBackButton: true,
-        title: "${widget.wallData["direction"]} Wall",
+        title: "${widget.wallData["wallName"]} Wall",
       ),
       body: SafeArea(
         child: Container(
@@ -95,7 +95,7 @@ class OtherWallPageState extends ConsumerState<OtherWallPage> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  "${widget.wallData["direction"]}",
+                                  "${widget.wallData["wallName"]}",
                                   style: const TextStyle(
                                     fontSize: 20.0,
                                     color: ColorsConst.textDarkBlack,
@@ -111,7 +111,7 @@ class OtherWallPageState extends ConsumerState<OtherWallPage> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  "${widget.roomData["roomType"]} - ${widget.roomData["roomName"]}",
+                                  "${widget.roomData["roomName"]}",
                                   style: const TextStyle(
                                     fontSize: 16.0,
                                     color: ColorsConst.textBlack,
@@ -150,7 +150,7 @@ class OtherWallPageState extends ConsumerState<OtherWallPage> {
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: !isSynced
+                      itemCount: state.wallImages.length < 6 && !isSynced
                           ? state.wallImages.length + 1
                           : state.wallImages.length,
                       gridDelegate:
@@ -253,24 +253,24 @@ class OtherWallPageState extends ConsumerState<OtherWallPage> {
                             ),
                     ),
                     const SizedBox(height: 16.0),
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: state.panels.length,
-                      itemBuilder: (context, index) {
-                        return PanelTile(
-                          panel: state.panels[index],
-                          // isSynced: isSynced,
-                          onTileTap: () => notifier.goToPanelPage(
-                            panelData: state.panels[index],
-                            wallData: widget.wallData,
-                            isSynced: isSynced,
-                            folderAppendedPath: folderAppendedPath,
-                          ),
-                        );
-                      },
-                      separatorBuilder: (_, __) => const SizedBox(height: 8.0),
-                    ),
+                    // ListView.separated(
+                    //   shrinkWrap: true,
+                    //   physics: const NeverScrollableScrollPhysics(),
+                    //   itemCount: state.panels.length,
+                    //   itemBuilder: (context, index) {
+                    //     return PanelTile(
+                    //       panel: state.panels[index],
+                    //       // isSynced: isSynced,
+                    //       onTileTap: () => notifier.goToPanelPage(
+                    //         panelData: state.panels[index],
+                    //         wallData: widget.wallData,
+                    //         isSynced: isSynced,
+                    //         folderAppendedPath: folderAppendedPath,
+                    //       ),
+                    //     );
+                    //   },
+                    //   separatorBuilder: (_, __) => const SizedBox(height: 8.0),
+                    // ),
                   ],
                 ),
         ),

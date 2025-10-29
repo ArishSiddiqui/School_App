@@ -152,6 +152,12 @@ class _RoomPageState extends ConsumerState<RoomPage> {
                                           room: state.rooms[index],
                                           schoolData: widget.school,
                                         ),
+                                    onShareTap: () =>
+                                        notifier.shareCompleteData(
+                                          room: state.rooms[index],
+                                          schoolData: widget.school,
+                                          appendedPath: folderAppendedPath,
+                                        ),
                                   );
                                 },
                                 separatorBuilder: (_, __) => const Divider(

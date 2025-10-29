@@ -8,11 +8,11 @@ abstract class OtherWallRepository {
     required String id,
     required Map<String, dynamic> wall,
   });
-  Either<Failure, List<Map<String, dynamic>>> getLocalPanelsByPanelIds(
-    List<String> ids,
-  );
-  Future<Either<Failure, void>> updatePanelLocally({
-    required String id,
-    required Map<String, dynamic> panel,
-  });
+  // Either<Failure, List<Map<String, dynamic>>> getLocalPanelsByPanelIds(
+  //   List<String> ids,
+  // );
+  // Future<Either<Failure, void>> updatePanelLocally({
+  //   required String id,
+  //   required Map<String, dynamic> panel,
+  // });
 }

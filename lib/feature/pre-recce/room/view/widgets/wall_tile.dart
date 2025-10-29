@@ -11,12 +11,14 @@ import '../../presentor/room_riverpod.dart';
 class WallTile extends StatefulWidget {
   final Map<String, dynamic> wall;
   final bool isSynced;
+  final bool isRework;
   final void Function()? onTileTap;
   final void Function()? onDeleteTap;
   final void Function()? onEditDone;
   const WallTile({
     required this.wall,
     required this.isSynced,
+    required this.isRework,
     this.onTileTap,
     this.onDeleteTap,
     this.onEditDone,
@@ -103,7 +105,7 @@ class _WallTileState extends State<WallTile> {
                         )
                       : Text(nameController.text, style: nameStyle),
                 ),
-                if (widget.isSynced) ...[
+                if (widget.isSynced || widget.isRework) ...[
                   IconButton(
                     style: IconButton.styleFrom(
                       backgroundColor: ColorsConst.lightPurple,

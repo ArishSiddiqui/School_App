@@ -81,35 +81,6 @@ class _OtherRoomDetailPageState extends ConsumerState<OtherRoomDetailPage> {
                           children: [
                             Expanded(
                               child: Text(
-                                widget.roomData["roomType"],
-                                style: const TextStyle(
-                                  fontSize: 16.0,
-                                  color: ColorsConst.textBlack,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                            SvgPicture.asset(AssetIcons.schoolBuilding),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16.0),
-                      Container(
-                        padding: const EdgeInsets.all(16.0),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16.0),
-                          border: const Border(
-                            bottom: BorderSide(
-                              color: ColorsConst.purple,
-                              width: 2.0,
-                            ),
-                          ),
-                          color: ColorsConst.lightPurple,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
                                 widget.roomData["roomName"],
                                 style: const TextStyle(
                                   fontSize: 16.0,

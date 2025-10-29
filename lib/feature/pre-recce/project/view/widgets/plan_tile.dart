@@ -17,7 +17,6 @@ class PlanTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    CustomLogger.pP(plan);
     // final double latitude = 19.444167;
     // final double longitude = 72.899167;
     return GestureDetector(

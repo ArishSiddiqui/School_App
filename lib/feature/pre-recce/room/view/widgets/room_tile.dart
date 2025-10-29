@@ -5,6 +5,7 @@ import '../../../../../core/const/color_const.dart';
 class RoomTile extends StatelessWidget {
   final Map<String, dynamic> room;
   final void Function()? onUploadTap;
+  final void Function()? onShareTap;
   final void Function()? onDeleteTap;
   final void Function()? onEditTap;
   final void Function()? onTileTap;
@@ -12,6 +13,7 @@ class RoomTile extends StatelessWidget {
     required this.room,
     this.onEditTap,
     this.onUploadTap,
+    this.onShareTap,
     this.onDeleteTap,
     this.onTileTap,
     super.key,
@@ -21,6 +23,9 @@ class RoomTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final String name = "${room["roomtype"]["name"]} - ${room["roomname"]}";
     final bool isSynced = room["isSynced"];
+    final bool isRework = room["isRework"] ?? false;
+    final Size size = const Size(45.0, 45.0);
+    final double alpha = 0.125;
     return InkWell(
       onTap: onTileTap,
       child: Container(
@@ -29,6 +34,9 @@ class RoomTile extends StatelessWidget {
         child: Row(
           spacing: 8.0,
           children: [
+            if (isRework) ...[
+              const Icon(Icons.repeat_rounded, color: ColorsConst.violet),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,8 +56,8 @@ class RoomTile extends StatelessWidget {
             if (isSynced) ...[
               IconButton(
                 style: IconButton.styleFrom(
-                  backgroundColor: ColorsConst.violet.withValues(alpha: 0.125),
-                  minimumSize: const Size(50.0, 50.0),
+                  backgroundColor: ColorsConst.violet.withValues(alpha: alpha),
+                  minimumSize: size,
                 ),
                 onPressed: onTileTap,
                 icon: const Icon(
@@ -58,38 +66,42 @@ class RoomTile extends StatelessWidget {
                 ),
               ),
             ] else ...[
-              IconButton(
-                style: IconButton.styleFrom(
-                  backgroundColor: ColorsConst.violet.withValues(alpha: 0.125),
-                  minimumSize: const Size(50.0, 50.0),
-                ),
-                onPressed: onEditTap,
-                tooltip: "Edit",
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  color: ColorsConst.violet,
-                ),
-              ),
-              IconButton(
-                style: IconButton.styleFrom(
-                  backgroundColor: ColorsConst.warningRed.withValues(
-                    alpha: 0.125,
+              if (!isRework) ...[
+                IconButton(
+                  style: IconButton.styleFrom(
+                    backgroundColor: ColorsConst.violet.withValues(
+                      alpha: alpha,
+                    ),
+                    minimumSize: size,
                   ),
-                  minimumSize: const Size(50.0, 50.0),
+                  onPressed: onEditTap,
+                  tooltip: "Edit",
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: ColorsConst.violet,
+                  ),
                 ),
-                onPressed: onDeleteTap,
-                tooltip: "Delete",
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
-                  color: ColorsConst.warningRed,
+                IconButton(
+                  style: IconButton.styleFrom(
+                    backgroundColor: ColorsConst.warningRed.withValues(
+                      alpha: alpha,
+                    ),
+                    minimumSize: size,
+                  ),
+                  onPressed: onDeleteTap,
+                  tooltip: "Delete",
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: ColorsConst.warningRed,
+                  ),
                 ),
-              ),
+              ],
               IconButton(
                 style: IconButton.styleFrom(
                   backgroundColor: ColorsConst.coolGreen.withValues(
-                    alpha: 0.125,
+                    alpha: alpha,
                   ),
-                  minimumSize: const Size(50.0, 50.0),
+                  minimumSize: size,
                 ),
                 onPressed: onUploadTap,
                 tooltip: "Upload",
@@ -99,6 +111,15 @@ class RoomTile extends StatelessWidget {
                 ),
               ),
             ],
+            IconButton(
+              style: IconButton.styleFrom(
+                backgroundColor: ColorsConst.purple.withValues(alpha: alpha),
+                minimumSize: size,
+              ),
+              onPressed: onShareTap,
+              tooltip: "Share",
+              icon: const Icon(Icons.share, color: ColorsConst.purple),
+            ),
           ],
         ),
       ),

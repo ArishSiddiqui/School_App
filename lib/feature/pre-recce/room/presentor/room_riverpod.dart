@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:can_image/core/error/exceptions.dart';
 import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:v_video_compressor/v_video_compressor.dart';
 
 import '../../../../config/navigation/navigator.dart';
@@ -250,6 +252,11 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           "serverUrl": "",
           "isAIImage": true,
         },
+        "wallDimesionPhoto": {
+          "imagePath": "",
+          "uploadedAt": "",
+          "serverUrl": "",
+        },
         "wallPhoto": [],
         "wallHeight": null,
         "wallWidth": null,
@@ -469,6 +476,33 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
             'Measurement image not found for ${wall["wallDirection"]} wall',
       );
     }
+    // Uploading Measurement File with dimension and Updating server url
+    final String measurementWDFilePath =
+        wall["wallDimesionPhoto"]?["imagePath"] ?? '';
+    final String measurementWDServerUrl =
+        wall["wallDimesionPhoto"]?["serverUrl"] ?? '';
+    if (measurementWDServerUrl.isEmpty && measurementWDFilePath.isNotEmpty) {
+      final measurementResult = await repository.uploadImage(
+        path: measurementWDFilePath,
+        postData: wallPostData,
+      );
+      await measurementResult.fold(
+        (measurementWDFailure) {
+          showCustomSnackBar(
+            message:
+                measurementWDFailure.message ??
+                'Failed to upload measurement image',
+          );
+        },
+        (measurementWDData) async {
+          final String uploadedAt = DateTime.now().toIso8601String();
+          wall["wallDimesionPhoto"]["uploadedAt"] = uploadedAt;
+          wall["wallDimesionPhoto"]["serverUrl"] =
+              (measurementWDData["data"] as List).first;
+          await repository.storeWallLocally(id: wallID, wall: wall);
+        },
+      );
+    }
     // Uploading Wall Images and Updating server url
     List<Map<String, dynamic>> wallImages = (wall["wallPhoto"] as List)
         .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
@@ -602,6 +636,10 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     required String roomID,
     required Map<String, dynamic> schoolData,
   }) async {
+    final Position? position = await getCurrentLocation();
+    if (position == null) {
+      return;
+    }
     Map<String, dynamic> completeRoomData = {};
     bool hasError = false;
     final storeResult = repository.getLocalRoomByRoomId(roomID);
@@ -631,6 +669,9 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           "floor": data["floor"],
           "roomvideo": roomServerUrl,
           "mobileroomcode": data["mobileroomcode"],
+          "latitude": position.latitude,
+          "longitude": position.longitude,
+          "isRework": data["isRework"] ?? false,
         };
         completeRoomData.addAll(roomData);
         final storeWallsResult = repository.getLocalWallsByWallIds(
@@ -664,6 +705,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                 "wallDXFFile": wall["wallDXFFile"]["serverUrl"],
                 "wallMeasurementphoto":
                     wall["wallMeasurementphoto"]["serverUrl"],
+                "wallDimensionImage": wall["wallDimesionPhoto"]["serverUrl"],
                 "wallVideo": null,
                 "wallPhoto": (wall["wallPhoto"] as List)
                     .map((img) => img["serverUrl"])
@@ -712,6 +754,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                       "left": object["left"],
                       "right": object["right"],
                       "mobileobstaclecode": object["mobileobstaclecode"],
+                      "isBillableObstacle": object["billable"],
                     };
                     objectsData.add(objectData);
                   }
@@ -770,6 +813,191 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
       showCustomSnackBar(message: 'No internet. Please check your connection.');
     }
     state = state.copywith(uploadingRoom: false, roomName: "");
+  }
+
+  Future<void> shareCompleteData({
+    required Map<String, dynamic> room,
+    required Map<String, dynamic> schoolData,
+    required String appendedPath,
+  }) async {
+    state = state.copywith(uploadingRoom: true, roomName: room["roomname"]);
+    final String roomID = room["mobileroomcode"];
+    final bool failed = await _createRawData(
+      roomID: roomID,
+      schoolData: schoolData,
+      appendedPath: "$appendedPath/$roomID",
+    );
+    if (!failed) {
+      String? zipFilePath;
+      try {
+        zipFilePath = await zipFolder("$appendedPath/$roomID");
+      } on LocalDBException catch (e) {
+        showCustomSnackBar(message: e.message ?? "Failed to create ZIP file.");
+      } catch (_) {
+        showCustomSnackBar(
+          message: "Failed to create ZIP file. Please try again.",
+        );
+      }
+      final isConnected = await NetworkChecker.hasInternetConnection();
+      if (isConnected) {
+        if (zipFilePath != null) {
+          await ShareUtil.shareFile(zipFilePath);
+        } else {
+          showCustomSnackBar(message: "Zip file missing. Kindly try again.");
+        }
+      } else {
+        showCustomSnackBar(
+          message: 'No internet. Please check your connection.',
+        );
+      }
+    }
+    state = state.copywith(uploadingRoom: false, roomName: "");
+  }
+
+  Future<bool> _createRawData({
+    required String roomID,
+    required String appendedPath,
+    required Map<String, dynamic> schoolData,
+  }) async {
+    Map<String, dynamic> completeRoomData = {};
+    bool hasError = false;
+    final storeResult = repository.getLocalRoomByRoomId(roomID);
+    await storeResult.fold(
+      (failure) {
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to get room data',
+        );
+        hasError = true;
+        return;
+      },
+      (data) async {
+        final String roomVideoUrl = data["roomvideo"] ?? "";
+        if (roomVideoUrl.isEmpty) {
+          showCustomSnackBar(
+            message:
+                "Room video not detected. Please record the video to proceed.",
+          );
+          hasError = true;
+          return;
+        }
+        final Map<String, dynamic> roomData = {
+          "userId": userID,
+          "projectid": schoolData["projectId"],
+          "planid": schoolData["planId"],
+          "schoolid": schoolData["schoolId"],
+          "roomtype": data["roomtype"]["id"],
+          "roomname": data["roomname"],
+          "noofwalls": data["noofwalls"],
+          "floor": data["floor"],
+          "roomvideo": roomVideoUrl,
+          "mobileroomcode": data["mobileroomcode"],
+        };
+        completeRoomData.addAll(roomData);
+        final storeWallsResult = repository.getLocalWallsByWallIds(
+          List<String>.from(data["wallIDs"]),
+        );
+        storeWallsResult.fold(
+          (failure) {
+            showCustomSnackBar(
+              message: failure.message ?? 'Failed to get walls data',
+            );
+            hasError = true;
+            return;
+          },
+          (walls) {
+            if (walls.any((w) => !w["isCompleted"])) {
+              showCustomSnackBar(
+                message:
+                    "All wall details are not completed. Please try again.",
+              );
+              hasError = true;
+              return;
+            }
+            List<Map<String, dynamic>> wallsData = [];
+            for (Map<String, dynamic> wall in walls) {
+              final List<String> wallConditionsIds =
+                  (wall["wallConditions"] as List? ?? [])
+                      .map<String>((wC) => wC["id"])
+                      .toList();
+              Map<String, dynamic> wallData = {
+                "wallDirection": wall["wallDirection"],
+                "wallCondition": wallConditionsIds.join(", "),
+                "wallExecution": wall["wallExecution"] ?? true ? 1 : 2,
+                "wallDXFFile": wall["wallDXFFile"]["filePath"],
+                "wallMeasurementphoto":
+                    wall["wallMeasurementphoto"]["imagePath"],
+                "wallDimesionPhoto": wall["wallDimesionPhoto"]["imagePath"],
+                "wallVideo": null,
+                "wallPhoto": (wall["wallPhoto"] as List)
+                    .map((img) => img["imagePath"])
+                    .toList(),
+                "wallHeight": wall["wallHeight"],
+                "wallWidth": wall["wallWidth"],
+                "wallAreaSqft": wall["wallAreaSqft"],
+                "lengthOfWire": double.parse(wall["wireLength"] ?? "0.0"),
+                "mobilewallcode": wall["mobilewallcode"],
+              };
+              final storeObjectResult = wallRepository
+                  .getLocalObjectsByObjectIds(
+                    List<String>.from(wall["objectIDs"]),
+                  );
+              storeObjectResult.fold(
+                (failure) {
+                  showCustomSnackBar(
+                    message: failure.message ?? 'Failed to get objects data',
+                  );
+                  hasError = true;
+                  return;
+                },
+                (objects) {
+                  if (objects.any((o) => !o["isCompleted"])) {
+                    showCustomSnackBar(
+                      message:
+                          "All object details are not completed. Please try again.",
+                    );
+                    hasError = true;
+                    return;
+                  }
+                  List<Map<String, dynamic>> objectsData = [];
+                  for (Map<String, dynamic> object in objects) {
+                    final String objectName =
+                        object["objectName"] == null ||
+                            object["objectName"].isEmpty
+                        ? object["objectType"]["name"]
+                        : "${object["objectType"]["name"]} - ${object["objectName"]}";
+                    Map<String, dynamic> objectData = {
+                      "objectName": objectName,
+                      "height": object["height"],
+                      "Width": object["Width"],
+                      "areaSqft": object["areaSqft"],
+                      "obstacleimage": object["obstacleimage"]["imagePath"],
+                      "obstaclevideo": null,
+                      "top": object["top"],
+                      "bottom": object["bottom"],
+                      "left": object["left"],
+                      "right": object["right"],
+                      "mobileobstaclecode": object["mobileobstaclecode"],
+                    };
+                    objectsData.add(objectData);
+                  }
+                  wallData["mobileWallObstacles"] = objectsData;
+                },
+              );
+              wallsData.add(wallData);
+            }
+            completeRoomData["mobileRoomWalls"] = wallsData;
+          },
+        );
+        if (!hasError) {
+          // CustomLogger.pP(completeRoomData);
+          await picker.saveJsonFile(
+            data: completeRoomData,
+            appendedPath: appendedPath,
+          );
+        }
+      },
+    );
+    return hasError;
   }
 
   @override

@@ -119,6 +119,11 @@ class _PostRecceRoomPageState extends ConsumerState<PostRecceRoomPage> {
                         room: state.rooms[index],
                         schoolData: widget.school,
                       ),
+                      onShareTap: () => notifier.shareCompleteData(
+                        room: state.rooms[index],
+                        appendedPath: widget.folderAppendedPath,
+                        schoolData: widget.school,
+                      ),
                     );
                   },
                   separatorBuilder: (_, __) => const SizedBox(height: 12.0),

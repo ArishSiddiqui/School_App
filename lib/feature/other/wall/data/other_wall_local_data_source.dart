@@ -8,18 +8,19 @@ abstract class OtherWallLocalDataSource {
     required String id,
     required Map<String, dynamic> wall,
   });
-  Future<void> updatePanel({
-    required String id,
-    required Map<String, dynamic> panel,
-  });
-  List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids);
+  // Future<void> updatePanel({
+  //   required String id,
+  //   required Map<String, dynamic> panel,
+  // });
+  // List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids);
 }
 
 class OtherWallLocalDataSourceImpl implements OtherWallLocalDataSource {
-  final AppLocalPrefs wallDBPref, panelDBPref;
+  final AppLocalPrefs wallDBPref;
+  // panelDBPref;
   OtherWallLocalDataSourceImpl({
     required this.wallDBPref,
-    required this.panelDBPref,
+    // required this.panelDBPref,
   });
   @override
   Map<String, dynamic> getWallById(String id) {
@@ -41,25 +42,25 @@ class OtherWallLocalDataSourceImpl implements OtherWallLocalDataSource {
     await wallDBPref.createOrUpdate(id, data);
   }
 
-  @override
-  Future<void> updatePanel({
-    required String id,
-    required Map<String, dynamic> panel,
-  }) async {
-    Map<String, dynamic> data = panelDBPref.read(id) ?? {};
-    data.addAll(panel);
-    await panelDBPref.createOrUpdate(id, data);
-  }
+  // @override
+  // Future<void> updatePanel({
+  //   required String id,
+  //   required Map<String, dynamic> panel,
+  // }) async {
+  //   Map<String, dynamic> data = panelDBPref.read(id) ?? {};
+  //   data.addAll(panel);
+  //   await panelDBPref.createOrUpdate(id, data);
+  // }
 
-  @override
-  List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids) {
-    List<Map<String, dynamic>> allObjects = [];
-    for (String id in ids) {
-      final Map<String, dynamic> object = panelDBPref.read(id) ?? {};
-      allObjects.add(object);
-    }
-    return allObjects;
-  }
+  // @override
+  // List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids) {
+  //   List<Map<String, dynamic>> allObjects = [];
+  //   for (String id in ids) {
+  //     final Map<String, dynamic> object = panelDBPref.read(id) ?? {};
+  //     allObjects.add(object);
+  //   }
+  //   return allObjects;
+  // }
 
   // @override
   // Map<String, dynamic> getPanelById(String id) {

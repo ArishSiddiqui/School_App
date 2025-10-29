@@ -18,6 +18,7 @@ abstract class RoomRepository {
     required Map<String, dynamic> roomData,
   });
   Either<Failure, Map<String, dynamic>> getLocalRoomByRoomId(String roomID);
+  Either<Failure, Map<String, dynamic>> getLocalWallByWallId(String wallID);
   Either<Failure, List<Map<String, dynamic>>> getLocalRoomsBySchoolId(
     int schoolID,
   );
