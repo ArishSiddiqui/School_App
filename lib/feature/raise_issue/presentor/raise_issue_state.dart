@@ -13,6 +13,7 @@ class RaiseIssueState extends Equatable {
   final List<Map<String, dynamic>> filteredRooms;
   final List<Map<String, dynamic>> filteredWalls;
   final List<Map<String, dynamic>> filteredPanels;
+  final List<Map<String, dynamic>> raisedIssue;
   final Map<String, dynamic>? project;
   final Map<String, dynamic>? plan;
   final Map<String, dynamic>? room;
@@ -24,6 +25,7 @@ class RaiseIssueState extends Equatable {
   final bool pickingFile;
   final bool isVideFile;
   final bool loadingData;
+  final bool refreshing;
 
   const RaiseIssueState({
     this.status = ApiStatus.initial,
@@ -36,6 +38,7 @@ class RaiseIssueState extends Equatable {
     this.filteredPanels = const <Map<String, dynamic>>[],
     this.filteredWalls = const <Map<String, dynamic>>[],
     this.filteredRooms = const <Map<String, dynamic>>[],
+    this.raisedIssue = const <Map<String, dynamic>>[],
     this.project,
     this.plan,
     this.room,
@@ -47,6 +50,7 @@ class RaiseIssueState extends Equatable {
     this.pickingFile = false,
     this.isVideFile = false,
     this.loadingData = false,
+    this.refreshing = false,
   });
 
   RaiseIssueState copyWith({
@@ -60,6 +64,7 @@ class RaiseIssueState extends Equatable {
     List<Map<String, dynamic>>? filteredRooms,
     List<Map<String, dynamic>>? filteredWalls,
     List<Map<String, dynamic>>? filteredPanels,
+    List<Map<String, dynamic>>? raisedIssue,
     Map<String, dynamic>? project,
     Map<String, dynamic>? plan,
     Map<String, dynamic>? room,
@@ -71,6 +76,7 @@ class RaiseIssueState extends Equatable {
     bool? pickingFile,
     bool? isVideFile,
     bool? loadingData,
+    bool? refreshing,
   }) {
     return RaiseIssueState(
       status: status ?? this.status,
@@ -83,6 +89,7 @@ class RaiseIssueState extends Equatable {
       filteredRooms: filteredRooms ?? this.filteredRooms,
       filteredWalls: filteredWalls ?? this.filteredWalls,
       filteredPanels: filteredPanels ?? this.filteredPanels,
+      raisedIssue: raisedIssue ?? this.raisedIssue,
       project: project ?? this.project,
       plan: plan ?? this.plan,
       room: room ?? this.room,
@@ -94,6 +101,7 @@ class RaiseIssueState extends Equatable {
       pickingFile: pickingFile ?? this.pickingFile,
       isVideFile: isVideFile ?? this.isVideFile,
       loadingData: loadingData ?? this.loadingData,
+      refreshing: refreshing ?? this.refreshing,
     );
   }
 
@@ -108,6 +116,7 @@ class RaiseIssueState extends Equatable {
     filteredPlans,
     filteredRooms,
     filteredWalls,
+    raisedIssue,
     project,
     plan,
     room,
@@ -119,5 +128,6 @@ class RaiseIssueState extends Equatable {
     pickingFile,
     isVideFile,
     loadingData,
+    refreshing,
   ];
 }

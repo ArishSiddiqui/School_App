@@ -674,6 +674,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           "latitude": position.latitude,
           "longitude": position.longitude,
           "isRework": data["isRework"] ?? false,
+          "createdDateInMobile": data["createdAt"],
         };
         completeRoomData.addAll(roomData);
         final storeWallsResult = repository.getLocalWallsByWallIds(
@@ -717,6 +718,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                 "wallAreaSqft": wall["wallAreaSqft"],
                 "lengthOfWire": double.parse(wall["wireLength"] ?? "0.0"),
                 "mobilewallcode": wall["mobilewallcode"],
+                "starDateFromMobile": wall["createdAt"],
+                "endDateFromMobile": wall["completedAt"],
               };
               final storeObjectResult = wallRepository
                   .getLocalObjectsByObjectIds(

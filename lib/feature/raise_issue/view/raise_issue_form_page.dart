@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
+import '../../../config/navigation/navigator.dart';
 import '../presentor/raise_issue_riverpod.dart';
 import 'widgets/widgets.dart';
 
@@ -37,6 +38,7 @@ class RaiseIssueFormPageState extends ConsumerState<RaiseIssueFormPage> {
   void deactivate() {
     super.deactivate();
     ref.invalidate(raiseIssueProvider);
+    ref.invalidate(getRaisedIssueProvider);
   }
 
   @override
@@ -50,7 +52,20 @@ class RaiseIssueFormPageState extends ConsumerState<RaiseIssueFormPage> {
     final state = ref.watch(raiseIssueProvider);
     final notifier = ref.read(raiseIssueProvider.notifier);
     return Scaffold(
-      appBar: const CustomAppBar(showBackButton: true, title: "Raise Issue"),
+      appBar: CustomAppBar(
+        showBackButton: true,
+        title: "Raise Issue",
+        actions: [
+          IconButton(
+            onPressed: () => Head.to(AppPages.raiseTicketHistory),
+            icon: const Icon(
+              Icons.history_rounded,
+              color: ColorsConst.iconBlack,
+            ),
+            tooltip: "History",
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Container(
           width: double.infinity,

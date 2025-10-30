@@ -477,9 +477,33 @@ class RaiseIssueStateNotifier extends StateNotifier<RaiseIssueState> {
       },
     );
   }
+
+  Future<void> getAllRaisedIssue() async {
+    final issueResult = await repository.getAllRaisedIssue();
+    issueResult.fold(
+      (failure) {
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to load raised issues.',
+        );
+      },
+      (data) {
+        state = state.copyWith(raisedIssue: data);
+      },
+    );
+  }
+
+  Future<void> refreshIssue() async {
+    state = state.copyWith(refreshing: true);
+    await getAllRaisedIssue();
+    state = state.copyWith(refreshing: false);
+  }
 }
 
 final raiseIssueProvider =
     StateNotifierProvider<RaiseIssueStateNotifier, RaiseIssueState>(
       (ref) => sl<RaiseIssueStateNotifier>(),
     );
+
+final getRaisedIssueProvider = FutureProvider(
+  (ref) => ref.read(raiseIssueProvider.notifier).getAllRaisedIssue(),
+);
