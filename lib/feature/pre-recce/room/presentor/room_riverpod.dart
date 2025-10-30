@@ -263,6 +263,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         "wallAreaSqft": null,
         "mobilewallcode": wallID,
         "objectIDs": [],
+        "createdAt": DateTime.now().toIso8601String(),
+        "completedAt": null,
         "isCompleted": false,
       };
       final storeResult = await repository.storeWallLocally(

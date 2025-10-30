@@ -31,6 +31,8 @@
     "wallWidth": 0.0,
     "wallAreaSqft": 0.0,
     "mobilewallcode": "",
+    "startedAt": "",
+    "completedAt": "",
     "objectIDs": [],
     "isCompleted": false
 }

@@ -240,7 +240,10 @@ class OtherProjectStateNotifier extends StateNotifier<OtherProjectState> {
       await _storeWall(wall);
     }
     room.remove("walls");
-    room.addAll({"wallIDs": wallIDs});
+    room.addAll({
+      "wallIDs": wallIDs,
+      "createdAt": DateTime.now().toIso8601String(),
+    });
     // CustomLogger.pP(room);
     final storeResult = await repository.createRoomLocally(
       id: room["roomId"].toString(),

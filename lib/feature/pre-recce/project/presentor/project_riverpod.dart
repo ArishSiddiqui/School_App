@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
-// import '../../../../core/custom/custom.dart';
+import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -15,8 +16,12 @@ import 'project_state.dart';
 class ProjectStateNotifier extends StateNotifier<ProjectState> {
   final ProjectRepository repository;
   final RoomRepository roomRepository;
-  ProjectStateNotifier({required this.repository, required this.roomRepository})
-    : super(const ProjectState());
+  final ImageVideoPicker picker;
+  ProjectStateNotifier({
+    required this.repository,
+    required this.roomRepository,
+    required this.picker,
+  }) : super(const ProjectState());
 
   void goToConsentFormPage(Map<String, dynamic> schoolData) {
     Head.to(AppPages.consentForm, arguments: schoolData);
@@ -26,6 +31,13 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
     Head.to(
       AppPages.preRecceRoom,
       arguments: PreRecceRoomPageData(school: school),
+    );
+  }
+
+  void goToImageViewerPage(String imgUrl) {
+    Head.to(
+      AppPages.imageViewer,
+      arguments: VideoImageViewerData(path: imgUrl, isNetwork: true),
     );
   }
 
@@ -150,15 +162,119 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
         },
         (apiData) async {
           schoolData["consentFormSubmited"] = true;
-          final storeResult = await repository.storeProjectLocally(
-            id: schoolData["projectId"].toString(),
-            project: schoolData,
+          final storeResult = await repository.storePlanLocally(
+            id: schoolData["planId"].toString(),
+            plan: schoolData,
           );
           storeResult.fold((failure) {
             showCustomSnackBar(
               message:
                   failure.message ??
-                  'Failed to store project with ID : ${schoolData["projectId"]}',
+                  'Failed to store plan with ID : ${schoolData["planId"]}',
+            );
+          }, (_) {});
+          state = state.copywith(status: ApiStatus.initial);
+          showCustomSnackBar(
+            message: apiData["message"] ?? 'Form submitted successfully!',
+          );
+        },
+      );
+    } else {
+      showCustomSnackBar(message: 'No internet. Please check your connection.');
+    }
+  }
+
+  Future<String?> _uploadVRIImage({
+    required Map<String, dynamic> planData,
+    required String folderAppendedPath,
+  }) async {
+    final String? imgPath = await picker.pickAndSaveImage(
+      appendedPath: folderAppendedPath,
+    );
+    if (imgPath != null) {
+      final Map<String, dynamic> postData = {
+        'SchoolCode': planData["schoolCode"],
+        'PlanId': planData["planId"],
+        'ProjectCode': planData["projectCode"],
+        'ProjectId': planData["projectId"],
+        'UserId': userID,
+      };
+      final imageResult = await repository.uploadImage(
+        path: imgPath,
+        postData: postData,
+      );
+      return imageResult.fold(
+        (failure) {
+          showCustomSnackBar(
+            message: failure.message ?? 'Failed to upload VRI Image',
+          );
+          return null;
+        },
+        (apiData) {
+          final String rawImgUrl = (apiData["data"] as List).first;
+          final String imgUrl = rawImgUrl.replaceFirst(
+            '~',
+            AppConst.imgBaseUrl,
+          );
+          return imgUrl;
+        },
+      );
+    } else {
+      return null;
+    }
+  }
+
+  Future<void> uploadVRIData({required Map<String, dynamic> schoolData}) async {
+    final String folderAppendedPath =
+        "PreRecce/${schoolData["projectId"]}/${schoolData["planId"]}";
+    final isConnected = await NetworkChecker.hasInternetConnection();
+    if (isConnected) {
+      state = state.copywith(status: ApiStatus.loading);
+      final Position? position = await getCurrentLocation();
+      if (position == null) {
+        showCustomSnackBar(
+          message: "Failed to get your current location. Try again.",
+        );
+        state = state.copywith(status: ApiStatus.initial);
+        return;
+      }
+      final String? vriUrl = await _uploadVRIImage(
+        folderAppendedPath: folderAppendedPath,
+        planData: schoolData,
+      );
+      if (vriUrl == null) {
+        showCustomSnackBar(
+          message: "Failed to upload VRI image. Please try again.",
+        );
+        state = state.copywith(status: ApiStatus.initial);
+        return;
+      }
+      final Map<String, dynamic> vriData = {
+        "schoolId": schoolData["schoolId"],
+        "vriLatitude": position.latitude.toString(),
+        "vriLongitude": position.longitude.toString(),
+        "vriImage": vriUrl,
+        "userId": userID,
+      };
+      final result = await repository.uploadVRIData(vriData: vriData);
+      await result.fold(
+        (failure) {
+          state = state.copywith(status: ApiStatus.error);
+          showCustomSnackBar(message: failure.message ?? 'An error occurred');
+        },
+        (apiData) async {
+          schoolData["vriImageUrl"] = vriUrl;
+          schoolData["latitude"] = position.latitude;
+          schoolData["longitude"] = position.longitude;
+          final storeResult = await repository.storePlanLocally(
+            id: schoolData["planId"].toString(),
+            plan: schoolData,
+          );
+          storeResult.fold((failure) {
+            showCustomSnackBar(
+              message:
+                  failure.message ??
+                  'Failed to store plan with ID : ${schoolData["planId"]}',
             );
           }, (_) {});
           state = state.copywith(status: ApiStatus.initial);

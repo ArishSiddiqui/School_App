@@ -86,14 +86,14 @@ class AppConst {
   static late final String _deviceID;
   static late final String _appStoragePath;
   static late final int _androidSDK;
-  // static late final String _imgBaseUrl;
+  static late final String _imgBaseUrl;
 
   //! Getter of Application
   static String get baseUrl => _baseUrl;
   static String get deviceID => _deviceID;
   static String get appStoragePath => _appStoragePath;
   static int get androidSDK => _androidSDK;
-  // static String get imgBaseUrl => _imgBaseUrl;
+  static String get imgBaseUrl => _imgBaseUrl;
 
   static Future<void> init() async {
     await dotenv.load(fileName: ".env");
@@ -128,19 +128,18 @@ class AppConst {
       appPath = "${dir.path}/CanImage";
     }
     final envBaseUrl = dotenv.env['BASE_URL'];
-    // final envImgBaseUrl = dotenv.env['IMG_BASE_URL'];
+    final envImgBaseUrl = dotenv.env['IMG_BASE_URL'];
 
     if (envBaseUrl == null || envBaseUrl.isEmpty) {
       throw Exception("BASE_URL is not defined in .env file");
     } else if (appPath == null || appPath.isEmpty) {
       throw Exception("Unable to locate the app storage directory.");
+    } else if (envImgBaseUrl == null || envImgBaseUrl.isEmpty) {
+      throw Exception("IMG_BASE_URL is not defined in .env file");
     }
-    // else if (envImgBaseUrl == null || envImgBaseUrl.isEmpty) {
-    //   throw Exception("IMG_BASE_URL is not defined in .env file");
-    // }
 
     _baseUrl = envBaseUrl;
     _appStoragePath = appPath;
-    // _imgBaseUrl = envImgBaseUrl;
+    _imgBaseUrl = envImgBaseUrl;
   }
 }

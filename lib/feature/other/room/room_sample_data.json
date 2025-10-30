@@ -16,5 +16,6 @@
         "serverUrl": ""
     },
     "isSynced": false,
+    "createdAt": "",
     "syncedAt": ""
 }

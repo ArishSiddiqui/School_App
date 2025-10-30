@@ -1,26 +1,47 @@
+import 'dart:io';
+
 import 'package:can_image/core/const/app_const.dart';
-// import 'package:dotted_border/dotted_border.dart';
+import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/const/asset_const.dart';
 import '../../../../../core/const/color_const.dart';
 import '../../../../../core/custom/custom.dart';
+import '../../../../../core/utils/custom_utils.dart';
 
 class PlanTile extends StatelessWidget {
   final Map<String, dynamic> plan;
   final void Function()? onButtonTap;
   final void Function()? onTileTap;
-  PlanTile({required this.plan, this.onButtonTap, this.onTileTap, super.key});
+  final void Function()? onVRIUpload;
+  PlanTile({
+    required this.plan,
+    this.onButtonTap,
+    this.onTileTap,
+    this.onVRIUpload,
+    super.key,
+  });
 
   final ValueNotifier<bool> expandNotifier = ValueNotifier<bool>(false);
 
   @override
   Widget build(BuildContext context) {
-    // final double latitude = 19.444167;
-    // final double longitude = 72.899167;
+    final double? latitude = plan["latitude"];
+    final double? longitude = plan["longitude"];
+    final String vriUrl = plan["vriImageUrl"] ?? "";
     return GestureDetector(
-      onTap: onTileTap,
+      onTap: () {
+        if (plan["vriImageUrl"] == null || plan["vriImageUrl"].isEmpty) {
+          showCustomSnackBar(
+            message: "Please upload the VRI image to continue.",
+          );
+          expandNotifier.value = true;
+          return;
+        }
+        onTileTap?.call();
+      },
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16.0),
         decoration: BoxDecoration(
@@ -57,23 +78,6 @@ class PlanTile extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16.0),
-                // const Text(
-                //   'Tehsil',
-                //   style: TextStyle(
-                //     color: ColorsConst.iconBlack,
-                //     fontWeight: FontWeight.bold,
-                //   ),
-                // ),
-                // const SizedBox(height: 4.0),
-                // Text(
-                //   "${plan["villageName"]}",
-                //   style: const TextStyle(
-                //     fontSize: 20.0,
-                //     color: ColorsConst.violet,
-                //     fontWeight: FontWeight.bold,
-                //   ),
-                // ),
-                // const SizedBox(height: 12.0),
                 const Text(
                   'School',
                   style: TextStyle(
@@ -115,181 +119,132 @@ class PlanTile extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
                     child: (plan["consentFormSubmited"] ?? false)
-                        ? CustomButton(name: "Consent Form", onTap: onButtonTap)
-                        : const Center(
+                        ? const Center(
                             child: Text("Consent Form Has Been Submitted"),
+                          )
+                        : CustomButton(
+                            name: "Consent Form",
+                            onTap: onButtonTap,
                           ),
                   ),
-                  // QuestionText(
-                  //   text: "VRI Photos",
-                  // ),
-                  // const SizedBox(height: 16.0),
-                  // GridView.builder(
-                  //   shrinkWrap: true,
-                  //   physics: const NeverScrollableScrollPhysics(),
-                  //   itemCount: 1,
-                  //   gridDelegate:
-                  //   const SliverGridDelegateWithFixedCrossAxisCount(
-                  //     crossAxisCount: 3,
-                  //     crossAxisSpacing: 4.0,
-                  //     mainAxisSpacing: 4.0,
-                  //   ),
-                  //   itemBuilder: (context, index) =>
-                  //   // index == state.wallImages.length
-                  //   //     ?
-                  //   GestureDetector(
-                  //     // onTap: () => notifier.pickWallImage(
-                  //     //   wallID: wallID,
-                  //     //   isMonitoringRequired: isMonitoringRequired,
-                  //     //   folderAppendedPath: folderAppendedPath,
-                  //     // ),
-                  //     child: DottedBorder(
-                  //       radius: const Radius.circular(8.0),
-                  //       borderType: BorderType.RRect,
-                  //       strokeWidth: 0.5,
-                  //       color: ColorsConst.purple,
-                  //       dashPattern: const [8, 2],
-                  //       child: Container(
-                  //         alignment: Alignment.center,
-                  //         decoration: BoxDecoration(
-                  //           borderRadius: BorderRadius.circular(8.0),
-                  //           color: ColorsConst.lightPurple,
-                  //         ),
-                  //         child: Column(
-                  //           mainAxisAlignment: MainAxisAlignment.center,
-                  //           crossAxisAlignment:
-                  //           CrossAxisAlignment.center,
-                  //           children: [
-                  //             SvgPicture.asset(
-                  //               AssetIcons.vri, // 'assets/icons/Vri.svg'
-                  //               color: ColorsConst.violet.withOpacity(0.5), // same effect as alpha
-                  //               width: 24, // optional, set desired width
-                  //               height: 24, // optional, set desired height
-                  //             ),
-                  //
-                  //             // Text(
-                  //             //   "Add Photo",
-                  //             //   style: TextStyle(
-                  //             //     color: ColorsConst.violet.withValues(
-                  //             //       alpha: 0.5,
-                  //             //     ),
-                  //             //     fontWeight: FontWeight.w600,
-                  //             //   ),
-                  //             // ),
-                  //           ],
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   )
-                  //   //     : GestureDetector(
-                  //   //   // onTap: () => notifier.goToImageViewerPage(
-                  //   //   //   state.wallImages[index]["imagePath"],
-                  //   //   // ),
-                  //   //   child: Container(
-                  //   //     decoration: BoxDecoration(
-                  //   //       borderRadius: BorderRadius.circular(8.0),
-                  //   //       border: Border.all(
-                  //   //         color: ColorsConst.violet.withValues(
-                  //   //           alpha: 0.15,
-                  //   //         ),
-                  //   //       ),
-                  //   //       image: DecorationImage(
-                  //   //         image: FileImage(
-                  //   //           File(
-                  //   //             state.wallImages[index]["imagePath"],
-                  //   //           ),
-                  //   //         ),
-                  //   //         fit: BoxFit.cover,
-                  //   //       ),
-                  //   //     ),
-                  //   //     child: isSynced
-                  //   //         ? null
-                  //   //         : Stack(
-                  //   //       children: [
-                  //   //         Positioned(
-                  //   //           right: 0.0,
-                  //   //           child: IconButton(
-                  //   //             style: IconButton.styleFrom(
-                  //   //               backgroundColor: ColorsConst
-                  //   //                   .black
-                  //   //                   .withValues(alpha: 0.4),
-                  //   //             ),
-                  //   //             onPressed: () =>
-                  //   //                 notifier.deleteWallImage(
-                  //   //                   id: wallID,
-                  //   //                   index: index,
-                  //   //                   isMonitoringRequired:
-                  //   //                   isMonitoringRequired,
-                  //   //                 ),
-                  //   //             icon: const Icon(
-                  //   //               Icons.delete_outline_rounded,
-                  //   //               color: ColorsConst.white,
-                  //   //             ),
-                  //   //           ),
-                  //   //         ),
-                  //   //       ],
-                  //   //     ),
-                  //   //   ),
-                  //   // ),
-                  // ),
-                  // Row(
-                  //   spacing: 12.0,
-                  //   children: [
-                  //     SvgPicture.asset(AssetIcons.location),
-                  //     Expanded(
-                  //       child: Text(
-                  //         "$latitude, $longitude",
-                  //         style: const TextStyle(
-                  //           fontSize: 13.0,
-                  //           fontWeight: FontWeight.w500,
-                  //           color: ColorsConst.iconBlack,
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     TextButton(
-                  //       style: TextButton.styleFrom(
-                  //         backgroundColor: ColorsConst.lightPurple,
-                  //         foregroundColor: ColorsConst.violet,
-                  //         shape: RoundedRectangleBorder(
-                  //           borderRadius: BorderRadius.circular(8.0),
-                  //         ),
-                  //       ),
-                  //       onPressed: () async {
-                  //         Uri uri;
-                  //
-                  //         // if (Platform.isIOS) {
-                  //         //   // Apple Maps
-                  //         //   uri = Uri.parse(
-                  //         //     "http://maps.apple.com/?q=$latitude,$longitude",
-                  //         //   );
-                  //         // } else {
-                  //         //   // Google Maps
-                  //         //   uri = Uri.parse(
-                  //         //     "https://www.google.com/maps/search/?api=1&query=$latitude,$longitude",
-                  //         //   );
-                  //         // }
-                  //
-                  //         // if (await canLaunchUrl(uri)) {
-                  //         //   await launchUrl(
-                  //         //     uri,
-                  //         //     mode: LaunchMode.externalApplication,
-                  //         //   );
-                  //         // } else {
-                  //         //   showCustomSnackBar(
-                  //         //     message: "Could not open the map.",
-                  //         //   );
-                  //         // }
-                  //       },
-                  //       child: const Text(
-                  //         "View Map",
-                  //         style: TextStyle(
-                  //           fontSize: 13.0,
-                  //           fontWeight: FontWeight.w600,
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
+                  const QuestionText(text: "VRI Photo"),
+                  const SizedBox(height: 16.0),
+                  GestureDetector(
+                    onTap: vriUrl.isEmpty ? onVRIUpload : null,
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: DottedBorder(
+                        radius: const Radius.circular(8.0),
+                        borderType: BorderType.RRect,
+                        strokeWidth: 0.5,
+                        color: ColorsConst.purple,
+                        dashPattern: const [8, 2],
+                        child: Container(
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8.0),
+                            color: ColorsConst.lightPurple,
+                            image: vriUrl.isEmpty
+                                ? null
+                                : DecorationImage(
+                                    image: NetworkImage(vriUrl),
+                                    fit: BoxFit.cover,
+                                  ),
+                          ),
+                          child: vriUrl.isNotEmpty
+                              ? null
+                              : Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    SvgPicture.asset(
+                                      AssetIcons.vri,
+                                      colorFilter: ColorFilter.mode(
+                                        ColorsConst.violet.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                        BlendMode.srcIn,
+                                      ),
+                                      width: 24,
+                                      height: 24,
+                                    ),
+                                    const SizedBox(height: 12.0),
+                                    Text(
+                                      "+ Add Photo",
+                                      style: TextStyle(
+                                        color: ColorsConst.violet.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (longitude != null && latitude != null) ...[
+                    const SizedBox(height: 12.0),
+                    Row(
+                      spacing: 12.0,
+                      children: [
+                        SvgPicture.asset(AssetIcons.location),
+                        Expanded(
+                          child: Text(
+                            "$latitude, $longitude",
+                            style: const TextStyle(
+                              fontSize: 13.0,
+                              fontWeight: FontWeight.w500,
+                              color: ColorsConst.iconBlack,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            backgroundColor: ColorsConst.lightPurple,
+                            foregroundColor: ColorsConst.violet,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                          ),
+                          onPressed: () async {
+                            Uri uri;
+
+                            if (Platform.isIOS) {
+                              // Apple Maps
+                              uri = Uri.parse(
+                                "http://maps.apple.com/?q=$latitude,$longitude",
+                              );
+                            } else {
+                              // Google Maps
+                              uri = Uri.parse(
+                                "https://www.google.com/maps/search/?api=1&query=$latitude,$longitude",
+                              );
+                            }
+
+                            if (await canLaunchUrl(uri)) {
+                              await launchUrl(
+                                uri,
+                                mode: LaunchMode.externalApplication,
+                              );
+                            } else {
+                              showCustomSnackBar(
+                                message: "Could not open the map.",
+                              );
+                            }
+                          },
+                          child: const Text(
+                            "View Map",
+                            style: TextStyle(
+                              fontSize: 13.0,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
                 InkWell(
                   onTap: () => expandNotifier.value = !isExpanded,

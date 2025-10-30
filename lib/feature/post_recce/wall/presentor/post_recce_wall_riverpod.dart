@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -25,6 +26,7 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
         showCustomSnackBar(message: failure.message ?? 'An error occurred');
       },
       (data) {
+        CustomLogger.pP(data, message: "Wall Data");
         final List<Map<String, dynamic>> wallImages =
             ((data["wallPhoto"] ?? []) as List)
                 .map<Map<String, dynamic>>((w) => Map<String, dynamic>.from(w))
@@ -41,6 +43,7 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
   Future<void> _updateWallData({
     required String id,
     required Map<String, dynamic> wall,
+    bool showSnackBar = true,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
     final localResult = await repository.updateWallLocally(id: id, wall: wall);
@@ -52,9 +55,11 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
       (apiData) async {
         getWallData(wallID: id);
         state = state.copywith(status: ApiStatus.success);
-        showCustomSnackBar(
-          message: 'Wall details have been successfully updated.',
-        );
+        if (showSnackBar) {
+          showCustomSnackBar(
+            message: 'Wall details have been successfully updated.',
+          );
+        }
       },
     );
   }
@@ -136,6 +141,7 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
         final Map<String, dynamic> wallData = {
           "wallPhoto": images,
           "isCompleted": isCompleted,
+          "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
         };
         await _updateWallData(id: wallID, wall: wallData);
       }
@@ -188,6 +194,7 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
       final Map<String, dynamic> wallData = {
         "wallPhoto": images,
         "isCompleted": isCompleted,
+        "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
       };
       _updateWallData(id: id, wall: wallData);
     } catch (e) {
@@ -223,13 +230,13 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
     state = state.copywith(uploadedPanelImages: images);
   }
 
-  void goToPanelPage({
+  Future<void> goToPanelPage({
     required Map<String, dynamic> wallData,
     required Map<String, dynamic> panelData,
     required bool isSynced,
     required String folderAppendedPath,
-  }) {
-    Head.to(
+  }) async {
+    await Head.to(
       AppPages.postReccePanel,
       arguments: ExecutionPanelPageData(
         wallData: wallData,
@@ -238,6 +245,12 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
         folderAppendedPath: folderAppendedPath,
       ),
     );
+    if (wallData["startedAt"] == null) {
+      wallData["startedAt"] =
+          wallData["startedAt"] ?? DateTime.now().toIso8601String();
+      final String wallID = wallData["wallId"].toString();
+      await _updateWallData(id: wallID, wall: wallData, showSnackBar: false);
+    }
   }
 
   void goToImageViewerPage(String imgPath, {bool? isNetwork}) {

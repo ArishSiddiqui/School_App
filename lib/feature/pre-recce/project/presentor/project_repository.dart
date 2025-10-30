@@ -18,4 +18,11 @@ abstract class ProjectRepository {
     required String signaturePath,
     required Map<String, dynamic> formData,
   });
+  Future<Either<Failure, Map<String, dynamic>>> uploadImage({
+    required String path,
+    required Map<String, dynamic> postData,
+  });
+  Future<Either<Failure, Map<String, dynamic>>> uploadVRIData({
+    required Map<String, dynamic> vriData,
+  });
 }

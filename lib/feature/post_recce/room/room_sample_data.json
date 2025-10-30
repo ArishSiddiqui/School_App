@@ -17,6 +17,7 @@
         "uploadedAt": "",
         "serverUrl": ""
     },
+    "createdAt": "",
     "isSynced": false,
     "syncedAt": ""
 }

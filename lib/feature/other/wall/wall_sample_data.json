@@ -30,5 +30,7 @@
             "serverUrl": ""
         }
     ],
+    "startedAt": "",
+    "completedAt": "",
     "isCompleted": false
 }

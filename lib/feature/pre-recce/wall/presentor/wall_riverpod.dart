@@ -295,7 +295,11 @@ class WallStateNotifier extends StateNotifier<WallState> {
       "uploadedAt": "",
       "serverUrl": "",
     };
-    wallData["isCompleted"] = aiImagePath != null && dxfPath != null;
+    final bool isCompleted = aiImagePath != null && dxfPath != null;
+    wallData["isCompleted"] = isCompleted;
+    wallData["completedAt"] = isCompleted
+        ? DateTime.now().toIso8601String()
+        : null;
     await updateWallData(id: wallData["mobilewallcode"], wall: wallData);
     state = state.copywith(status: ApiStatus.initial);
   }
