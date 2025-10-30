@@ -1,5 +1,7 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import '../../../../core/error/failure.dart';
+import '../../../core/error/exceptions.dart';
 import '../presentor/raise_issue_repository.dart';
 import 'raise_issue_data_source.dart';
 import 'raise_issue_local_data_source.dart';
@@ -194,6 +196,31 @@ class RaiseIssueRepositoryImpl implements RaiseIssueRepository {
       return Right(response);
     } catch (e) {
       return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  //
+
+  @override
+  Future<Either<Failure, List<Map<String, dynamic>>>>
+  getAllRaisedIssue() async {
+    try {
+      final response = await dataSource.getIssueHistory();
+      return Right(response);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        return const Left(
+          ServerFailure('Connection timed out. Please try again.'),
+        );
+      }
+      final message =
+          e.response?.data['message'] ?? e.message ?? 'Login failed';
+      return Left(ServerFailure(message));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
     }
   }
 }

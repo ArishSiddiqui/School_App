@@ -27,4 +27,6 @@ abstract class RaiseIssueRepository {
   Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherPlans();
   Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherRooms();
   Either<Failure, List<Map<String, dynamic>>> getAllLocalOtherWalls();
+  //
+  Future<Either<Failure, List<Map<String, dynamic>>>> getAllRaisedIssue();
 }

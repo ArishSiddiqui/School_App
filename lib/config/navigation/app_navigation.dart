@@ -41,6 +41,7 @@ class AppPages {
   // static const String otherPanel = '/otherPanel';
   //* Extra
   static const String raiseTicket = '/raiseTicket';
+  static const String raiseTicketHistory = '/raiseTicketHistory';
 }
 
 class Head {
