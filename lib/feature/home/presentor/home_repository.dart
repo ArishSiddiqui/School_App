@@ -11,4 +11,5 @@ abstract class HomeRepository {
     required List<Map<String, dynamic>> data,
   });
   Either<Failure, List<Map<String, dynamic>>> getLocalMasterData(String id);
+  Future<Either<Failure, void>> logOutUser();
 }

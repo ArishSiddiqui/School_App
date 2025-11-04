@@ -23,6 +23,7 @@ class HomePage extends ConsumerStatefulWidget {
 class _HomePageState extends ConsumerState<HomePage> {
   StreamSubscription<List<AppChecks>>? _subscription;
   bool showingPopUp = false;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   void dispose() {
@@ -114,13 +115,18 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // final homeData = ref.watch(homeProvider);
+    // final state = ref.watch(homeProvider);
     return Scaffold(
+      key: _scaffoldKey,
       appBar: CustomAppBar(
         actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.menu_rounded)),
+          IconButton(
+            onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+            icon: const Icon(Icons.menu_rounded),
+          ),
         ],
       ),
+      endDrawer: const HomeDrawer(),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
