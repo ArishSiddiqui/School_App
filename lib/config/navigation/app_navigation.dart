@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/const/app_const.dart';
+import '../../core/logManager/log_manager.dart';
 
 class AppPages {
   static const String splash = '/';
@@ -45,11 +46,15 @@ class AppPages {
 }
 
 class Head {
+  static final String _event = "navigation";
+
   static Future<Object?> to(String pageName, {Object? arguments}) {
+    LogManager.traceEvent(_event, 'Navigated to $pageName');
     return navigatorKey.currentState!.pushNamed(pageName, arguments: arguments);
   }
 
   static Future<Object?> off(String pageName, {Object? arguments}) {
+    LogManager.traceEvent(_event, "Replaced current page with $pageName");
     return navigatorKey.currentState!.pushReplacementNamed(
       pageName,
       arguments: arguments,
@@ -57,6 +62,10 @@ class Head {
   }
 
   static Future<Object?> offAll(String pageName, {Object? arguments}) {
+    LogManager.traceEvent(
+      _event,
+      "Cleared navigation stack and navigated to $pageName",
+    );
     return navigatorKey.currentState!.pushNamedAndRemoveUntil(
       pageName,
       (_) => false,
@@ -65,10 +74,12 @@ class Head {
   }
 
   static void back([Object? result]) {
+    LogManager.traceEvent(_event, "Navigated back to previous page");
     return navigatorKey.currentState!.pop(result);
   }
 
   static void backUntil(String pageName) {
+    LogManager.traceEvent(_event, "Navigated back until reaching $pageName");
     return navigatorKey.currentState!.popUntil(ModalRoute.withName(pageName));
   }
 }

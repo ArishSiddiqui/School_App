@@ -27,5 +27,6 @@
             "serverUrl": ""
         }
     ],
-    "isCompleted": true
+    "isCompleted": true,
+    "isRework": true
 }

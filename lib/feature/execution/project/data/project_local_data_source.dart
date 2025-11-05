@@ -13,18 +13,27 @@ abstract class ExecutionProjectLocalDataSource {
     required String id,
     required Map<String, dynamic> plan,
   });
+  // Room Operations
   Future<void> createRoom({
     required String id,
     required Map<String, dynamic> room,
   });
+  Map<String, dynamic> getRoomByRoomID(String roomID);
+  Future<void> deleteRoom(String id);
+  // Wall Operations
   Future<void> createWall({
     required String id,
     required Map<String, dynamic> wall,
   });
+  Map<String, dynamic> getWallByWallID(String id);
+  Future<void> deleteWall(String id);
+  // Panel Operations
   Future<void> createPanel({
     required String id,
     required Map<String, dynamic> panel,
   });
+  Map<String, dynamic> getPanelByPanelID(String id);
+  Future<void> deletePanel(String id);
   List<Map<String, dynamic>> getPanelByPanelIds(List<String> ids);
 }
 
@@ -86,6 +95,8 @@ class ExecutionProjectLocalDataSourceImpl
     await planDBPref.createOrUpdate(id, data);
   }
 
+  // Panel Operations
+
   @override
   Future<void> createPanel({
     required String id,
@@ -95,6 +106,23 @@ class ExecutionProjectLocalDataSourceImpl
     data.addAll(panel);
     await panelDBPref.createOrUpdate(id, data);
   }
+
+  @override
+  Map<String, dynamic> getPanelByPanelID(String id) {
+    final Map<String, dynamic>? panel = panelDBPref.read(id);
+    if (panel != null) {
+      return panel;
+    } else {
+      throw LocalDBException("Failed to find panel with id: $id");
+    }
+  }
+
+  @override
+  Future<void> deletePanel(String id) async {
+    await panelDBPref.delete(id);
+  }
+
+  // Room Operations
 
   @override
   Future<void> createRoom({
@@ -107,6 +135,23 @@ class ExecutionProjectLocalDataSourceImpl
   }
 
   @override
+  Map<String, dynamic> getRoomByRoomID(String roomID) {
+    final Map<String, dynamic>? room = roomDBPref.read(roomID);
+    if (room != null) {
+      return room;
+    } else {
+      throw LocalDBException("Failed to find room with id: $roomID");
+    }
+  }
+
+  @override
+  Future<void> deleteRoom(String id) async {
+    await roomDBPref.delete(id);
+  }
+
+  // Wall Operations
+
+  @override
   Future<void> createWall({
     required String id,
     required Map<String, dynamic> wall,
@@ -114,6 +159,21 @@ class ExecutionProjectLocalDataSourceImpl
     Map<String, dynamic> data = wallDBPref.read(id) ?? {};
     data.addAll(wall);
     await wallDBPref.createOrUpdate(id, data);
+  }
+
+  @override
+  Map<String, dynamic> getWallByWallID(String id) {
+    final Map<String, dynamic>? wall = wallDBPref.read(id);
+    if (wall != null) {
+      return wall;
+    } else {
+      throw LocalDBException("Failed to find wall with id: $id");
+    }
+  }
+
+  @override
+  Future<void> deleteWall(String id) async {
+    await wallDBPref.delete(id);
   }
 
   @override
@@ -125,7 +185,7 @@ class ExecutionProjectLocalDataSourceImpl
     }
     return allObjects;
   }
-  
+
   @override
   Map<String, dynamic> getPlanByID(String planID) {
     final Map<String, dynamic>? plan = planDBPref.read(planID);

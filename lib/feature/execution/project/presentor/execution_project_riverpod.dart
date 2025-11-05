@@ -174,7 +174,10 @@ class ExecutionProjectStateNotifier
         .map<String>((r) => r["roomId"].toString())
         .toList();
     for (Map<String, dynamic> room in allRooms) {
-      room.addAll({"schoolId": plan["schoolId"]});
+      room.addAll({
+        "schoolId": plan["schoolId"],
+        "isRework": plan["isRework"] ?? false,
+      });
       await _storeRoom(room);
     }
     plan.remove("roomDetails");
@@ -200,7 +203,10 @@ class ExecutionProjectStateNotifier
         .map<String>((w) => w["wallId"].toString())
         .toList();
     for (Map<String, dynamic> wall in allWalls) {
-      wall.addAll({"roomId": room["roomId"]});
+      wall.addAll({
+        "roomId": room["roomId"],
+        "isRework": room["isRework"] ?? false,
+      });
       await _storeWall(wall);
     }
     room.remove("wallDetails");
@@ -208,10 +214,26 @@ class ExecutionProjectStateNotifier
       "wallIDs": wallIDs,
       "createdAt": DateTime.now().toIso8601String(),
     });
-    final storeResult = await repository.createRoomLocally(
-      id: room["roomId"].toString(),
-      room: room,
+    final String roomID = room["roomId"].toString();
+    final roomResult = repository.getLocalRoomByRoomId(roomID);
+    await roomResult.fold(
+      (_) async {
+        await _addRoomLocally(id: roomID, room: room);
+      },
+      (oldRoom) async {
+        if (oldRoom["isRework"] != room["isRework"]) {
+          await repository.deleteLocalRoom(roomID);
+          await _addRoomLocally(id: roomID, room: room);
+        }
+      },
     );
+  }
+
+  Future<void> _addRoomLocally({
+    required String id,
+    required Map<String, dynamic> room,
+  }) async {
+    final storeResult = await repository.createRoomLocally(id: id, room: room);
     storeResult.fold((failure) {
       showCustomSnackBar(
         message:
@@ -228,15 +250,34 @@ class ExecutionProjectStateNotifier
         .map<String>((p) => p["panelId"].toString())
         .toList();
     for (Map<String, dynamic> panel in allPanels) {
-      panel.addAll({"wallId": wall["wallId"]});
+      panel.addAll({
+        "wallId": wall["wallId"],
+        "isRework": wall["isRework"] ?? false,
+      });
       await _storePanel(panel);
     }
     wall.remove("panelData");
     wall.addAll({"panelIDs": panelIDs});
-    final storeResult = await repository.createWallLocally(
-      id: wall["wallId"].toString(),
-      wall: wall,
+    final String wallID = wall["wallId"].toString();
+    final wallResult = repository.getLocalWallByWallId(wallID);
+    await wallResult.fold(
+      (_) async {
+        await _addWallLocally(id: wallID, wall: wall);
+      },
+      (oldWall) async {
+        if (oldWall["isRework"] != wall["isRework"]) {
+          await repository.deleteLocalWall(wallID);
+          await _addWallLocally(id: wallID, wall: wall);
+        }
+      },
     );
+  }
+
+  Future<void> _addWallLocally({
+    required String id,
+    required Map<String, dynamic> wall,
+  }) async {
+    final storeResult = await repository.createWallLocally(id: id, wall: wall);
     storeResult.fold((failure) {
       showCustomSnackBar(
         message:
@@ -247,8 +288,27 @@ class ExecutionProjectStateNotifier
   }
 
   Future<void> _storePanel(Map<String, dynamic> panel) async {
+    final String panelID = panel["panelId"].toString();
+    final panelResult = repository.getLocalPanelByPanelId(panelID);
+    await panelResult.fold(
+      (_) async {
+        await _addPanelLocally(id: panelID, panel: panel);
+      },
+      (oldPanel) async {
+        if (oldPanel["isRework"] != panel["isRework"]) {
+          await repository.deleteLocalPanel(panelID);
+          await _addPanelLocally(id: panelID, panel: panel);
+        }
+      },
+    );
+  }
+
+  Future<void> _addPanelLocally({
+    required String id,
+    required Map<String, dynamic> panel,
+  }) async {
     final storeResult = await repository.createPanelLocally(
-      id: panel["panelId"].toString(),
+      id: id,
       panel: panel,
     );
     storeResult.fold((failure) {
