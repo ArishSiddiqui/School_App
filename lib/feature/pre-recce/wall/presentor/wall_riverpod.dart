@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,6 +105,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
       );
       return imgPath;
     } catch (e) {
+      showCustomSnackBar(message: "Error while creating AI Image");
       return null;
     }
   }
@@ -131,6 +132,9 @@ class WallStateNotifier extends StateNotifier<WallState> {
       );
       return imgPath;
     } catch (e) {
+      showCustomSnackBar(
+        message: "Error while creating AI Image with Dimension",
+      );
       return null;
     }
   }
@@ -224,7 +228,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
     required Map<String, dynamic> wallData,
     required String folderAppendedPath,
   }) async {
-    state = state.copywith(status: ApiStatus.loading);
+    state = state.copywith(savingDataLocally: true);
     if (!state.isAIImage && state.measurementImagePath.isEmpty) {
       showCustomSnackBar(
         message:
@@ -301,7 +305,7 @@ class WallStateNotifier extends StateNotifier<WallState> {
         ? DateTime.now().toIso8601String()
         : null;
     await updateWallData(id: wallData["mobilewallcode"], wall: wallData);
-    state = state.copywith(status: ApiStatus.initial);
+    state = state.copywith(savingDataLocally: false);
   }
 
   Future<void> addObject({

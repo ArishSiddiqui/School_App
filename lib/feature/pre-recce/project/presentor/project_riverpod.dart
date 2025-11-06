@@ -361,6 +361,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
       "serverUrl": "",
       "wallIDs": wallIDs,
       "totalWallArea": 0.0,
+      "createdAt": DateTime.now().toIso8601String(),
       "isRework": true,
     };
     final roomResult = roomRepository.getLocalRoomByRoomId(roomID);
@@ -399,6 +400,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
     final String wallID = wall["mobileWallCode"];
     Map<String, dynamic> newWall = {
       "roomID": roomID,
+      "wallID": wall["wallId"],
       "wallDirection": wall["direction"],
       "wallCondition": "",
       "wallConditions": [],
@@ -418,6 +420,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
       "wireLength": "",
       "mobilewallcode": wallID,
       "objectIDs": [],
+      "createdAt": DateTime.now().toIso8601String(),
       "isCompleted": false,
       "isRework": true,
     };

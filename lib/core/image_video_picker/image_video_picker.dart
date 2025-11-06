@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -184,21 +184,38 @@ class ImageVideoPicker {
   }
 
   Future<String?> pickAndSaveImage({String? appendedPath}) async {
-    if (await _requestStoragePermission() &&
-        await _requestCameraPermissions()) {
-      final XFile? image = await _imagePicker.pickImage(
-        source: ImageSource.camera,
-      );
-      String? newPath;
-      if (image != null) {
-        CustomLogger.p(image.path, message: "Image Path");
-        newPath = await _saveFile(
-          sourceFile: File(image.path),
-          appendedPath: appendedPath,
+    if (await _requestStoragePermission()) {
+      try {
+        final XFile? image = await _imagePicker.pickImage(
+          source: ImageSource.camera,
         );
-        CustomLogger.p(newPath, message: "Image New Path");
+        String? newPath;
+        if (image != null) {
+          CustomLogger.p(image.path, message: "Image Path");
+          newPath = await _saveFile(
+            sourceFile: File(image.path),
+            appendedPath: appendedPath,
+          );
+          CustomLogger.p(newPath, message: "Image New Path");
+        }
+        return newPath;
+      } on PlatformException catch (e) {
+        if (e.code == 'camera_access_denied' || e.code == 'permission_denied') {
+          await _requestCameraPermissions();
+        } else {
+          showCustomSnackBar(
+            message:
+                "Unable to open the camera. Please try again or check your device settings.",
+          );
+        }
+        return null;
+      } catch (_) {
+        showCustomSnackBar(
+          message:
+              "Unable to open the camera. Please try again or check your device settings.",
+        );
+        return null;
       }
-      return newPath;
     } else {
       showCustomSnackBar(message: 'Please allow permission to capture images.');
       return null;
@@ -209,23 +226,40 @@ class ImageVideoPicker {
     bool isLargeVideo = false,
     String? appendedPath,
   }) async {
-    if (await _requestStoragePermission() &&
-        await _requestCameraPermissions(isVideo: true)) {
-      final XFile? video = await _imagePicker.pickVideo(
-        source: ImageSource.camera,
-        maxDuration: isLargeVideo ? null : const Duration(seconds: 30),
-      );
-      String? newPath;
-      if (video != null) {
-        CustomLogger.p(video.path, message: "Video Path");
-        newPath = await _saveFile(
-          sourceFile: File(video.path),
-          isVideo: true,
-          appendedPath: appendedPath,
+    if (await _requestStoragePermission()) {
+      try {
+        final XFile? video = await _imagePicker.pickVideo(
+          source: ImageSource.camera,
+          maxDuration: isLargeVideo ? null : const Duration(seconds: 30),
         );
-        CustomLogger.p(newPath, message: "Video New Path");
+        String? newPath;
+        if (video != null) {
+          CustomLogger.p(video.path, message: "Video Path");
+          newPath = await _saveFile(
+            sourceFile: File(video.path),
+            isVideo: true,
+            appendedPath: appendedPath,
+          );
+          CustomLogger.p(newPath, message: "Video New Path");
+        }
+        return newPath;
+      } on PlatformException catch (e) {
+        if (e.code == 'camera_access_denied' || e.code == 'permission_denied') {
+          await _requestCameraPermissions(isVideo: true);
+        } else {
+          showCustomSnackBar(
+            message:
+                "Unable to open the camera. Please try again or check your device settings.",
+          );
+        }
+        return null;
+      } catch (_) {
+        showCustomSnackBar(
+          message:
+              "Unable to open the camera. Please try again or check your device settings.",
+        );
+        return null;
       }
-      return newPath;
     } else {
       showCustomSnackBar(message: 'Please allow permission to record videos.');
       return null;
@@ -233,27 +267,44 @@ class ImageVideoPicker {
   }
 
   Future<String?> pickImage({required ImageSource source}) async {
-    if (await _requestStoragePermission() &&
-        await _requestCameraPermissions()) {
-      final XFile? image = await _imagePicker.pickImage(source: source);
-      String? newPath;
-      if (image != null) {
-        CustomLogger.p(image.path, message: "Image Path");
-        final File? compressedFile = await _compressImage(
-          File(image.path),
-          image.path,
-        );
-        if (compressedFile != null) {
-          newPath = compressedFile.path;
+    if (await _requestStoragePermission()) {
+      try {
+        final XFile? image = await _imagePicker.pickImage(source: source);
+        String? newPath;
+        if (image != null) {
+          CustomLogger.p(image.path, message: "Image Path");
+          final File? compressedFile = await _compressImage(
+            File(image.path),
+            image.path,
+          );
+          if (compressedFile != null) {
+            newPath = compressedFile.path;
+          } else {
+            showCustomSnackBar(
+              message: 'Image compression failed. Please try again.',
+            );
+            return null;
+          }
+          CustomLogger.p(newPath, message: "Image New Path");
+        }
+        return newPath;
+      } on PlatformException catch (e) {
+        if (e.code == 'camera_access_denied' || e.code == 'permission_denied') {
+          await _requestCameraPermissions();
         } else {
           showCustomSnackBar(
-            message: 'Image compression failed. Please try again.',
+            message:
+                "Unable to open the camera. Please try again or check your device settings.",
           );
-          return null;
         }
-        CustomLogger.p(newPath, message: "Image New Path");
+        return null;
+      } catch (_) {
+        showCustomSnackBar(
+          message:
+              "Unable to open the camera. Please try again or check your device settings.",
+        );
+        return null;
       }
-      return newPath;
     } else {
       showCustomSnackBar(message: 'Please allow permission to capture images.');
       return null;
@@ -261,27 +312,44 @@ class ImageVideoPicker {
   }
 
   Future<String?> pickVideo({required ImageSource source}) async {
-    if (await _requestStoragePermission() &&
-        await _requestCameraPermissions(isVideo: true)) {
-      final XFile? video = await _imagePicker.pickVideo(
-        source: source,
-        maxDuration: const Duration(seconds: 30),
-      );
-      String? newPath;
-      if (video != null) {
-        CustomLogger.p(video.path, message: "Video Path");
-        final File? compressedFile = await _compressVideo(File(video.path));
-        if (compressedFile != null) {
-          newPath = compressedFile.path;
+    if (await _requestStoragePermission()) {
+      try {
+        final XFile? video = await _imagePicker.pickVideo(
+          source: source,
+          maxDuration: const Duration(seconds: 30),
+        );
+        String? newPath;
+        if (video != null) {
+          CustomLogger.p(video.path, message: "Video Path");
+          final File? compressedFile = await _compressVideo(File(video.path));
+          if (compressedFile != null) {
+            newPath = compressedFile.path;
+          } else {
+            showCustomSnackBar(
+              message: 'Video compression failed. Please try again.',
+            );
+            return null;
+          }
+          CustomLogger.p(newPath, message: "Video New Path");
+        }
+        return newPath;
+      } on PlatformException catch (e) {
+        if (e.code == 'camera_access_denied' || e.code == 'permission_denied') {
+          await _requestCameraPermissions(isVideo: true);
         } else {
           showCustomSnackBar(
-            message: 'Video compression failed. Please try again.',
+            message:
+                "Unable to open the camera. Please try again or check your device settings.",
           );
-          return null;
         }
-        CustomLogger.p(newPath, message: "Video New Path");
+        return null;
+      } catch (_) {
+        showCustomSnackBar(
+          message:
+              "Unable to open the camera. Please try again or check your device settings.",
+        );
+        return null;
       }
-      return newPath;
     } else {
       showCustomSnackBar(message: 'Please allow permission to record videos.');
       return null;

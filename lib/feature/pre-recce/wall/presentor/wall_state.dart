@@ -12,6 +12,7 @@ class WallState extends Equatable {
   final double? width;
   final double? area;
   final String measurementImagePath;
+  final bool savingDataLocally;
   const WallState({
     this.status = ApiStatus.initial,
     this.objects = const <Map<String, dynamic>>[],
@@ -22,6 +23,7 @@ class WallState extends Equatable {
     this.width,
     this.area,
     this.measurementImagePath = "",
+    this.savingDataLocally = false,
   });
 
   WallState copywith({
@@ -34,6 +36,7 @@ class WallState extends Equatable {
     double? width,
     double? area,
     String? measurementImagePath,
+    bool? savingDataLocally,
   }) {
     return WallState(
       status: status ?? this.status,
@@ -45,6 +48,7 @@ class WallState extends Equatable {
       width: width ?? this.width,
       area: area ?? this.area,
       measurementImagePath: measurementImagePath ?? this.measurementImagePath,
+      savingDataLocally: savingDataLocally ?? this.savingDataLocally,
     );
   }
 
@@ -59,5 +63,6 @@ class WallState extends Equatable {
     height,
     width,
     measurementImagePath,
+    savingDataLocally,
   ];
 }
