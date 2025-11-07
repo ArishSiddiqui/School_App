@@ -23,7 +23,8 @@ class AddRoomForm extends StatefulWidget {
 class _AddRoomFormState extends State<AddRoomForm> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final ValueNotifier<String?> _roomTypeNotifier = ValueNotifier<String?>(null);
-  final TextEditingController floorController = TextEditingController();
+  final ValueNotifier<String?> _floorNotifier = ValueNotifier<String?>(null);
+  // final TextEditingController floorController = TextEditingController();
   final TextEditingController roomNameController = TextEditingController();
   Map<String, dynamic> roomTypeData = {};
   final TextEditingController wallNumberController = TextEditingController(
@@ -40,7 +41,8 @@ class _AddRoomFormState extends State<AddRoomForm> {
     if (widget.room != null) {
       roomTypeData = Map<String, dynamic>.from(widget.room?["roomtype"] ?? {});
       _roomTypeNotifier.value = roomTypeData["name"];
-      floorController.text = widget.room?["floor"].toString() ?? "";
+      // floorController.text = widget.room?["floor"].toString() ?? "";
+      _floorNotifier.value = widget.room?["floor"];
       roomNameController.text = widget.room?["roomname"];
       wallNumberController.text = widget.room?["noofwalls"].toString() ?? "";
     }
@@ -88,15 +90,39 @@ class _AddRoomFormState extends State<AddRoomForm> {
                           key: _formKey,
                           child: ListView(
                             children: [
-                              CustomTextField(
-                                controller: floorController,
-                                validator: (val) {
-                                  if (val == null || val.isEmpty) {
-                                    return "Required";
-                                  }
-                                  return null;
+                              // CustomTextField(
+                              //   controller: floorController,
+                              //   validator: (val) {
+                              //     if (val == null || val.isEmpty) {
+                              //       return "Required";
+                              //     }
+                              //     return null;
+                              //   },
+                              //   label: "Floor",
+                              // ),
+                              ValueListenableBuilder(
+                                valueListenable: _floorNotifier,
+                                builder: (context, val, _) {
+                                  return CustomDropDownFormField(
+                                    value: val,
+                                    label: "Floor",
+                                    validator: (val) {
+                                      if (val == null || val.isEmpty) {
+                                        return "Required";
+                                      }
+                                      return null;
+                                    },
+                                    items: floorTypes
+                                        .map<DropdownMenuItem<String>>(
+                                          (String f) => DropdownMenuItem(
+                                            value: f,
+                                            child: Text(f),
+                                          ),
+                                        )
+                                        .toList(),
+                                    onChanged: (v) => _floorNotifier.value = v,
+                                  );
                                 },
-                                label: "Floor",
                               ),
                               const SizedBox(height: 16.0),
                               ValueListenableBuilder(
@@ -218,7 +244,8 @@ class _AddRoomFormState extends State<AddRoomForm> {
                                     }
                                     final Map<String, dynamic> roomData = {
                                       "mobileroomcode": roomID,
-                                      "floor": floorController.text,
+                                      "floor": _floorNotifier.value,
+                                      // "floor": floorController.text,
                                       "roomtype": roomTypeData,
                                       "roomname": roomNameController.text,
                                       "noofwalls": int.parse(

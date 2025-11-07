@@ -23,6 +23,15 @@ String userID = "";
 String userName = "";
 //! Master DB Data
 List<Map<String, dynamic>> roomTypes = [];
+List<String> floorTypes = [
+  'Ground Floor',
+  'First Floor',
+  'Second Floor',
+  'Third Floor',
+  'Fourth Floor',
+  'Fifth Floor',
+  'Above Fifth Floor',
+];
 List<Map<String, dynamic>> wallConditions = [];
 List<Map<String, dynamic>> objects = [];
 List<Map<String, dynamic>> executionRemarks = [];

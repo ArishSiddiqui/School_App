@@ -396,25 +396,6 @@ class WallPageState extends ConsumerState<WallPage> {
                           Expanded(
                             child: CustomTextField(
                               canEdit: !isSynced,
-                              controller: heightController,
-                              onChanged: (height) => notifier.calculateArea(
-                                height: height,
-                                width: widthController.text,
-                              ),
-                              keyboardType: TextInputType.number,
-                              validator: (val) {
-                                if (val == null || val.isEmpty) {
-                                  return "Required";
-                                }
-                                return null;
-                              },
-                              label: "Height (inch)",
-                              hint: "in",
-                            ),
-                          ),
-                          Expanded(
-                            child: CustomTextField(
-                              canEdit: !isSynced,
                               controller: widthController,
                               onChanged: (width) => notifier.calculateArea(
                                 width: width,
@@ -428,6 +409,25 @@ class WallPageState extends ConsumerState<WallPage> {
                                 return null;
                               },
                               label: "Width (inch)",
+                              hint: "in",
+                            ),
+                          ),
+                          Expanded(
+                            child: CustomTextField(
+                              canEdit: !isSynced,
+                              controller: heightController,
+                              onChanged: (height) => notifier.calculateArea(
+                                height: height,
+                                width: widthController.text,
+                              ),
+                              keyboardType: TextInputType.number,
+                              validator: (val) {
+                                if (val == null || val.isEmpty) {
+                                  return "Required";
+                                }
+                                return null;
+                              },
+                              label: "Height (inch)",
                               hint: "in",
                             ),
                           ),
