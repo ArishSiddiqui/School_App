@@ -41,10 +41,8 @@ class PanelTile extends StatelessWidget {
                 children: [
                   Text(
                     panel["panelName"] ?? "",
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 16.0,
+                      fontSize: 14.0,
                       color: ColorsConst.textDarkBlack,
                       fontWeight: FontWeight.w600,
                     ),

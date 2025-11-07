@@ -62,4 +62,14 @@ class HomeRepositoryImpl implements HomeRepository {
       return Left(LocalDBFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> logOutUser() async {
+    try {
+      await localDataSource.logOut();
+      return const Right(null);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
 }

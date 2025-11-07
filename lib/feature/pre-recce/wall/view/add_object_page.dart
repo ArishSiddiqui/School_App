@@ -33,54 +33,54 @@ class AddObjectPage extends ConsumerWidget {
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      appBar: CustomAppBar(
+      appBar: const CustomAppBar(
         showBackButton: true,
-        actions: isSynced
-            ? null
-            : [
-                IconButton(
-                  onPressed: state.status == ApiStatus.loading
-                      ? null
-                      : () => showModalBottomSheet(
-                          backgroundColor: ColorsConst.white,
-                          isScrollControlled: true,
-                          constraints: BoxConstraints(
-                            maxHeight: screenHeight! * 0.8,
-                          ),
-                          isDismissible: false,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadiusGeometry.circular(24.0),
-                          ),
-                          context: context,
-                          builder: (context) => AddObjectForm(
-                            wallData: wallData,
-                            folderAppendedPath: folderAppendedPath,
-                            wallHeight: state.height!,
-                            wallWidth: state.width!,
-                          ),
-                        ),
-                  icon: const Icon(Icons.add, color: ColorsConst.violet),
-                  tooltip: "Add Obstacle",
-                ),
-              ],
+        // actions: isSynced
+        //     ? null
+        //     : [
+        //         IconButton(
+        //           onPressed: state.savingDataLocally
+        //               ? null
+        //               : () => showModalBottomSheet(
+        //                   backgroundColor: ColorsConst.white,
+        //                   isScrollControlled: true,
+        //                   constraints: BoxConstraints(
+        //                     maxHeight: screenHeight! * 0.8,
+        //                   ),
+        //                   isDismissible: false,
+        //                   shape: RoundedRectangleBorder(
+        //                     borderRadius: BorderRadiusGeometry.circular(24.0),
+        //                   ),
+        //                   context: context,
+        //                   builder: (context) => AddObjectForm(
+        //                     wallData: wallData,
+        //                     folderAppendedPath: folderAppendedPath,
+        //                     wallHeight: state.height!,
+        //                     wallWidth: state.width!,
+        //                   ),
+        //                 ),
+        //           icon: const Icon(Icons.add, color: ColorsConst.violet),
+        //           tooltip: "Add Obstacle",
+        //         ),
+        //       ],
       ),
-      floatingActionButton: state.status == ApiStatus.loading || isSynced
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: () => notifier.updateAdditionalWallData(
-                wallData: wallData,
-                widgetKey: aiAreaKey,
-                wDWidgetKey: aiAreaWDKey,
-                folderAppendedPath: folderAppendedPath,
-              ),
-              backgroundColor: ColorsConst.violet,
-              foregroundColor: ColorsConst.white,
-              icon: const Icon(Icons.sync_rounded),
-              label: const Text(
-                "Update",
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
+      // floatingActionButton: state.savingDataLocally || isSynced
+      //     ? null
+      //     : FloatingActionButton.extended(
+      //         onPressed: () => notifier.updateAdditionalWallData(
+      //           wallData: wallData,
+      //           widgetKey: aiAreaKey,
+      //           wDWidgetKey: aiAreaWDKey,
+      //           folderAppendedPath: folderAppendedPath,
+      //         ),
+      //         backgroundColor: ColorsConst.violet,
+      //         foregroundColor: ColorsConst.white,
+      //         icon: const Icon(Icons.sync_rounded),
+      //         label: const Text(
+      //           "Update",
+      //           style: TextStyle(fontWeight: FontWeight.w600),
+      //         ),
+      //       ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,7 +130,7 @@ class AddObjectPage extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16.0),
+            const SizedBox(height: 8.0),
             AspectRatio(
               aspectRatio: 1,
               child: state.isAIImage
@@ -559,37 +559,103 @@ class AddObjectPage extends ConsumerWidget {
             ),
             const SizedBox(height: 16.0),
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.only(bottom: 80.0),
-                itemBuilder: (context, index) => ObjectTile(
-                  isSynced: isSynced,
-                  object: state.objects[index],
-                  onDeleteTap: () => notifier.deleteObject(
-                    object: state.objects[index],
-                    wallData: wallData,
-                  ),
-                  onEditTap: () => showModalBottomSheet(
-                    backgroundColor: ColorsConst.white,
-                    isScrollControlled: true,
-                    constraints: BoxConstraints(maxHeight: screenHeight! * 0.8),
-                    isDismissible: false,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(24.0),
+              child: state.savingDataLocally
+                  ? const UpdatingWallInfo()
+                  : Stack(
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        ListView.separated(
+                          padding: const EdgeInsets.only(bottom: 80.0),
+                          itemBuilder: (context, index) => ObjectTile(
+                            isSynced: isSynced,
+                            object: state.objects[index],
+                            onDeleteTap: () => notifier.deleteObject(
+                              object: state.objects[index],
+                              wallData: wallData,
+                            ),
+                            onEditTap: () => showModalBottomSheet(
+                              backgroundColor: ColorsConst.white,
+                              isScrollControlled: true,
+                              constraints: BoxConstraints(
+                                maxHeight: screenHeight! * 0.8,
+                              ),
+                              isDismissible: false,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadiusGeometry.circular(
+                                  24.0,
+                                ),
+                              ),
+                              context: context,
+                              builder: (context) => AddObjectForm(
+                                wallData: wallData,
+                                folderAppendedPath: folderAppendedPath,
+                                wallHeight: state.height!,
+                                wallWidth: state.width!,
+                                objectData: state.objects[index],
+                              ),
+                            ),
+                          ),
+                          separatorBuilder: (_, __) => const Divider(
+                            height: 0.0,
+                            color: ColorsConst.borderGrey,
+                          ),
+                          itemCount: state.objects.length,
+                        ),
+                        if (!isSynced) ...[
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12.0,
+                              horizontal: 16.0,
+                            ),
+                            child: Row(
+                              spacing: 12.0,
+                              children: [
+                                Expanded(
+                                  child: CustomButton(
+                                    name: "Add Obstacle",
+                                    variant: ButtonVariant.outlined,
+                                    disable: state.savingDataLocally,
+                                    onTap: () => showModalBottomSheet(
+                                      backgroundColor: ColorsConst.white,
+                                      isScrollControlled: true,
+                                      constraints: BoxConstraints(
+                                        maxHeight: screenHeight! * 0.8,
+                                      ),
+                                      isDismissible: false,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(24.0),
+                                      ),
+                                      context: context,
+                                      builder: (context) => AddObjectForm(
+                                        wallData: wallData,
+                                        folderAppendedPath: folderAppendedPath,
+                                        wallHeight: state.height!,
+                                        wallWidth: state.width!,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: CustomButton(
+                                    name: "Update",
+                                    disable: state.savingDataLocally,
+                                    onTap: () =>
+                                        notifier.updateAdditionalWallData(
+                                          wallData: wallData,
+                                          widgetKey: aiAreaKey,
+                                          wDWidgetKey: aiAreaWDKey,
+                                          folderAppendedPath:
+                                              folderAppendedPath,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                    context: context,
-                    builder: (context) => AddObjectForm(
-                      wallData: wallData,
-                      folderAppendedPath: folderAppendedPath,
-                      wallHeight: state.height!,
-                      wallWidth: state.width!,
-                      objectData: state.objects[index],
-                    ),
-                  ),
-                ),
-                separatorBuilder: (_, __) =>
-                    const Divider(height: 0.0, color: ColorsConst.borderGrey),
-                itemCount: state.objects.length,
-              ),
             ),
           ],
         ),

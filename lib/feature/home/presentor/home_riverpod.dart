@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../config/navigation/navigator.dart';
 import '../../../core/const/app_const.dart';
 import '../../../core/networkChecker/network_checker.dart';
 import '../../../core/utils/custom_utils.dart';
@@ -149,6 +150,18 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
       _getObstacle(),
       _getExecutionRemarks(),
     ]);
+  }
+
+  Future<void> logOut() async {
+    final result = await repository.logOutUser();
+    result.fold(
+      (failure) {
+        showCustomSnackBar(message: failure.message ?? "Failed to log out");
+      },
+      (_) {
+        Head.offAll(AppPages.login);
+      },
+    );
   }
 }
 

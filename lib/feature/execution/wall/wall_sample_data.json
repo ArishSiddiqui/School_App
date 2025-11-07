@@ -40,5 +40,6 @@
     "startedAt": "",
     "completedAt": "",
     "objectIDs": [],
-    "isCompleted": false
+    "isCompleted": false,
+    "isRework": true
 }

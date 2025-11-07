@@ -5,11 +5,13 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/const/app_const.dart';
 import '../../core/custom/custom.dart';
+import '../../core/logManager/log_manager.dart';
 
 class DioClient {
   late Dio _dio;
 
   DioClient() {
+    const String _event = "api_request";
     _dio = Dio(
       BaseOptions(
         baseUrl: AppConst.baseUrl,
@@ -23,6 +25,12 @@ class DioClient {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
+          // Trace event for request
+          LogManager.traceEvent(
+            _event,
+            "API Request Initiated",
+            metadata: {"path": options.path, "method": options.method},
+          );
           // Add headers
           // options.headers['Content-Type'] = 'application/json';
           // You can add other default headers here as well
@@ -52,6 +60,16 @@ class DioClient {
           return handler.next(options); // Continue with the request
         },
         onResponse: (response, handler) {
+          // Trace event for successful response
+          LogManager.traceEvent(
+            _event,
+            "API Response Received",
+            metadata: {
+              "path": response.requestOptions.path,
+              "method": response.requestOptions.method,
+              "statusCode": response.statusCode,
+            },
+          );
           if (!kReleaseMode) {
             CustomLogger.p("---Response---");
             CustomLogger.p(response.statusCode, message: "Status Code");
@@ -61,6 +79,16 @@ class DioClient {
           return handler.next(response); // Continue with the response
         },
         onError: (error, handler) {
+          // Trace event for error
+          LogManager.traceEvent(
+            _event,
+            "API Request Failed",
+            metadata: {
+              "path": error.requestOptions.path,
+              "method": error.requestOptions.method,
+              "statusCode": error.response?.statusCode,
+            },
+          );
           // Handle errors
           if (!kReleaseMode) {
             CustomLogger.p("---Error---");

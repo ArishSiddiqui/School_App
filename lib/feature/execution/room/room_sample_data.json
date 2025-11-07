@@ -25,5 +25,6 @@
     },
     "createdAt": "",
     "isSynced": false,
-    "syncedAt": ""
+    "syncedAt": "",
+    "isRework": true
 }

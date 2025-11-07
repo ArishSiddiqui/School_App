@@ -702,6 +702,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                       .map<String>((wC) => wC["id"])
                       .toList();
               Map<String, dynamic> wallData = {
+                "wallId": wall["wallID"],
                 "wallDirection": wall["wallDirection"],
                 "wallCondition": wallConditionsIds.join(", "),
                 "wallExecution": wall["wallExecution"] ?? true ? 1 : 2,
@@ -896,6 +897,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
           "floor": data["floor"],
           "roomvideo": roomVideoUrl,
           "mobileroomcode": data["mobileroomcode"],
+          "isRework": data["isRework"] ?? false,
+          "createdDateInMobile": data["createdAt"],
         };
         completeRoomData.addAll(roomData);
         final storeWallsResult = repository.getLocalWallsByWallIds(
@@ -925,6 +928,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                       .map<String>((wC) => wC["id"])
                       .toList();
               Map<String, dynamic> wallData = {
+                "wallId": wall["wallID"],
                 "wallDirection": wall["wallDirection"],
                 "wallCondition": wallConditionsIds.join(", "),
                 "wallExecution": wall["wallExecution"] ?? true ? 1 : 2,
@@ -941,6 +945,8 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
                 "wallAreaSqft": wall["wallAreaSqft"],
                 "lengthOfWire": double.parse(wall["wireLength"] ?? "0.0"),
                 "mobilewallcode": wall["mobilewallcode"],
+                "starDateFromMobile": wall["createdAt"],
+                "endDateFromMobile": wall["completedAt"],
               };
               final storeObjectResult = wallRepository
                   .getLocalObjectsByObjectIds(

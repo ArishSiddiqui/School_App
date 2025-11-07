@@ -268,7 +268,10 @@ Future<void> init() async {
     () => HomeDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton<HomeLocalDataSource>(
-    () => HomeLocalDataSourceImpl(masterDBPref: sl(instanceName: masterBox)),
+    () => HomeLocalDataSourceImpl(
+      masterDBPref: sl(instanceName: masterBox),
+      userDBPref: sl(instanceName: userBox),
+    ),
   );
   sl.registerLazySingleton<ForgotPasswordDataSource>(
     () => ForgotPasswordDataSourceImpl(dioClient: sl()),

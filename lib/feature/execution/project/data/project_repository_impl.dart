@@ -120,6 +120,28 @@ class ExecutionProjectRepositoryImpl implements ExecutionProjectRepository {
   }
 
   @override
+  Either<Failure, Map<String, dynamic>> getLocalPanelByPanelId(String id) {
+    try {
+      final response = localDataSource.getPanelByPanelID(id);
+      return Right(response);
+    } on LocalDBException catch (e) {
+      return Left(LocalDBFailure(e.message ?? "Local DB exception occured"));
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteLocalPanel(String id) async {
+    try {
+      await localDataSource.deletePanel(id);
+      return const Right(null);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, void>> createRoomLocally({
     required String id,
     required Map<String, dynamic> room,
@@ -129,6 +151,28 @@ class ExecutionProjectRepositoryImpl implements ExecutionProjectRepository {
       return const Right(null);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Either<Failure, Map<String, dynamic>> getLocalRoomByRoomId(String roomID) {
+    try {
+      final response = localDataSource.getRoomByRoomID(roomID);
+      return Right(response);
+    } on LocalDBException catch (e) {
+      return Left(LocalDBFailure(e.message ?? "Local DB exception occured"));
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteLocalRoom(String id) async {
+    try {
+      await localDataSource.deleteRoom(id);
+      return const Right(null);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
     }
   }
 
@@ -146,6 +190,28 @@ class ExecutionProjectRepositoryImpl implements ExecutionProjectRepository {
   }
 
   @override
+  Either<Failure, Map<String, dynamic>> getLocalWallByWallId(String id) {
+    try {
+      final response = localDataSource.getWallByWallID(id);
+      return Right(response);
+    } on LocalDBException catch (e) {
+      return Left(LocalDBFailure(e.message ?? "Local DB exception occured"));
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteLocalWall(String id) async {
+    try {
+      await localDataSource.deleteWall(id);
+      return const Right(null);
+    } catch (e) {
+      return Left(LocalDBFailure(e.toString()));
+    }
+  }
+
+  @override
   Either<Failure, List<Map<String, dynamic>>> getLocalPanelsByPanelIds(
     List<String> ids,
   ) {
@@ -156,7 +222,7 @@ class ExecutionProjectRepositoryImpl implements ExecutionProjectRepository {
       return Left(LocalDBFailure(e.toString()));
     }
   }
-  
+
   @override
   Either<Failure, Map<String, dynamic>> getLocalPlanByID(String planID) {
     try {

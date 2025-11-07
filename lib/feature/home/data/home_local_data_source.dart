@@ -1,4 +1,5 @@
 import '../../../../config/local_storage/app_local_prefs.dart';
+import '../../../core/const/app_const.dart';
 
 abstract class HomeLocalDataSource {
   Future<void> storeMasterData({
@@ -6,11 +7,16 @@ abstract class HomeLocalDataSource {
     required List<Map<String, dynamic>> data,
   });
   List<Map<String, dynamic>> getMasterData(String id);
+  Future<void> logOut();
 }
 
 class HomeLocalDataSourceImpl implements HomeLocalDataSource {
   final AppLocalPrefs masterDBPref;
-  HomeLocalDataSourceImpl({required this.masterDBPref});
+  final AppLocalPrefs userDBPref;
+  HomeLocalDataSourceImpl({
+    required this.masterDBPref,
+    required this.userDBPref,
+  });
 
   @override
   Future<void> storeMasterData({
@@ -28,5 +34,10 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
     return ((masterDBPref.readWithType(id) ?? []) as List)
         .map((d) => Map<String, dynamic>.from(d))
         .toList();
+  }
+
+  @override
+  Future<void> logOut() async {
+    await userDBPref.delete(userDataKey);
   }
 }
