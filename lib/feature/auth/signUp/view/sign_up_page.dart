@@ -134,8 +134,8 @@ class _SignUpPageState extends State<SignUpPage> {
                         if (val == null || val.isEmpty) {
                           return 'Please enter Password';
                         }
-                        if (val.length < 8) {
-                          return '';
+                        if (!val.isStrongPassword) {
+                          return "Enter a strong password (8+ chars, upper & lower case, number, and symbol).";
                         }
                         return null;
                       },

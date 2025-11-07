@@ -228,31 +228,6 @@ class _AddObjectFormState extends State<AddObjectForm> {
                           children: [
                             Expanded(
                               child: CustomTextField(
-                                controller: heightController,
-                                onChanged: (height) {
-                                  topController.clear();
-                                  bottomController.clear();
-                                  calculateArea(
-                                    height: height,
-                                    width: widthController.text,
-                                  );
-                                },
-                                keyboardType: TextInputType.number,
-                                validator: (val) {
-                                  if (val == null || val.isEmpty) {
-                                    return "Required";
-                                  } else if (double.parse(val) < 1.0 ||
-                                      double.parse(val) > widget.wallHeight) {
-                                    return "Invalid height";
-                                  }
-                                  return null;
-                                },
-                                label: "Height (inch)",
-                                hint: "in",
-                              ),
-                            ),
-                            Expanded(
-                              child: CustomTextField(
                                 controller: widthController,
                                 onChanged: (width) {
                                   rightController.clear();
@@ -273,6 +248,31 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                   return null;
                                 },
                                 label: "Width (inch)",
+                                hint: "in",
+                              ),
+                            ),
+                            Expanded(
+                              child: CustomTextField(
+                                controller: heightController,
+                                onChanged: (height) {
+                                  topController.clear();
+                                  bottomController.clear();
+                                  calculateArea(
+                                    height: height,
+                                    width: widthController.text,
+                                  );
+                                },
+                                keyboardType: TextInputType.number,
+                                validator: (val) {
+                                  if (val == null || val.isEmpty) {
+                                    return "Required";
+                                  } else if (double.parse(val) < 1.0 ||
+                                      double.parse(val) > widget.wallHeight) {
+                                    return "Invalid height";
+                                  }
+                                  return null;
+                                },
+                                label: "Height (inch)",
                                 hint: "in",
                               ),
                             ),

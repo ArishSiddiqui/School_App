@@ -137,6 +137,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 horizontal: 25.0,
               ),
               child: Row(
+                spacing: 8.0,
                 children: [
                   Container(
                     width: 40,
@@ -149,13 +150,14 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    "Hi, $userName",
-                    style: const TextStyle(
-                      fontSize: 20.0,
-                      color: ColorsConst.textBlack,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Text(
+                      "Hi, $userName",
+                      style: const TextStyle(
+                        fontSize: 20.0,
+                        color: ColorsConst.textBlack,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
