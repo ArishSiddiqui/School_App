@@ -35,10 +35,10 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
     );
   }
 
-  void goToImageViewerPage(String imgUrl) {
+  void goToImageViewerPage(String imgUrl, {bool isNetwork = true}) {
     Head.to(
       AppPages.imageViewer,
-      arguments: VideoImageViewerData(path: imgUrl, isNetwork: true),
+      arguments: VideoImageViewerData(path: imgUrl, isNetwork: isNetwork),
     );
   }
 
@@ -185,14 +185,12 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
     }
   }
 
-  Future<String?> _uploadVRIImage({
+  Future<List<String>> _uploadVRIImage({
     required Map<String, dynamic> planData,
-    required String folderAppendedPath,
+    required List<String> images,
   }) async {
-    final String? imgPath = await picker.pickAndSaveImage(
-      appendedPath: folderAppendedPath,
-    );
-    if (imgPath != null) {
+    List<String> uploadedImages = [];
+    for (String imgPath in images) {
       final Map<String, dynamic> postData = {
         'SchoolCode': planData["schoolCode"],
         'PlanId': planData["planId"],
@@ -204,30 +202,29 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
         path: imgPath,
         postData: postData,
       );
-      return imageResult.fold(
+      imageResult.fold(
         (failure) {
           showCustomSnackBar(
             message: failure.message ?? 'Failed to upload VRI Image',
           );
-          return null;
         },
         (apiData) {
-          final String rawImgUrl = (apiData["data"] as List).first;
-          final String imgUrl = rawImgUrl.replaceFirst(
-            '~',
-            AppConst.imgBaseUrl,
-          );
-          return imgUrl;
+          final String imgUrl = (apiData["data"] as List).first;
+          uploadedImages.add(imgUrl);
         },
       );
-    } else {
-      return null;
     }
+    return uploadedImages;
   }
 
-  Future<void> uploadVRIData({required Map<String, dynamic> schoolData}) async {
-    final String folderAppendedPath =
-        "PreRecce/${schoolData["projectId"]}/${schoolData["planId"]}";
+  void gotoVriPage({required Map<String, dynamic> plan}) {
+    Head.to(AppPages.uploadVriImages, arguments: plan);
+  }
+
+  Future<void> uploadVRIData({
+    required Map<String, dynamic> schoolData,
+    required List<String> images,
+  }) async {
     final isConnected = await NetworkChecker.hasInternetConnection();
     if (isConnected) {
       state = state.copywith(status: ApiStatus.loading);
@@ -239,11 +236,11 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
         state = state.copywith(status: ApiStatus.initial);
         return;
       }
-      final String? vriUrl = await _uploadVRIImage(
-        folderAppendedPath: folderAppendedPath,
+      final List<String> vriUrls = await _uploadVRIImage(
+        images: images,
         planData: schoolData,
       );
-      if (vriUrl == null) {
+      if (vriUrls.isEmpty) {
         showCustomSnackBar(
           message: "Failed to upload VRI image. Please try again.",
         );
@@ -258,7 +255,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
         "schoolId": schoolData["schoolId"],
         "vriLatitude": position.latitude.toString(),
         "vriLongitude": position.longitude.toString(),
-        "vriImage": vriUrl,
+        "vriImage": vriUrls,
         "userId": userID,
       };
       final result = await repository.uploadVRIData(vriData: vriData);
@@ -268,7 +265,7 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
           showCustomSnackBar(message: failure.message ?? 'An error occurred');
         },
         (apiData) async {
-          schoolData["vriImageUrl"] = vriUrl;
+          schoolData["vriImageUrlList"] = vriUrls;
           schoolData["latitude"] = position.latitude;
           schoolData["longitude"] = position.longitude;
           final storeResult = await repository.storePlanLocally(

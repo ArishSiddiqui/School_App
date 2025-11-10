@@ -168,9 +168,12 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
                                 onTileTap: () => notifier.goToRoomPage(
                                   school: state.searchedPlans[index],
                                 ),
-                                onVRIUpload: () => notifier.uploadVRIData(
-                                  schoolData: state.searchedPlans[index],
+                                onVRIUpload: () => notifier.gotoVriPage(
+                                  plan: state.searchedPlans[index],
                                 ),
+                                // onVRIUpload: () => notifier.uploadVRIData(
+                                //   schoolData: state.searchedPlans[index],
+                                // ),
                               ),
                               separatorBuilder: (_, __) =>
                                   const SizedBox(height: 28.0),

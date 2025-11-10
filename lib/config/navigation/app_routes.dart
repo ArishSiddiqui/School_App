@@ -1,3 +1,4 @@
+import 'package:can_image/feature/pre-recce/project/view/upload_vri_images_page.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/custom/custom.dart';
@@ -86,6 +87,12 @@ class AppRoutes {
       AppPages.consentForm => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => ConsentFormPage(
+          schoolData: settings.arguments as Map<String, dynamic>,
+        ),
+      ),
+      AppPages.uploadVriImages => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => UploadVriImagesPage(
           schoolData: settings.arguments as Map<String, dynamic>,
         ),
       ),
@@ -315,7 +322,7 @@ class AppRoutes {
       ),
       AppPages.raiseTicketHistory => MaterialPageRoute(
         settings: settings,
-        builder: (BuildContext context) => RaiseIssueHistoryPage(),
+        builder: (BuildContext context) => const RaiseIssueHistoryPage(),
       ),
       _ => MaterialPageRoute(
         settings: settings,

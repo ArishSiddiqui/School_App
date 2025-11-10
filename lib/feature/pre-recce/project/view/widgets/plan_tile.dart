@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:can_image/core/const/app_const.dart';
-import 'package:dotted_border/dotted_border.dart';
+// import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -30,10 +30,12 @@ class PlanTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final double? latitude = plan["latitude"];
     final double? longitude = plan["longitude"];
-    final String vriUrl = plan["vriImageUrl"] ?? "";
+    // final String vriUrl = plan["vriImageUrl"] ?? "";
+    final bool imageNotUploaded =
+        plan["vriImageUrlList"] == null || plan["vriImageUrlList"].isEmpty;
     return GestureDetector(
       onTap: () {
-        if (plan["vriImageUrl"] == null || plan["vriImageUrl"].isEmpty) {
+        if (imageNotUploaded) {
           showCustomSnackBar(
             message: "Please upload the VRI image to continue.",
           );
@@ -127,63 +129,67 @@ class PlanTile extends StatelessWidget {
                             onTap: onButtonTap,
                           ),
                   ),
-                  const QuestionText(text: "VRI Photo"),
-                  const SizedBox(height: 16.0),
-                  GestureDetector(
-                    onTap: vriUrl.isEmpty ? onVRIUpload : null,
-                    child: AspectRatio(
-                      aspectRatio: 16 / 9,
-                      child: DottedBorder(
-                        radius: const Radius.circular(8.0),
-                        borderType: BorderType.RRect,
-                        strokeWidth: 0.5,
-                        color: ColorsConst.purple,
-                        dashPattern: const [8, 2],
-                        child: Container(
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8.0),
-                            color: ColorsConst.lightPurple,
-                            image: vriUrl.isEmpty
-                                ? null
-                                : DecorationImage(
-                                    image: NetworkImage(vriUrl),
-                                    fit: BoxFit.cover,
-                                  ),
-                          ),
-                          child: vriUrl.isNotEmpty
-                              ? null
-                              : Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    SvgPicture.asset(
-                                      AssetIcons.vri,
-                                      colorFilter: ColorFilter.mode(
-                                        ColorsConst.violet.withValues(
-                                          alpha: 0.5,
-                                        ),
-                                        BlendMode.srcIn,
-                                      ),
-                                      width: 24,
-                                      height: 24,
-                                    ),
-                                    const SizedBox(height: 12.0),
-                                    Text(
-                                      "+ Add Photo",
-                                      style: TextStyle(
-                                        color: ColorsConst.violet.withValues(
-                                          alpha: 0.5,
-                                        ),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                        ),
-                      ),
-                    ),
+                  CustomButton(
+                    name: "${imageNotUploaded ? "Upload" : "View"} VRI Photos",
+                    onTap: onVRIUpload,
                   ),
+                  // const QuestionText(text: "VRI Photo"),
+                  // const SizedBox(height: 16.0),
+                  // GestureDetector(
+                  //   onTap: vriUrl.isEmpty ? onVRIUpload : null,
+                  //   child: AspectRatio(
+                  //     aspectRatio: 16 / 9,
+                  //     child: DottedBorder(
+                  //       radius: const Radius.circular(8.0),
+                  //       borderType: BorderType.RRect,
+                  //       strokeWidth: 0.5,
+                  //       color: ColorsConst.purple,
+                  //       dashPattern: const [8, 2],
+                  //       child: Container(
+                  //         alignment: Alignment.center,
+                  //         decoration: BoxDecoration(
+                  //           borderRadius: BorderRadius.circular(8.0),
+                  //           color: ColorsConst.lightPurple,
+                  //           image: vriUrl.isEmpty
+                  //               ? null
+                  //               : DecorationImage(
+                  //                   image: NetworkImage(vriUrl),
+                  //                   fit: BoxFit.cover,
+                  //                 ),
+                  //         ),
+                  //         child: vriUrl.isNotEmpty
+                  //             ? null
+                  //             : Column(
+                  //                 mainAxisAlignment: MainAxisAlignment.center,
+                  //                 crossAxisAlignment: CrossAxisAlignment.center,
+                  //                 children: [
+                  //                   SvgPicture.asset(
+                  //                     AssetIcons.vri,
+                  //                     colorFilter: ColorFilter.mode(
+                  //                       ColorsConst.violet.withValues(
+                  //                         alpha: 0.5,
+                  //                       ),
+                  //                       BlendMode.srcIn,
+                  //                     ),
+                  //                     width: 24,
+                  //                     height: 24,
+                  //                   ),
+                  //                   const SizedBox(height: 12.0),
+                  //                   Text(
+                  //                     "+ Add Photo",
+                  //                     style: TextStyle(
+                  //                       color: ColorsConst.violet.withValues(
+                  //                         alpha: 0.5,
+                  //                       ),
+                  //                       fontWeight: FontWeight.w600,
+                  //                     ),
+                  //                   ),
+                  //                 ],
+                  //               ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                   if (longitude != null && latitude != null) ...[
                     const SizedBox(height: 12.0),
                     Row(
