@@ -8,6 +8,7 @@ import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 // import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -100,6 +101,10 @@ class OtherRoomStateNotifier extends StateNotifier<OtherRoomState> {
             "serverUrl": "",
           },
         };
+        LogManager.traceEvent(
+          gesture,
+          "User picked a room video — saved locally for later upload to the server within Other flow.",
+        );
         await _updateRoom(id: id, room: preVideoData);
         getRoomByRoomID(id);
       }
@@ -479,6 +484,10 @@ class OtherRoomStateNotifier extends StateNotifier<OtherRoomState> {
         );
         if (!hasError) {
           // CustomLogger.pP(completeRoomData);
+          LogManager.traceEvent(
+            gesture,
+            "Sharing complete room data to server for Room ID: $roomID within Other Flow.",
+          );
           final result = await repository.uploadRoomData(
             roomData: completeRoomData,
           );

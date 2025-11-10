@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -249,6 +250,10 @@ class ProjectStateNotifier extends StateNotifier<ProjectState> {
         state = state.copywith(status: ApiStatus.initial);
         return;
       }
+      LogManager.traceEvent(
+        gesture,
+        "User triggered the upload action for VRI images.",
+      );
       final Map<String, dynamic> vriData = {
         "schoolId": schoolData["schoolId"],
         "vriLatitude": position.latitude.toString(),

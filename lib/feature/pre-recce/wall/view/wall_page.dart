@@ -9,6 +9,7 @@ import '../../../../core/const/app_const.dart';
 import '../../../../core/const/asset_const.dart';
 import '../../../../core/const/color_const.dart';
 import '../../../../core/custom/custom.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../presentor/wall_riverpod.dart';
 import 'widgets/widgets.dart';
@@ -100,6 +101,10 @@ class WallPageState extends ConsumerState<WallPage> {
                       updatedWall["wallWidth"] = state.width;
                       updatedWall["wallAreaSqft"] = state.area;
                       if (!isSynced) {
+                        LogManager.traceEvent(
+                          gesture,
+                          "User updated wall data partially on Wall Page.",
+                        );
                         await notifier.updateWallData(
                           id: updatedWall["mobilewallcode"],
                           wall: updatedWall,

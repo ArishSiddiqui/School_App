@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
 import 'wall_repository.dart';
@@ -304,6 +305,10 @@ class WallStateNotifier extends StateNotifier<WallState> {
     wallData["completedAt"] = isCompleted
         ? DateTime.now().toIso8601String()
         : null;
+    LogManager.traceEvent(
+      gesture,
+      "User updated complete wall data on Add Obstacle page.",
+    );
     await updateWallData(id: wallData["mobilewallcode"], wall: wallData);
     state = state.copywith(savingDataLocally: false);
   }
@@ -335,6 +340,10 @@ class WallStateNotifier extends StateNotifier<WallState> {
     required Map<String, dynamic> wallData,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
+    LogManager.traceEvent(
+      gesture,
+      "User deleted a wall obstacle on the Add Obstacle page.",
+    );
     final storeResult = await repository.deleteLocalObject(
       object["mobileobstaclecode"],
     );

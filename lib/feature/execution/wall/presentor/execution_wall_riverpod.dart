@@ -7,6 +7,7 @@ import 'package:v_video_compressor/v_video_compressor.dart';
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
 import 'execution_wall_repository.dart';
@@ -80,6 +81,10 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
       "panelImages": state.panelImages,
       "isCompleted": true,
     };
+    LogManager.traceEvent(
+      gesture,
+      "User completed and updated panel data in Execution Flow.",
+    );
     final storeResult = await repository.updatePanelLocally(
       id: id,
       panel: panelAdditionalData,
@@ -148,6 +153,10 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
           "isCompleted": isCompleted,
           "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
         };
+        LogManager.traceEvent(
+          gesture,
+          "User picked and saved wall image within Execution Flow.",
+        );
         await _updateWallData(id: wallID, wall: wallData);
       }
     } catch (e) {
@@ -204,6 +213,10 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
           "isCompleted": isCompleted,
           "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
         };
+        LogManager.traceEvent(
+          gesture,
+          "User picked and saved monitoring video within Execution Flow.",
+        );
         await _updateWallData(id: id, wall: videoData);
       }
     } catch (e) {
@@ -258,6 +271,10 @@ class ExecutionWallStateNotifier extends StateNotifier<ExecutionWallState> {
         "isCompleted": isCompleted,
         "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
       };
+      LogManager.traceEvent(
+        gesture,
+        "User deleted wall image at index $index within Execution Flow.",
+      );
       _updateWallData(id: id, wall: wallData);
     } catch (e) {
       showCustomSnackBar(message: e.toString());

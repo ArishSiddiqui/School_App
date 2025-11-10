@@ -10,6 +10,7 @@ import 'package:v_video_compressor/v_video_compressor.dart';
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -114,6 +115,10 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         appendedPath: folderAppendedPath,
       );
       if (videoPath != null) {
+        LogManager.traceEvent(
+          gesture,
+          "User picked a room video — saved locally for later upload to the server.",
+        );
         final List<String> vPaths = videoPath.split(",");
         final String id = roomData["mobileroomcode"];
         if (state.videoPath.isNotEmpty) {
@@ -180,6 +185,10 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
 
   Future<void> deleteRoom(String id) async {
     state = state.copywith(status: ApiStatus.loading);
+    LogManager.traceEvent(
+      gesture,
+      "User initiated delete action on existing class: $id.",
+    );
     final localResult = await repository.deleteLocalRoom(id);
     localResult.fold(
       (failure) {
@@ -349,6 +358,12 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
     String? successMessage,
   }) async {
     state = state.copywith(status: ApiStatus.loading);
+    LogManager.traceEvent(
+      gesture,
+      isUpdating
+          ? "User initiated 'Update Existing Class' action for Class ID: $id."
+          : "User initiated 'Add New Class' action.",
+    );
     final storeResult = await repository.storeRoomLocally(id: id, room: room);
     storeResult.fold(
       (failure) {
@@ -774,6 +789,10 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
         );
         if (!hasError) {
           // CustomLogger.pP(completeRoomData);
+          LogManager.traceEvent(
+            gesture,
+            "Sharing complete room data to server for Room ID: $roomID",
+          );
           final result = await repository.uploadRoomData(
             roomData: completeRoomData,
           );
@@ -847,6 +866,10 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
       final isConnected = await NetworkChecker.hasInternetConnection();
       if (isConnected) {
         if (zipFilePath != null) {
+          LogManager.traceEvent(
+            gesture,
+            "User attempted to share complete room data for ID $roomID in ZIP format",
+          );
           await ShareUtil.shareFile(zipFilePath);
         } else {
           showCustomSnackBar(message: "Zip file missing. Kindly try again.");

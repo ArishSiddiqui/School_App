@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
 import 'sign_up_repository.dart';
@@ -25,6 +26,10 @@ class SignUpStateNotifier extends StateNotifier<SignUpState> {
       "password": password,
       "uid": AppConst.deviceID,
     };
+    LogManager.traceEvent(
+      gesture,
+      "User initiated the account creation process.",
+    );
     final result = await repository.signUp(signUpData);
     await result.fold(
       (failure) {

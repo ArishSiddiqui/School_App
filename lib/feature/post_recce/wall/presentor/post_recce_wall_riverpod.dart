@@ -6,6 +6,7 @@ import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/custom/custom.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
 import 'post_recce_wall_repository.dart';
@@ -78,6 +79,10 @@ class PostRecceWallStateNotifier extends StateNotifier<PostRecceWallState> {
       "panelImagesToUpload": state.panelImages,
       "isCompleted": true,
     };
+    LogManager.traceEvent(
+      gesture,
+      "User completed and updated panel data in Post Recce Flow.",
+    );
     final storeResult = await repository.updatePanelLocally(
       id: id,
       panel: panelAdditionalData,
