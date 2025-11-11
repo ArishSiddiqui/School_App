@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +11,7 @@ import 'config/navigation/navigator.dart';
 import 'core/const/app_const.dart';
 import 'core/const/theme_const.dart';
 import 'core/custom/custom.dart';
+import 'core/logManager/log_manager.dart';
 import 'injection_container.dart' as di;
 
 void main() async {
@@ -20,7 +24,43 @@ void main() async {
   Hive.init(dir.path);
   await AppConst.init();
   await di.init();
-  runApp(const ProviderScope(child: MyApp()));
+
+  // Capture Flutter framework errors
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.dumpErrorToConsole(details);
+    LogManager.traceEvent(
+      'FlutterError',
+      details.exceptionAsString(),
+      metadata: {
+        'context': details.context?.toDescription(),
+        'stack': details.stack?.toString(),
+        'library': details.library,
+      },
+    );
+  };
+
+  // Capture errors on PlatformDispatcher
+  PlatformDispatcher.instance.onError = (error, stack) {
+    LogManager.traceEvent(
+      'PlatformDispatcherError',
+      error.toString(),
+      metadata: {'stack': stack.toString()},
+    );
+    return true;
+  };
+
+  runZonedGuarded(
+    () async {
+      runApp(const ProviderScope(child: MyApp()));
+    },
+    (error, stack) {
+      LogManager.traceEvent(
+        'UncaughtError',
+        error.toString(),
+        metadata: {'stack': stack.toString()},
+      );
+    },
+  );
 }
 
 class MyApp extends StatelessWidget {

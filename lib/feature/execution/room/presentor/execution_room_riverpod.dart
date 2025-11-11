@@ -8,6 +8,7 @@ import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/networkChecker/network_checker.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
@@ -100,6 +101,10 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
             "serverUrl": "",
           },
         };
+        LogManager.traceEvent(
+          gesture,
+          "User picked a pre room video — saved locally for later upload to the server within Execution flow.",
+        );
         await _updateRoom(id: id, room: preVideoData);
         getRoomByRoomID(id);
       }
@@ -160,6 +165,10 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
             "serverUrl": "",
           },
         };
+        LogManager.traceEvent(
+          gesture,
+          "User picked a post room video — saved locally for later upload to the server within Execution flow.",
+        );
         await _updateRoom(id: id, room: postVideoData);
         getRoomByRoomID(id);
       }
@@ -659,6 +668,10 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
               },
             );
             if (!hasError) {
+              LogManager.traceEvent(
+                gesture,
+                "Sharing complete room data to server for Room ID: $roomID within Execution Flow.",
+              );
               final result = await repository.uploadRoomData(
                 roomData: completeRoomData,
               );
@@ -741,6 +754,10 @@ class ExecutionRoomStateNotifier extends StateNotifier<ExecutionRoomState> {
       final isConnected = await NetworkChecker.hasInternetConnection();
       if (isConnected) {
         if (zipFilePath != null) {
+          LogManager.traceEvent(
+            gesture,
+            "Sharing complete room data for ID $roomID in ZIP format within Execution Flow.",
+          );
           await ShareUtil.shareFile(zipFilePath);
         } else {
           showCustomSnackBar(message: "Zip file missing. Kindly try again.");

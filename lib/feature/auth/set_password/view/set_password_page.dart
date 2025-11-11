@@ -1,3 +1,4 @@
+import 'package:can_image/core/extensions/custom_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -97,8 +98,8 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                           if (val == null || val.isEmpty) {
                             return 'Please enter new password';
                           }
-                          if (val.length < 8) {
-                            return 'Password must be at least 8 characters';
+                          if (!val.isStrongPassword) {
+                            return "Enter a strong password (8+ chars, upper & lower case, number, and symbol).";
                           }
                           return null;
                         },
@@ -155,7 +156,7 @@ class _SetPasswordPageState extends ConsumerState<SetPasswordPage> {
                       const SizedBox(height: 8.0),
                       CustomButton(
                         name: "Back to login",
-                        variant: ButtonVariant.outlined, // outlined style looks closer to your design
+                        variant: ButtonVariant.outlined,
                         onTap: () => Head.offAll(AppPages.login),
                       ),
                     ],

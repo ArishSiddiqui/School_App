@@ -17,6 +17,7 @@ class AppPages {
   //* Pre Recce
   static const String preRecceProject = '/preRecceProject';
   static const String consentForm = '/consentForm';
+  static const String uploadVriImages = '/uploadVriImages';
   static const String preRecceRoom = '/preRecceRoom';
   static const String preRecceRoomDetail = '/preRecceRoomDetail';
   static const String preRecceWall = '/preRecceWall';

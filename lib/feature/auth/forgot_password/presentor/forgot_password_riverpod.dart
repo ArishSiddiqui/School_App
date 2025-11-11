@@ -2,6 +2,7 @@ import 'package:can_image/core/const/app_const.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
 import 'forgot_password_repository.dart';
@@ -15,6 +16,10 @@ class ForgotPasswordStateNotifier extends StateNotifier<ForgotPasswordState> {
   Future<void> goToOtp(String mobileNo) async {
     state = state.copywith(status: ApiStatus.loading);
     final forgotData = {"mobileNo": mobileNo};
+    LogManager.traceEvent(
+      gesture,
+      "User initiated OTP send action from the Forgot Password page.",
+    );
     final result = await repository.getOtp(forgotData);
     result.fold(
       (failure) {

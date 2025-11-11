@@ -35,6 +35,7 @@ List<String> floorTypes = [
 List<Map<String, dynamic>> wallConditions = [];
 List<Map<String, dynamic>> objects = [];
 List<Map<String, dynamic>> executionRemarks = [];
+const String gesture = "gesture";
 //* End
 
 const String masterBox = "masterBox";

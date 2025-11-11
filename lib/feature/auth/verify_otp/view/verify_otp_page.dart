@@ -78,7 +78,7 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                               Container(
                                 height: 3,
                                 width: 50,
-                                color: ColorsConst.violet, // underline bar
+                                color: ColorsConst.violet,
                               ),
                             ],
                           ),
@@ -94,14 +94,10 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                       const SizedBox(height: 50),
                       Center(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment
-                              .start, // 👈 this aligns to start
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Padding(
-                              padding: EdgeInsets.only(
-                                left: 24.0,
-                                top: 24.0,
-                              ), // 👈 adjust values
+                              padding: EdgeInsets.only(left: 24.0, top: 24.0),
                               child: Text(
                                 "Enter OTP",
                                 style: TextStyle(
@@ -133,8 +129,7 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                             const SizedBox(height: 8),
                             CustomButton(
                               name: "Back to login",
-                              variant: ButtonVariant
-                                  .outlined, // outlined style looks closer to your design
+                              variant: ButtonVariant.outlined,
                               onTap: () => Head.offAll(AppPages.login),
                             ),
                             Padding(
@@ -161,9 +156,9 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                                         recognizer: TapGestureRecognizer()
                                           ..onTap = state.showTimer
                                               ? null
-                                              : () {
-                                                  notifier.startTimer();
-                                                },
+                                              : () => notifier.resendOtp(
+                                                  widget.mobileNo,
+                                                ),
                                         style: const TextStyle(
                                           color: ColorsConst.black,
                                           fontWeight: FontWeight.w600,

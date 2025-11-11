@@ -11,6 +11,7 @@ import '../../../../../core/const/app_const.dart';
 import '../../../../../core/const/asset_const.dart';
 import '../../../../../core/const/color_const.dart';
 import '../../../../../core/custom/custom.dart';
+import '../../../../../core/logManager/log_manager.dart';
 import '../../../../../core/utils/custom_utils.dart';
 import '../../presentor/wall_riverpod.dart';
 import 'widgets.dart';
@@ -634,6 +635,10 @@ class _AddObjectFormState extends State<AddObjectForm> {
                                 "billable": billable.value,
                                 "isCompleted": true,
                               };
+                              LogManager.traceEvent(
+                                gesture,
+                                "User ${widget.objectData != null ? "updated" : "added"} a wall obstacle on the Add Obstacle page.",
+                              );
                               await notifier.addObject(
                                 id: objectID,
                                 object: object,

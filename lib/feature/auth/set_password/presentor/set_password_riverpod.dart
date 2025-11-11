@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
 import 'set_password_repository.dart';
@@ -19,6 +20,7 @@ class SetPasswordStateNotifier extends StateNotifier<SetPasswordState> {
   void resetPassword({required String password, required String userId}) async {
     state = state.copywith(status: ApiStatus.loading);
     final passwordData = {"newPassword": password, "userid": userId};
+    LogManager.traceEvent(gesture, "User initiated password reset flow.");
     final result = await repository.setNewPassword(passwordData);
     result.fold(
       (failure) {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
 import '../../../../core/image_video_picker/image_video_picker.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
 import 'other_wall_repository.dart';
@@ -139,6 +140,10 @@ class OtherWallStateNotifier extends StateNotifier<OtherWallState> {
           "isCompleted": isCompleted,
           "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
         };
+        LogManager.traceEvent(
+          gesture,
+          "User selected an image of the wall — saved locally under the Other flow.",
+        );
         await _updateWallData(id: wallID, wall: wallData);
       }
     } catch (e) {
@@ -192,6 +197,11 @@ class OtherWallStateNotifier extends StateNotifier<OtherWallState> {
         "isCompleted": isCompleted,
         "completedAt": isCompleted ? DateTime.now().toIso8601String() : null,
       };
+      LogManager.traceEvent(
+        gesture,
+        "User deleted an image of the wall at index $index within the Other flow.",
+      );
+
       _updateWallData(id: id, wall: wallData);
     } catch (e) {
       showCustomSnackBar(message: e.toString());

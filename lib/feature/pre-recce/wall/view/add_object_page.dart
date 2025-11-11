@@ -33,54 +33,7 @@ class AddObjectPage extends ConsumerWidget {
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      appBar: const CustomAppBar(
-        showBackButton: true,
-        // actions: isSynced
-        //     ? null
-        //     : [
-        //         IconButton(
-        //           onPressed: state.savingDataLocally
-        //               ? null
-        //               : () => showModalBottomSheet(
-        //                   backgroundColor: ColorsConst.white,
-        //                   isScrollControlled: true,
-        //                   constraints: BoxConstraints(
-        //                     maxHeight: screenHeight! * 0.8,
-        //                   ),
-        //                   isDismissible: false,
-        //                   shape: RoundedRectangleBorder(
-        //                     borderRadius: BorderRadiusGeometry.circular(24.0),
-        //                   ),
-        //                   context: context,
-        //                   builder: (context) => AddObjectForm(
-        //                     wallData: wallData,
-        //                     folderAppendedPath: folderAppendedPath,
-        //                     wallHeight: state.height!,
-        //                     wallWidth: state.width!,
-        //                   ),
-        //                 ),
-        //           icon: const Icon(Icons.add, color: ColorsConst.violet),
-        //           tooltip: "Add Obstacle",
-        //         ),
-        //       ],
-      ),
-      // floatingActionButton: state.savingDataLocally || isSynced
-      //     ? null
-      //     : FloatingActionButton.extended(
-      //         onPressed: () => notifier.updateAdditionalWallData(
-      //           wallData: wallData,
-      //           widgetKey: aiAreaKey,
-      //           wDWidgetKey: aiAreaWDKey,
-      //           folderAppendedPath: folderAppendedPath,
-      //         ),
-      //         backgroundColor: ColorsConst.violet,
-      //         foregroundColor: ColorsConst.white,
-      //         icon: const Icon(Icons.sync_rounded),
-      //         label: const Text(
-      //           "Update",
-      //           style: TextStyle(fontWeight: FontWeight.w600),
-      //         ),
-      //       ),
+      appBar: const CustomAppBar(showBackButton: true),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

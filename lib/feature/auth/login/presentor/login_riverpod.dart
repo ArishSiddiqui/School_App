@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
 import 'login_repository.dart';
@@ -22,6 +23,7 @@ class LoginStateNotifier extends StateNotifier<LoginState> {
       "password": password,
       "uid": AppConst.deviceID,
     };
+    LogManager.traceEvent(gesture, "User attempted to log in.");
     final result = await repository.login(loginData);
     await result.fold(
       (failure) {

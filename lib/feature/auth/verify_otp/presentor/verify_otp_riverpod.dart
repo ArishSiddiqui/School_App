@@ -4,19 +4,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/navigation/navigator.dart';
 import '../../../../core/const/app_const.dart';
+import '../../../../core/logManager/log_manager.dart';
 import '../../../../core/utils/custom_utils.dart';
 import '../../../../injection_container.dart';
+import '../../forgot_password/presentor/forgot_password_repository.dart';
 import 'verify_otp_repository.dart';
 import 'verify_otp_state.dart';
 
 class VerfiyOtpStateNotifier extends StateNotifier<VerfiyOtpState> {
   final VerfiyOtpRepository repository;
-  VerfiyOtpStateNotifier({required this.repository})
-    : super(const VerfiyOtpState());
+  final ForgotPasswordRepository forgotRepository;
+  VerfiyOtpStateNotifier({
+    required this.repository,
+    required this.forgotRepository,
+  }) : super(const VerfiyOtpState());
 
   Timer? _timer;
 
-  void startTimer() {
+  void _startTimer() {
     _timer?.cancel();
     state = state.copywith(showTimer: true);
 
@@ -29,6 +34,25 @@ class VerfiyOtpStateNotifier extends StateNotifier<VerfiyOtpState> {
         _timer?.cancel();
       }
     });
+  }
+
+  Future<void> resendOtp(String mobileNo) async {
+    state = state.copywith(status: ApiStatus.loading);
+    final forgotData = {"mobileNo": mobileNo};
+    LogManager.traceEvent(
+      gesture,
+      "User initiated resend OTP action from the Verify Otp page.",
+    );
+    final result = await forgotRepository.getOtp(forgotData);
+    result.fold(
+      (failure) {
+        state = state.copywith(status: ApiStatus.error);
+        showCustomSnackBar(message: failure.message ?? 'An error occurred');
+      },
+      (apiData) {
+        _startTimer();
+      },
+    );
   }
 
   void udateCanVerify(bool val) {
