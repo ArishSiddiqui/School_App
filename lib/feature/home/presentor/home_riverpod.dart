@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/navigation/navigator.dart';
 import '../../../core/const/app_const.dart';
+import '../../../core/logManager/log_manager.dart';
 import '../../../core/networkChecker/network_checker.dart';
 import '../../../core/utils/custom_utils.dart';
 import '../../../injection_container.dart';
@@ -150,6 +153,59 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
       _getObstacle(),
       _getExecutionRemarks(),
     ]);
+  }
+
+  Future<void> uploadLogFile() async {
+    final isConnected = await NetworkChecker.hasInternetConnection();
+    if (isConnected) {
+      final dateTimeResult = repository.getLogUploadedDateTime();
+      await dateTimeResult.fold(
+        (failure) {
+          showCustomSnackBar(
+            message:
+                failure.message ?? "Failed to get log uploaded date & time.",
+          );
+        },
+        (data) async {
+          if (data == null) {
+            await _uploadLog();
+          } else {
+            final DateTime uploadedAt = DateTime.parse(data);
+            final DateTime now = DateTime.now();
+            final difference = now.difference(uploadedAt);
+            final int differenceInDay = difference.inDays;
+            if (differenceInDay > 1) {
+              await _uploadLog();
+            }
+          }
+        },
+      );
+    }
+  }
+
+  Future<void> _uploadLog() async {
+    state = state.copywith(status: ApiStatus.loading);
+    final File? logFile = await LogManager.latestLogFile;
+    if (logFile != null) {
+      final Map<String, dynamic> logData = {
+        "UserId": userID,
+        "LogFileUrl": "",
+        "LogDateTime": DateTime.now().toIso8601String(),
+      };
+      final uploadResult = await repository.uploadLogFile(
+        filePath: logFile.path,
+        logData: logData,
+      );
+      await uploadResult.fold((_) {}, (data) async {
+        final localResult = await repository.updateLogUploadedDateTime(
+          DateTime.now().toIso8601String(),
+        );
+        await localResult.fold((_) {}, (_) async {
+          await LogManager.clearLogFile();
+        });
+      });
+    }
+    state = state.copywith(status: ApiStatus.initial);
   }
 
   Future<void> logOut() async {

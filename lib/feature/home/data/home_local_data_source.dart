@@ -7,6 +7,8 @@ abstract class HomeLocalDataSource {
     required List<Map<String, dynamic>> data,
   });
   List<Map<String, dynamic>> getMasterData(String id);
+  String? getLogUploadDateTime();
+  Future<void> updateLogUploadDateTime(String dateTime);
   Future<void> logOut();
 }
 
@@ -39,5 +41,15 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
   @override
   Future<void> logOut() async {
     await userDBPref.delete(userDataKey);
+  }
+
+  @override
+  String? getLogUploadDateTime() {
+    return userDBPref.readWithType(logUploadedAtKey);
+  }
+
+  @override
+  Future<void> updateLogUploadDateTime(String dateTime) async {
+    await userDBPref.createOrUpdateWithType<String>(logUploadedAtKey, dateTime);
   }
 }

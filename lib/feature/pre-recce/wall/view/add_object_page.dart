@@ -287,38 +287,43 @@ class AddObjectPage extends ConsumerWidget {
                                                               ),
                                                             ),
                                                           ],
-                                                          Column(
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .min,
-                                                            children: [
-                                                              FittedBox(
-                                                                child: Text(
-                                                                  o["objectType"]["name"],
-                                                                  style: const TextStyle(
-                                                                    color: ColorsConst
-                                                                        .white,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold,
+                                                          if (height > 3.0 &&
+                                                              width > 3.0) ...[
+                                                            Column(
+                                                              mainAxisSize:
+                                                                  MainAxisSize
+                                                                      .min,
+                                                              children: [
+                                                                Flexible(
+                                                                  child: FittedBox(
+                                                                    child: Text(
+                                                                      o["objectType"]["name"],
+                                                                      style: const TextStyle(
+                                                                        color: ColorsConst
+                                                                            .white,
+                                                                        fontWeight:
+                                                                            FontWeight.bold,
+                                                                      ),
+                                                                    ),
                                                                   ),
                                                                 ),
-                                                              ),
-                                                              // Dimenssion of Object
-                                                              FittedBox(
-                                                                child: Text(
-                                                                  "H: $height\", W: $width\"",
-                                                                  style: const TextStyle(
-                                                                    color: ColorsConst
-                                                                        .white,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w500,
+                                                                // Dimenssion of Object
+                                                                Flexible(
+                                                                  child: FittedBox(
+                                                                    child: Text(
+                                                                      "H: $height\", W: $width\"",
+                                                                      style: const TextStyle(
+                                                                        color: ColorsConst
+                                                                            .white,
+                                                                        fontWeight:
+                                                                            FontWeight.w500,
+                                                                      ),
+                                                                    ),
                                                                   ),
                                                                 ),
-                                                              ),
-                                                            ],
-                                                          ),
+                                                              ],
+                                                            ),
+                                                          ],
                                                         ],
                                                       ),
                                                     ),

@@ -48,6 +48,7 @@ const String executionRemarkKey = "executionRemark";
 const String userBox = "userBox";
 const String userLanguage = "userLanguage";
 const String userDataKey = "userData";
+const String logUploadedAtKey = "logUploadedAt";
 //# Pre Recce Table
 const String preRecceProjectBox = "preRecceProjectBox";
 const String preReccePlanBox = "preReccePlanBox";

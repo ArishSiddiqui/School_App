@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:can_image/config/navigation/navigator.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/const/color_const.dart';
+import '../../../config/navigation/navigator.dart';
 import '../../../core/appChecker/app_checker.dart';
 import '../../../core/const/asset_const.dart';
 import '../../../core/const/app_const.dart';
@@ -72,7 +72,10 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   initialize() async {
-    ref.read(homeProvider.notifier).getAllMasterData();
+    // ref.read(homeProvider.notifier).getAllMasterData();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await ref.read(homeProvider.notifier).uploadLogFile();
+    });
   }
 
   final List<Map<String, dynamic>> services = [
@@ -115,74 +118,78 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // final state = ref.watch(homeProvider);
+    final state = ref.watch(homeProvider);
     return Scaffold(
       key: _scaffoldKey,
       appBar: CustomAppBar(
-        actions: [
-          IconButton(
-            onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
-            icon: const Icon(Icons.menu_rounded),
-          ),
-        ],
+        actions: state.status == ApiStatus.loading
+            ? null
+            : [
+                IconButton(
+                  onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+                  icon: const Icon(Icons.menu_rounded),
+                ),
+              ],
       ),
-      endDrawer: const HomeDrawer(),
+      endDrawer: state.status == ApiStatus.loading ? null : const HomeDrawer(),
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 20.0,
-                horizontal: 25.0,
-              ),
-              child: Row(
-                spacing: 8.0,
+        child: state.status == ApiStatus.loading
+            ? const CustomLoader()
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      image: DecorationImage(
-                        image: AssetImage(AssetImages.man),
-                        fit: BoxFit.cover,
-                      ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 20.0,
+                      horizontal: 25.0,
+                    ),
+                    child: Row(
+                      spacing: 8.0,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            image: DecorationImage(
+                              image: AssetImage(AssetImages.man),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            "Hi, $userName",
+                            style: const TextStyle(
+                              fontSize: 20.0,
+                              color: ColorsConst.textBlack,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Expanded(
-                    child: Text(
-                      "Hi, $userName",
-                      style: const TextStyle(
-                        fontSize: 20.0,
-                        color: ColorsConst.textBlack,
-                        fontWeight: FontWeight.bold,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 8.0,
+                      ),
+                      itemCount: services.length,
+                      itemBuilder: (context, index) => Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: DashBoardCard(
+                          name: services[index]["name"],
+                          image: services[index]["image"],
+                          pageName: services[index]["pageName"],
+                          color: services[index]["color"],
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 8.0,
-                ),
-                itemCount: services.length,
-                itemBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.only(bottom: 16.0),
-                  child: DashBoardCard(
-                    name: services[index]["name"],
-                    image: services[index]["image"],
-                    pageName: services[index]["pageName"],
-                    color: services[index]["color"],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

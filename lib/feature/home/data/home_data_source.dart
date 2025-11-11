@@ -1,11 +1,17 @@
 import 'dart:convert';
 
+import 'package:http_parser/http_parser.dart';
+
 import '../../../config/dio/dio_config.dart';
 import '../../../core/error/exceptions.dart';
 import 'package:dio/dio.dart';
 
 abstract class HomeDataSource {
   Future<List<Map<String, dynamic>>> getMasterData(String name);
+  Future<Map<String, dynamic>> uploadLog({
+    required Map<String, dynamic> logData,
+    required String filePath,
+  });
 }
 
 class HomeDataSourceImpl implements HomeDataSource {
@@ -30,6 +36,39 @@ class HomeDataSourceImpl implements HomeDataSource {
       }
     } else {
       throw const ServerException('Failed to get Master data');
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadLog({
+    required Map<String, dynamic> logData,
+    required String filePath,
+  }) async {
+    Map<String, dynamic> formData = {
+      'LogFile': await MultipartFile.fromFile(
+        filePath,
+        filename: filePath.split("/").last,
+        contentType: MediaType('text', 'plain'),
+      ),
+    };
+    formData.addAll(logData);
+    var data = FormData.fromMap(formData);
+    final response = await dioClient.dio.request(
+      'MobileApp/UploadMobileLogs',
+      options: Options(
+        method: 'POST',
+        headers: {"Content-Type": "multipart/form-data"},
+      ),
+      data: data,
+    );
+    if (response.statusCode == 200) {
+      if (response.data["status"] == 200) {
+        return response.data as Map<String, dynamic>;
+      } else {
+        throw ServerException(response.data["message"] ?? "Failed to log file");
+      }
+    } else {
+      throw const ServerException('Failed to Log File');
     }
   }
 }
