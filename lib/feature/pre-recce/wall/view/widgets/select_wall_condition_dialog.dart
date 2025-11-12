@@ -73,8 +73,8 @@ class _SelectWallConditionDialogState extends State<SelectWallConditionDialog> {
                   children: [
                     Icon(
                       isSelected
-                          ? Icons.radio_button_checked_rounded
-                          : Icons.radio_button_off_rounded,
+                          ? Icons.check_box_rounded
+                          : Icons.check_box_outline_blank_rounded,
                       color: isSelected
                           ? ColorsConst.indigo
                           : ColorsConst.iconGrey,

@@ -33,7 +33,8 @@ List<String> floorTypes = [
   'Above Fifth Floor',
 ];
 List<Map<String, dynamic>> wallConditions = [];
-List<Map<String, dynamic>> objects = [];
+List<Map<String, dynamic>> billableObjects = [];
+List<Map<String, dynamic>> nonBillableObjects = [];
 List<Map<String, dynamic>> executionRemarks = [];
 const String gesture = "gesture";
 //* End
@@ -42,12 +43,14 @@ const String masterBox = "masterBox";
 //! Keys in master DB
 const String roomTypeKey = "roomType";
 const String conditionTypeKey = "conditionType";
-const String objectTypeKey = "objectType";
+const String billableObjectTypeKey = "billableObjectType";
+const String nonBillableObjectTypeKey = "nonBillableObjectType";
 const String executionRemarkKey = "executionRemark";
 //* End
 const String userBox = "userBox";
 const String userLanguage = "userLanguage";
 const String userDataKey = "userData";
+const String logUploadedAtKey = "logUploadedAt";
 //# Pre Recce Table
 const String preRecceProjectBox = "preRecceProjectBox";
 const String preReccePlanBox = "preReccePlanBox";

@@ -30,6 +30,15 @@ class LogManager {
     );
   }
 
+  /// Getter to retrieve the latest log file
+  static Future<File?> get latestLogFile async {
+    if (await _logFile?.exists() ?? false) {
+      return _logFile;
+    } else {
+      return null;
+    }
+  }
+
   /// Static method to log an event
   static Future<void> traceEvent(
     String eventType,

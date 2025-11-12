@@ -11,7 +11,7 @@ class DioClient {
   late Dio _dio;
 
   DioClient() {
-    const String _event = "api_request";
+    const String event = "api_request";
     _dio = Dio(
       BaseOptions(
         baseUrl: AppConst.baseUrl,
@@ -27,7 +27,7 @@ class DioClient {
         onRequest: (options, handler) {
           // Trace event for request
           LogManager.traceEvent(
-            _event,
+            event,
             "API Request Initiated",
             metadata: {"path": options.path, "method": options.method},
           );
@@ -62,7 +62,7 @@ class DioClient {
         onResponse: (response, handler) {
           // Trace event for successful response
           LogManager.traceEvent(
-            _event,
+            event,
             "API Response Received",
             metadata: {
               "path": response.requestOptions.path,
@@ -81,7 +81,7 @@ class DioClient {
         onError: (error, handler) {
           // Trace event for error
           LogManager.traceEvent(
-            _event,
+            event,
             "API Request Failed",
             metadata: {
               "path": error.requestOptions.path,
@@ -95,9 +95,27 @@ class DioClient {
             CustomLogger.p(error.requestOptions.path, message: "Path");
             CustomLogger.pP(error.requestOptions.headers, message: "Headers");
             CustomLogger.p(error.requestOptions.method, message: "Method");
-            CustomLogger.pP(error.requestOptions.data, message: "Data Sent");
             CustomLogger.p(error.response?.statusCode, message: "Status Code");
             CustomLogger.pP(error.response?.data, message: "Data Received");
+            if (error.requestOptions.data is FormData) {
+              final formData = error.requestOptions.data as FormData;
+              CustomLogger.p("---FormData Sent---");
+              for (final entry in formData.fields) {
+                CustomLogger.p("${entry.key}: ${entry.value}");
+              }
+              for (final file in formData.files) {
+                final multipartFile = file.value;
+                CustomLogger.p("File field: ${file.key}");
+                CustomLogger.p("Filename: ${multipartFile.filename}");
+              }
+            } else {
+              CustomLogger.pP(
+                error.requestOptions.data == null
+                    ? null
+                    : json.decode(error.requestOptions.data),
+                message: "Data Sent",
+              );
+            }
           }
           return handler.next(error); // Continue with the error
         },
