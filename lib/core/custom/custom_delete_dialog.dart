@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/const/app_const.dart';
-import '../../../../../core/const/color_const.dart';
-import '../../../../../core/custom/custom_button.dart';
+import '../../config/navigation/navigator.dart';
+import '../const/app_const.dart';
+import '../const/color_const.dart';
+import 'custom_button.dart';
 // For screenWidth, etc.
 
 class CustomDeleteDialog extends StatelessWidget {
@@ -63,17 +64,17 @@ class CustomDeleteDialog extends StatelessWidget {
               Expanded(
                 child: CustomButton(
                   name: "Cancel",
-                  onTap: onCancelTap ?? () => Navigator.of(context).pop(),
+                  variant: ButtonVariant.outlined,
+                  onTap: onCancelTap ?? () => Head.back(),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: CustomButton(
                   name: "Delete",
-                  //gColor: ColorsConst.warningRed,
                   onTap: () async {
-                    Navigator.of(context).pop(); // close dialog first
-                    await onDeleteTap(); // perform delete
+                    Head.back();
+                    await onDeleteTap();
                   },
                 ),
               ),

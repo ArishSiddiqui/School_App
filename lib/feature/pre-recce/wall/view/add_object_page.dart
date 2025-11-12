@@ -527,10 +527,34 @@ class AddObjectPage extends ConsumerWidget {
                           itemBuilder: (context, index) => ObjectTile(
                             isSynced: isSynced,
                             object: state.objects[index],
-                            onDeleteTap: () => notifier.deleteObject(
-                              object: state.objects[index],
-                              wallData: wallData,
-                            ),
+                            // onDeleteTap: () => notifier.deleteObject(
+                            //   object: state.objects[index],
+                            //   wallData: wallData,
+                            // ),
+                            onDeleteTap: () async {
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (context) {
+                                  return Dialog(
+                                    insetPadding: const EdgeInsets.symmetric(
+                                      horizontal: 40,
+                                      vertical: 24,
+                                    ),
+                                    backgroundColor: Colors.transparent,
+                                    child: CustomDeleteDialog(
+                                      title: "Delete Obstacle",
+                                      message:
+                                          "Are you sure you want to delete this obstacle?",
+                                      onDeleteTap: () => notifier.deleteObject(
+                                        object: state.objects[index],
+                                        wallData: wallData,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
                             onEditTap: () => showModalBottomSheet(
                               backgroundColor: ColorsConst.white,
                               isScrollControlled: true,

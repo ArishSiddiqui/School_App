@@ -197,6 +197,7 @@ class RoomStateNotifier extends StateNotifier<RoomState> {
       },
       (_) {
         state = state.copywith(status: ApiStatus.success);
+        showCustomSnackBar(message: "Room deleted successfully.");
       },
     );
   }

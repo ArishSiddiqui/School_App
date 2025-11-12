@@ -279,10 +279,34 @@ class _RoomDetailPageState extends ConsumerState<RoomDetailPage> {
                         wall: state.walls[index],
                         isSynced: isSynced,
                         isRework: isRework,
-                        onDeleteTap: () => notifier.deleteWall(
-                          id: state.walls[index]["mobilewallcode"],
-                          roomData: widget.roomData,
-                        ),
+                        // onDeleteTap: () => notifier.deleteWall(
+                        //   id: state.walls[index]["mobilewallcode"],
+                        //   roomData: widget.roomData,
+                        // ),
+                        onDeleteTap: () async {
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (context) {
+                              return Dialog(
+                                insetPadding: const EdgeInsets.symmetric(
+                                  horizontal: 40,
+                                  vertical: 24,
+                                ),
+                                backgroundColor: Colors.transparent,
+                                child: CustomDeleteDialog(
+                                  title: "Delete Wall",
+                                  message:
+                                      "Are you sure you want to delete this wall?",
+                                  onDeleteTap: () => notifier.deleteWall(
+                                    id: state.walls[index]["mobilewallcode"],
+                                    roomData: widget.roomData,
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
                         onTileTap: () => notifier.goToWallPage(
                           roomData: widget.roomData,
                           wallData: state.walls[index],

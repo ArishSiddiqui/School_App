@@ -1,4 +1,3 @@
-import 'package:can_image/feature/pre-recce/room/view/widgets/custom_delete_Dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -151,33 +150,32 @@ class _RoomPageState extends ConsumerState<RoomPage> {
                                         barrierDismissible: false,
                                         builder: (context) {
                                           return Dialog(
-                                            insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+                                            insetPadding:
+                                                const EdgeInsets.symmetric(
+                                                  horizontal: 40,
+                                                  vertical: 24,
+                                                ),
                                             backgroundColor: Colors.transparent,
                                             child: CustomDeleteDialog(
                                               title: "Delete Room",
-                                              message: "Are you sure you want to delete this room?",
+                                              message:
+                                                  "Are you sure you want to delete this room?",
                                               onDeleteTap: () async {
                                                 await notifier.deleteRoom(
-                                                  state.rooms[index]["mobileroomcode"],
+                                                  state
+                                                      .rooms[index]["mobileroomcode"],
                                                 );
-                                                await notifier.getRoomsBySchoolID(
-                                                  widget.school["schoolId"],
-                                                  school: widget.school,
-                                                );
-
-                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                  const SnackBar(
-                                                    content: Text("Room deleted successfully."),
-                                                    backgroundColor: ColorsConst.black,
-                                                  ),
-                                                );
+                                                await notifier
+                                                    .getRoomsBySchoolID(
+                                                      widget.school["schoolId"],
+                                                      school: widget.school,
+                                                    );
                                               },
                                             ),
                                           );
                                         },
                                       );
                                     },
-
                                     onEditTap: () => showAddRoomBottomSheet(
                                       room: state.rooms[index],
                                     ),
