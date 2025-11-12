@@ -93,6 +93,10 @@ import 'feature/raise_issue/data/raise_issue_repository_impl.dart';
 import 'feature/raise_issue/presentor/raise_issue_repository.dart';
 import 'feature/raise_issue/presentor/raise_issue_riverpod.dart';
 import 'feature/splash_screen/presentor/splash_riverpod.dart';
+import 'feature/stock_module/data/stock_module_data_source.dart';
+import 'feature/stock_module/data/stock_module_repository_impl.dart';
+import 'feature/stock_module/presentor/stock_module_repository.dart';
+import 'feature/stock_module/presentor/stock_module_riverpod.dart';
 
 final sl = GetIt.instance;
 
@@ -103,6 +107,7 @@ Future<void> init() async {
   sl.registerFactory(
     () => RaiseIssueStateNotifier(repository: sl(), picker: sl()),
   );
+  sl.registerFactory(() => StockModuleStateNotifier(repository: sl()));
 
   sl.registerFactory(() => SignUpStateNotifier(repository: sl()));
   sl.registerFactory(() => ForgotPasswordStateNotifier(repository: sl()));
@@ -204,6 +209,10 @@ Future<void> init() async {
 
   sl.registerLazySingleton<RaiseIssueRepository>(
     () => RaiseIssueRepositoryImpl(dataSource: sl(), localDataSource: sl()),
+  );
+
+  sl.registerLazySingleton<StockModuleRepository>(
+    () => StockModuleRepositoryImpl(dataSource: sl()),
   );
 
   sl.registerLazySingleton<ProjectRepository>(
@@ -391,6 +400,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<RaiseIssueDataSource>(
     () => RaiseIssueDataSourceImpl(dioClient: sl()),
+  );
+  sl.registerLazySingleton<StockModuleDataSource>(
+    () => StockModuleDataSourceImpl(dioClient: sl()),
   );
   sl.registerLazySingleton<RaiseIssueLocalDataSource>(
     () => RaiseIssueLocalDataSourceImpl(

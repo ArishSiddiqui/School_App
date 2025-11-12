@@ -4,6 +4,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
 import 'config/multi_language/multi_language.dart';
@@ -26,10 +28,12 @@ void main() async {
       Hive.init(dir.path);
       await AppConst.init();
       await di.init();
+      await Firebase.initializeApp();
 
       // Capture Flutter framework errors
       FlutterError.onError = (FlutterErrorDetails details) {
         FlutterError.dumpErrorToConsole(details);
+        FirebaseCrashlytics.instance.recordFlutterFatalError(details);
         LogManager.traceEvent(
           'FlutterError',
           details.exceptionAsString(),
@@ -43,6 +47,7 @@ void main() async {
 
       // Capture errors on PlatformDispatcher
       PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
         LogManager.traceEvent(
           'PlatformDispatcherError',
           error.toString(),

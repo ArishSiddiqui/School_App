@@ -110,9 +110,15 @@ class _HomePageState extends ConsumerState<HomePage> {
       "color": ColorsConst.lightPink,
     },
     {
+      "name": "Stock Module",
+      "image": AssetImages.stock,
+      "pageName": AppPages.stockModule,
+      "color": ColorsConst.veryPale,
+    },
+    {
       "name": "Help & Support",
       "image": AssetImages.help,
-      "color": ColorsConst.veryPale,
+      "color": ColorsConst.lightPink,
     },
   ];
 

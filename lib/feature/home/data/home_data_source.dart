@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:http_parser/http_parser.dart';
+// import 'package:http_parser/http_parser.dart';
 
 import '../../../config/dio/dio_config.dart';
 import '../../../core/error/exceptions.dart';
@@ -45,11 +45,13 @@ class HomeDataSourceImpl implements HomeDataSource {
     required String filePath,
   }) async {
     Map<String, dynamic> formData = {
-      'LogFile': await MultipartFile.fromFile(
-        filePath,
-        filename: filePath.split("/").last,
-        contentType: MediaType('text', 'plain'),
-      ),
+      'LogFile': [
+        await MultipartFile.fromFile(
+          filePath,
+          filename: filePath.split("/").last,
+          // contentType: MediaType('text', 'plain'),
+        ),
+      ],
     };
     formData.addAll(logData);
     var data = FormData.fromMap(formData);
@@ -57,7 +59,7 @@ class HomeDataSourceImpl implements HomeDataSource {
       'MobileApp/UploadMobileLogs',
       options: Options(
         method: 'POST',
-        headers: {"Content-Type": "multipart/form-data"},
+        // headers: {"Content-Type": "multipart/form-data"},
       ),
       data: data,
     );

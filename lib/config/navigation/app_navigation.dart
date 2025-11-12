@@ -44,6 +44,7 @@ class AppPages {
   //* Extra
   static const String raiseTicket = '/raiseTicket';
   static const String raiseTicketHistory = '/raiseTicketHistory';
+  static const String stockModule = '/stockModule';
 }
 
 class Head {

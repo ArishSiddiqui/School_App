@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "165958239885",
+    "project_id": "can-image---paster-school-app",
+    "storage_bucket": "can-image---paster-school-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:165958239885:android:51b36ec32da24da72544c4",
+        "android_client_info": {
+          "package_name": "com.app.canImage.can_image"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD5psFyAnlEBZa5bWU_VVM2yoEmj7aBH3c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

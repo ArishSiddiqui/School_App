@@ -34,6 +34,7 @@ import '../../feature/pre-recce/wall/view/wall_page.dart';
 import '../../feature/raise_issue/view/raise_issue_form_page.dart';
 import '../../feature/raise_issue/view/raise_issue_history_page.dart';
 import '../../feature/splash_screen/view/splash_page.dart';
+import '../../feature/stock_module/view/stock_module_page.dart';
 import '../../feature/video_image_viewer/image_viewer.dart';
 import '../../feature/video_image_viewer/video_player.dart';
 import 'app_navigation.dart';
@@ -323,6 +324,10 @@ class AppRoutes {
       AppPages.raiseTicketHistory => MaterialPageRoute(
         settings: settings,
         builder: (BuildContext context) => const RaiseIssueHistoryPage(),
+      ),
+      AppPages.stockModule => MaterialPageRoute(
+        settings: settings,
+        builder: (BuildContext context) => const StockModulePage(),
       ),
       _ => MaterialPageRoute(
         settings: settings,
