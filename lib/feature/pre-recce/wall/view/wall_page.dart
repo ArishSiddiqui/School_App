@@ -79,85 +79,7 @@ class WallPageState extends ConsumerState<WallPage> {
       appBar: CustomAppBar(
         showBackButton: true,
         title: "Edit ${widget.wallData["wallDirection"]} Wall",
-        // actions: isSynced
-        //     ? null
-        //     : [
-        //         IconButton(
-        //           onPressed: () async {
-        //             if (_wallKey.currentState?.validate() ?? false) {
-        //               if (state.wallImages.isEmpty) {
-        //                 showCustomSnackBar(
-        //                   message:
-        //                       'Please add at least one image of the wall to proceed.',
-        //                 );
-        //                 return;
-        //               }
-        //               final Map<String, dynamic> updatedWall = widget.wallData;
-        //               updatedWall["wallCondition"] = remarkController.text;
-        //               updatedWall["wireLength"] = wireLengthController.text;
-        //               updatedWall["wallConditions"] = selectedConditions;
-        //               updatedWall["wallExecution"] = state.isExecutable;
-        //               updatedWall["wallPhoto"] = state.wallImages;
-        //               updatedWall["wallHeight"] = state.height;
-        //               updatedWall["wallWidth"] = state.width;
-        //               updatedWall["wallAreaSqft"] = state.area;
-        //               if (!isSynced) {
-        //                 LogManager.traceEvent(
-        //                   gesture,
-        //                   "User updated wall data partially on Wall Page.",
-        //                 );
-        //                 await notifier.updateWallData(
-        //                   id: updatedWall["mobilewallcode"],
-        //                   wall: updatedWall,
-        //                 );
-        //               }
-        //               notifier.goToAddObjectPage(
-        //                 wallData: updatedWall,
-        //                 isSynced: isSynced,
-        //                 folderAppendedPath: folderAppendedPath,
-        //               );
-        //             }
-        //           },
-        //           icon: const Icon(Icons.add, color: ColorsConst.violet),
-        //           tooltip: "${isSynced ? "View" : "Add"} Obstacle",
-        //         ),
-        //       ],
       ),
-      // floatingActionButton: FloatingActionButton.extended(
-      //   onPressed: () async {
-      //     if (_wallKey.currentState?.validate() ?? false) {
-      //       if (state.wallImages.isEmpty) {
-      //         showCustomSnackBar(
-      //           message:
-      //               'Please add at least one image of the wall to proceed.',
-      //         );
-      //         return;
-      //       }
-      //       final Map<String, dynamic> updatedWall = widget.wallData;
-      //       updatedWall["wallCondition"] = remarkController.text;
-      //       updatedWall["wireLength"] = wireLengthController.text;
-      //       updatedWall["wallConditions"] = selectedConditions;
-      //       updatedWall["wallExecution"] = state.isExecutable;
-      //       updatedWall["wallPhoto"] = state.wallImages;
-      //       updatedWall["wallHeight"] = state.height;
-      //       updatedWall["wallWidth"] = state.width;
-      //       updatedWall["wallAreaSqft"] = state.area;
-      //       if (!isSynced) {
-      //         await notifier.updateWallData(
-      //           id: updatedWall["mobilewallcode"],
-      //           wall: updatedWall,
-      //         );
-      //       }
-      //     }
-      //   },
-      //   backgroundColor: ColorsConst.violet,
-      //   foregroundColor: ColorsConst.white,
-      //   icon: const Icon(Icons.sync_rounded),
-      //   label: const Text(
-      //     "Update",
-      //     style: TextStyle(fontWeight: FontWeight.w600),
-      //   ),
-      // ),
       body: SafeArea(
         child: Container(
           width: double.infinity,
@@ -279,7 +201,7 @@ class WallPageState extends ConsumerState<WallPage> {
                               autovalidateMode:
                                   AutovalidateMode.onUserInteraction,
                               onChanged: (val) {
-                                print("New val: $val");
+                                // print("New val: $val");
                               },
                               validator: (val) {
                                 if (val == null || val.trim().isEmpty) {
@@ -501,7 +423,9 @@ class WallPageState extends ConsumerState<WallPage> {
                             children: [
                               Expanded(
                                 child: CustomButton(
-                                  name: "Add Obstacle",
+                                  name: widget.wallData["wallPhoto"].isNotEmpty
+                                      ? "Add Obstacle"
+                                      : "Next",
                                   variant: ButtonVariant.outlined,
                                   disable: state.savingDataLocally,
                                   onTap: isSynced
@@ -555,45 +479,49 @@ class WallPageState extends ConsumerState<WallPage> {
                                         },
                                 ),
                               ),
-                              Expanded(
-                                child: CustomButton(
-                                  name: "Update",
-                                  disable: state.savingDataLocally,
-                                  onTap: () async {
-                                    if (_wallKey.currentState?.validate() ??
-                                        false) {
-                                      if (state.wallImages.isEmpty) {
-                                        showCustomSnackBar(
-                                          message:
-                                              'Please add at least one image of the wall to proceed.',
-                                        );
-                                        return;
+                              if (widget.wallData["wallPhoto"].isNotEmpty) ...[
+                                Expanded(
+                                  child: CustomButton(
+                                    name: "Update",
+                                    disable: state.savingDataLocally,
+                                    onTap: () async {
+                                      if (_wallKey.currentState?.validate() ??
+                                          false) {
+                                        if (state.wallImages.isEmpty) {
+                                          showCustomSnackBar(
+                                            message:
+                                                'Please add at least one image of the wall to proceed.',
+                                          );
+                                          return;
+                                        }
+                                        final Map<String, dynamic> updatedWall =
+                                            widget.wallData;
+                                        updatedWall["wallCondition"] =
+                                            remarkController.text;
+                                        updatedWall["wireLength"] =
+                                            wireLengthController.text;
+                                        updatedWall["wallConditions"] =
+                                            selectedConditions;
+                                        updatedWall["wallExecution"] =
+                                            state.isExecutable;
+                                        updatedWall["wallPhoto"] =
+                                            state.wallImages;
+                                        updatedWall["wallHeight"] =
+                                            state.height;
+                                        updatedWall["wallWidth"] = state.width;
+                                        updatedWall["wallAreaSqft"] =
+                                            state.area;
+                                        if (!isSynced) {
+                                          await notifier.updateWallData(
+                                            id: updatedWall["mobilewallcode"],
+                                            wall: updatedWall,
+                                          );
+                                        }
                                       }
-                                      final Map<String, dynamic> updatedWall =
-                                          widget.wallData;
-                                      updatedWall["wallCondition"] =
-                                          remarkController.text;
-                                      updatedWall["wireLength"] =
-                                          wireLengthController.text;
-                                      updatedWall["wallConditions"] =
-                                          selectedConditions;
-                                      updatedWall["wallExecution"] =
-                                          state.isExecutable;
-                                      updatedWall["wallPhoto"] =
-                                          state.wallImages;
-                                      updatedWall["wallHeight"] = state.height;
-                                      updatedWall["wallWidth"] = state.width;
-                                      updatedWall["wallAreaSqft"] = state.area;
-                                      if (!isSynced) {
-                                        await notifier.updateWallData(
-                                          id: updatedWall["mobilewallcode"],
-                                          wall: updatedWall,
-                                        );
-                                      }
-                                    }
-                                  },
+                                    },
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                         ),

@@ -61,7 +61,8 @@ class _SelectWallConditionDialogState extends State<SelectWallConditionDialog> {
                       (item) => item["name"] == executionRemarks[index]["name"],
                     )) {
                       _selectedItems.removeWhere(
-                        (item) => item["name"] == executionRemarks[index]["name"],
+                        (item) =>
+                            item["name"] == executionRemarks[index]["name"],
                       );
                     } else {
                       _selectedItems.add(executionRemarks[index]);
@@ -73,8 +74,8 @@ class _SelectWallConditionDialogState extends State<SelectWallConditionDialog> {
                   children: [
                     Icon(
                       isSelected
-                          ? Icons.radio_button_checked_rounded
-                          : Icons.radio_button_off_rounded,
+                          ? Icons.check_box_rounded
+                          : Icons.check_box_outline_blank_rounded,
                       color: isSelected
                           ? ColorsConst.indigo
                           : ColorsConst.iconGrey,

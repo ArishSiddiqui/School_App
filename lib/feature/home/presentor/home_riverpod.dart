@@ -15,34 +15,72 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
   final HomeRepository repository;
   HomeStateNotifier({required this.repository}) : super(const HomeState());
 
-  Future<void> _getObstacle() async {
+  Future<void> _getBillableObstacle() async {
+    final isConnected = await NetworkChecker.hasInternetConnection();
+    if (isConnected) {
+      final charsData = await repository.getMasterData("BILLABLEOBSTACLETYPE");
+      await charsData.fold(
+        (failure) {
+          showCustomSnackBar(
+            message: failure.message ?? "Failed to get billable obstacle type.",
+          );
+        },
+        (data) async {
+          await repository.storeMasterDataLocally(
+            id: billableObjectTypeKey,
+            data: data,
+          );
+          billableObjects = data;
+        },
+      );
+    } else {
+      final localData = repository.getLocalMasterData(billableObjectTypeKey);
+      localData.fold(
+        (failure) {
+          showCustomSnackBar(
+            message:
+                failure.message ??
+                "Failed to get local billable obstacle type.",
+          );
+        },
+        (data) async {
+          billableObjects = data;
+        },
+      );
+    }
+  }
+
+  Future<void> _getNonBillableObstacle() async {
     final isConnected = await NetworkChecker.hasInternetConnection();
     if (isConnected) {
       final charsData = await repository.getMasterData("OBSTACLETYPE");
       await charsData.fold(
         (failure) {
           showCustomSnackBar(
-            message: failure.message ?? "Failed to get obstacle type.",
+            message:
+                failure.message ?? "Failed to get non-billable obstacle type.",
           );
         },
         (data) async {
           await repository.storeMasterDataLocally(
-            id: objectTypeKey,
+            id: nonBillableObjectTypeKey,
             data: data,
           );
-          objects = data;
+          nonBillableObjects = data;
         },
       );
     } else {
-      final localData = repository.getLocalMasterData(objectTypeKey);
+      final localData = repository.getLocalMasterData(nonBillableObjectTypeKey);
       localData.fold(
         (failure) {
           showCustomSnackBar(
-            message: failure.message ?? "Failed to get local obstacle type.",
+            message:
+                failure.message ??
+                "Failed to get local non-billable obstacle type.",
           );
         },
         (data) async {
-          objects = data;
+          nonBillableObjects = data;
         },
       );
     }
@@ -150,7 +188,8 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     await Future.wait([
       _getRoomType(),
       _getWallCondition(),
-      _getObstacle(),
+      _getBillableObstacle(),
+      _getNonBillableObstacle(),
       _getExecutionRemarks(),
     ]);
   }
@@ -185,8 +224,11 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
 
   Future<void> _uploadLog() async {
     state = state.copywith(status: ApiStatus.loading);
-    final File? logFile = await LogManager.latestLogFile;
-    if (logFile != null) {
+    final File logFile = File(
+      '${AppConst.appStoragePath}/Uploads/logs/user_logs.txt',
+    );
+    // final File? logFile = await LogManager.latestLogFile;
+    if (await logFile.exists()) {
       final Map<String, dynamic> logData = {
         "UserId": userID,
         "LogFileUrl": "",

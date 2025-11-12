@@ -166,62 +166,81 @@ class _AddObjectFormState extends State<AddObjectForm> {
                         ValueListenableBuilder(
                           valueListenable: billable,
                           builder: (context, value, _) {
-                            return ExecutableOptions(
-                              groupValue: value,
-                              isSynced: false,
-                              onChanged: (val) => billable.value = val ?? false,
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 16.0),
-                        ValueListenableBuilder(
-                          valueListenable: objectTypeNotifier,
-                          builder: (context, val, _) {
                             return Column(
                               children: [
-                                CustomDropDownFormField(
-                                  value: val,
-                                  label: "Object Type",
-                                  validator: (val) {
-                                    if (val == null || val.isEmpty) {
-                                      return "Required";
-                                    }
-                                    return null;
+                                ExecutableOptions(
+                                  groupValue: value,
+                                  isSynced: false,
+                                  onChanged: (val) {
+                                    objectTypeNotifier.value = null;
+                                    billable.value = val ?? false;
                                   },
-                                  items: objects
-                                      .map<DropdownMenuItem<String>>(
-                                        (Map<String, dynamic> o) =>
-                                            DropdownMenuItem(
-                                              value: o["name"],
-                                              child: Text(o["name"]),
-                                            ),
-                                      )
-                                      .toList(),
-                                  onChanged: (v) {
-                                    objectTypeNotifier.value = v;
-                                    objectTypeData = objects.firstWhere(
-                                      (o) => o["name"] == v,
-                                      orElse: () => {},
+                                ),
+                                const SizedBox(height: 16.0),
+                                ValueListenableBuilder(
+                                  valueListenable: objectTypeNotifier,
+                                  builder: (context, val, _) {
+                                    return Column(
+                                      children: [
+                                        CustomDropDownFormField(
+                                          value: val,
+                                          label: "Object Type",
+                                          validator: (val) {
+                                            if (val == null || val.isEmpty) {
+                                              return "Required";
+                                            }
+                                            return null;
+                                          },
+                                          items:
+                                              (value
+                                                      ? billableObjects
+                                                      : nonBillableObjects)
+                                                  .map<
+                                                    DropdownMenuItem<String>
+                                                  >(
+                                                    (Map<String, dynamic> o) =>
+                                                        DropdownMenuItem(
+                                                          value: o["name"],
+                                                          child: Text(
+                                                            o["name"],
+                                                          ),
+                                                        ),
+                                                  )
+                                                  .toList(),
+                                          onChanged: (v) {
+                                            objectTypeNotifier.value = v;
+                                            objectTypeData =
+                                                (value
+                                                        ? billableObjects
+                                                        : nonBillableObjects)
+                                                    .firstWhere(
+                                                      (o) => o["name"] == v,
+                                                      orElse: () => {},
+                                                    );
+                                          },
+                                        ),
+                                        if (val == "Other") ...[
+                                          const SizedBox(height: 16.0),
+                                          CustomTextField(
+                                            controller: objectNameController,
+                                            validator: (val) {
+                                              if (val == null || val.isEmpty) {
+                                                return "Required";
+                                              }
+                                              return null;
+                                            },
+                                            label: "Object name",
+                                          ),
+                                        ],
+                                      ],
                                     );
                                   },
                                 ),
-                                if (val == "Other") ...[
-                                  const SizedBox(height: 16.0),
-                                  CustomTextField(
-                                    controller: objectNameController,
-                                    validator: (val) {
-                                      if (val == null || val.isEmpty) {
-                                        return "Required";
-                                      }
-                                      return null;
-                                    },
-                                    label: "Object name",
-                                  ),
-                                ],
                               ],
                             );
                           },
                         ),
+
                         const SizedBox(height: 16.0),
                         Row(
                           spacing: 16.0,

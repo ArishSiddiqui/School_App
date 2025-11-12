@@ -65,10 +65,12 @@ class HomeDataSourceImpl implements HomeDataSource {
       if (response.data["status"] == 200) {
         return response.data as Map<String, dynamic>;
       } else {
-        throw ServerException(response.data["message"] ?? "Failed to log file");
+        throw ServerException(
+          response.data["message"] ?? "Failed to upload log file",
+        );
       }
     } else {
-      throw const ServerException('Failed to Log File');
+      throw const ServerException('Failed to upload Log File');
     }
   }
 }
