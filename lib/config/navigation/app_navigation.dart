@@ -45,6 +45,7 @@ class AppPages {
   static const String raiseTicket = '/raiseTicket';
   static const String raiseTicketHistory = '/raiseTicketHistory';
   static const String stockModule = '/stockModule';
+  static const String inventoryDetail = '/inventoryDetail';
 }
 
 class Head {

@@ -14,7 +14,7 @@ class StockModulePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(stockModuleProvider);
     final notifier = ref.read(stockModuleProvider.notifier);
-    final getIssues = ref.watch(getRaisedIssueProvider);
+    final getIssues = ref.watch(getAllInventoryProvider);
     return Scaffold(
       appBar: const CustomAppBar(showBackButton: true, title: "Stock Module"),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -35,8 +35,8 @@ class StockModulePage extends ConsumerWidget {
                   ? const CustomLoader()
                   : RefreshIndicator(
                       onRefresh: () async =>
-                          ref.invalidate(getRaisedIssueProvider),
-                      child: state.raisedIssue.isEmpty
+                          ref.invalidate(getAllInventoryProvider),
+                      child: state.allInvetory.isEmpty
                           ? NoRecordFound(onRefresh: notifier.refreshIssue)
                           : SingleChildScrollView(
                               scrollDirection: Axis.vertical,
@@ -62,36 +62,51 @@ class StockModulePage extends ConsumerWidget {
                                     ),
                                   ],
                                   rows: List.generate(
-                                    state.raisedIssue.length,
+                                    state.allInvetory.length,
                                     (index) {
-                                      final data = state.raisedIssue[index];
+                                      final data = state.allInvetory[index];
                                       return DataRow(
                                         cells: [
                                           DataCell(
-                                            _DataText(data['Date'] ?? ''),
-                                          ),
-                                          DataCell(
-                                            _DataText(data['Ticked id'] ?? ''),
-                                          ),
-                                          DataCell(
-                                            _DataText(data['project'] ?? ''),
-                                          ),
-                                          DataCell(
-                                            _DataText(data['school'] ?? ''),
-                                          ),
-                                          DataCell(
-                                            _DataText(data['assist'] ?? ''),
+                                            _DataText(data['lrNo'] ?? ''),
                                           ),
                                           DataCell(
                                             _DataText(
-                                              data['Description'] ?? '',
+                                              data['transporterName'] ?? '',
                                             ),
                                           ),
                                           DataCell(
-                                            _DataText(data['Status'] ?? ''),
+                                            _DataText(
+                                              data['modeOfTransport'] ?? '',
+                                            ),
                                           ),
                                           DataCell(
-                                            _DataText(data['close data'] ?? ''),
+                                            _DataText(
+                                              data['projectcode'] ?? '',
+                                            ),
+                                          ),
+                                          DataCell(
+                                            _DataText(
+                                              data['noOfPrints']?.toString() ??
+                                                  '',
+                                            ),
+                                          ),
+                                          DataCell(
+                                            _DataText(
+                                              data['noOfToolkit']?.toString() ??
+                                                  '',
+                                            ),
+                                          ),
+                                          DataCell(
+                                            _DataText(
+                                              data['noOfLiquid']?.toString() ??
+                                                  '',
+                                            ),
+                                          ),
+                                          DataCell(
+                                            _DataText(
+                                              data['estimateTime'] ?? '',
+                                            ),
                                           ),
                                         ],
                                       );

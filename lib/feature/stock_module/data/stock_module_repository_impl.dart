@@ -11,10 +11,33 @@ class StockModuleRepositoryImpl implements StockModuleRepository {
   const StockModuleRepositoryImpl({required this.dataSource});
 
   @override
-  Future<Either<Failure, List<Map<String, dynamic>>>>
-  getAllRaisedIssue() async {
+  Future<Either<Failure, Map<String, dynamic>>> getAllInvetory() async {
     try {
-      final response = await dataSource.getIssueHistory();
+      final response = await dataSource.getAllInvetory();
+      return Right(response);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        return const Left(
+          ServerFailure('Connection timed out. Please try again.'),
+        );
+      }
+      final message =
+          e.response?.data['message'] ?? e.message ?? 'Login failed';
+      return Left(ServerFailure(message));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Map<String, dynamic>>> getInvetoryDetail({
+    required String id,
+  }) async {
+    try {
+      final response = await dataSource.getInvetoryDetail(id: id);
       return Right(response);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

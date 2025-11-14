@@ -21,16 +21,34 @@ class StockModuleStateNotifier extends StateNotifier<StockModuleState> {
     }
   }
 
-  Future<void> getAllRaisedIssue() async {
-    final issueResult = await repository.getAllRaisedIssue();
+  Future<void> getAllInventory() async {
+    final issueResult = await repository.getAllInvetory();
     issueResult.fold(
       (failure) {
         showCustomSnackBar(
-          message: failure.message ?? 'Failed to load raised issues.',
+          message: failure.message ?? 'Failed to load all inventories.',
         );
       },
       (data) {
-        state = state.copyWith(raisedIssue: data);
+        final List<Map<String, dynamic>> allInventory =
+            List<Map<String, dynamic>>.from(data["data"]);
+        state = state.copyWith(allInvetory: allInventory);
+      },
+    );
+  }
+
+  Future<void> getInventoryDetail({required String id}) async {
+    final issueResult = await repository.getInvetoryDetail(id: id);
+    issueResult.fold(
+      (failure) {
+        showCustomSnackBar(
+          message: failure.message ?? 'Failed to load inventory detail.',
+        );
+      },
+      (data) {
+        final List<Map<String, dynamic>> inventoryDetail =
+            List<Map<String, dynamic>>.from(data["data"]);
+        state = state.copyWith(inventoryDetail: inventoryDetail);
       },
     );
   }
@@ -56,7 +74,7 @@ class StockModuleStateNotifier extends StateNotifier<StockModuleState> {
 
   Future<void> refreshIssue() async {
     state = state.copyWith(refreshing: true);
-    await getAllRaisedIssue();
+    await getAllInventory();
     state = state.copyWith(refreshing: false);
   }
 }
@@ -66,6 +84,11 @@ final stockModuleProvider =
       (ref) => sl<StockModuleStateNotifier>(),
     );
 
-final getRaisedIssueProvider = FutureProvider(
-  (ref) => ref.read(stockModuleProvider.notifier).getAllRaisedIssue(),
+final getAllInventoryProvider = FutureProvider(
+  (ref) => ref.read(stockModuleProvider.notifier).getAllInventory(),
+);
+
+final getInventoryDetailProvider = FutureProvider.family<void, String>(
+  (ref, id) =>
+      ref.read(stockModuleProvider.notifier).getInventoryDetail(id: id),
 );
