@@ -6,5 +6,8 @@ abstract class StockModuleRepository {
   Future<Either<Failure, Map<String, dynamic>>> getInvetoryDetail({
     required String id,
   });
-  Future<Either<Failure, Map<String, dynamic>>> postBoxScanning(String code);
+  Future<Either<Failure, Map<String, dynamic>>> postBoxScanning({
+    required String code,
+    required String id,
+  });
 }

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/navigation/navigator.dart';
 import '../../../core/const/app_const.dart';
-import '../../../core/custom/custom.dart';
 import '../../../core/logManager/log_manager.dart';
 import '../../../core/networkChecker/network_checker.dart';
 import '../../../core/utils/custom_utils.dart';
@@ -197,7 +196,6 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
 
   Future<void> uploadLogFile() async {
     final isConnected = await NetworkChecker.hasInternetConnection();
-    CustomLogger.p(isConnected, message: "isConnected");
     if (isConnected) {
       final dateTimeResult = repository.getLogUploadedDateTime();
       await dateTimeResult.fold(
@@ -209,17 +207,15 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
         },
         (data) async {
           if (data == null) {
-            CustomLogger.p(data, message: "Difference Null");
             await _uploadLog();
           } else {
             final DateTime uploadedAt = DateTime.parse(data);
             final DateTime now = DateTime.now();
             final difference = now.difference(uploadedAt);
             final int differenceInDay = difference.inDays;
-            CustomLogger.p(differenceInDay, message: "Difference");
-            // if (differenceInDay > 1) {
-            await _uploadLog();
-            // }
+            if (differenceInDay > 1) {
+              await _uploadLog();
+            }
           }
         },
       );
@@ -231,7 +227,6 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
     final File logFile = File(
       '${AppConst.appStoragePath}/Uploads/logs/user_logs.txt',
     );
-    // final File? logFile = await LogManager.latestLogFile;
     final bool fileExists = await logFile.exists();
     if (fileExists) {
       final Map<String, dynamic> logData = {
@@ -239,7 +234,6 @@ class HomeStateNotifier extends StateNotifier<HomeState> {
         "LogFileUrl": "",
         "LogDateTime": DateTime.now().toIso8601String(),
       };
-      CustomLogger.pP(logData);
       final uploadResult = await repository.uploadLogFile(
         filePath: logFile.path,
         logData: logData,

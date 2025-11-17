@@ -5,7 +5,14 @@ import '../../../../core/custom/custom.dart';
 
 class NoRecordFound extends StatelessWidget {
   final void Function()? onRefresh;
-  const NoRecordFound({super.key, required this.onRefresh});
+  final String? heading;
+  final String? description;
+  const NoRecordFound({
+    super.key,
+    required this.onRefresh,
+    this.heading,
+    this.description,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -15,19 +22,20 @@ class NoRecordFound extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
-            "No Data Found",
-            style: TextStyle(
+          Text(
+            heading ?? "No Data Found",
+            style: const TextStyle(
               color: ColorsConst.textDarkBlack,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            "Looks like you haven’t picked a box yet. Choose one to begin your journey!",
+          Text(
+            description ??
+                "You don’t have any box assigned in this stock. Please wait for the next update.",
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               color: ColorsConst.textBlack,
               fontWeight: FontWeight.w500,
             ),

@@ -21,13 +21,6 @@ class StockDetailPage extends ConsumerWidget {
         showBackButton: true,
         title: "Inventory Detail",
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: FloatingActionButton(
-        shape: const CircleBorder(),
-        backgroundColor: ColorsConst.violet,
-        onPressed: notifier.goToScanerPage,
-        child: const Icon(Icons.qr_code_rounded, color: ColorsConst.white),
-      ),
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -35,73 +28,130 @@ class StockDetailPage extends ConsumerWidget {
         child: SafeArea(
           child: getIssues.when(
             data: (_) {
-              return state.refreshing
+              return state.refreshing || state.status == ApiStatus.loading
                   ? const CustomLoader()
                   : RefreshIndicator(
                       onRefresh: () async =>
                           ref.invalidate(getInventoryDetailProvider(id)),
                       child: state.inventoryDetail.isEmpty
-                          ? NoRecordFound(onRefresh: notifier.refreshIssue)
+                          ? NoRecordFound(
+                              onRefresh: () => notifier.refreshStockDetail(id),
+                            )
                           : SingleChildScrollView(
                               scrollDirection: Axis.vertical,
                               physics: const AlwaysScrollableScrollPhysics(),
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                padding: const EdgeInsets.only(bottom: 80.0),
-                                child: DataTable(
-                                  columns: const [
-                                    DataColumn(label: _HeadingText('Date')),
-                                    DataColumn(
-                                      label: _HeadingText('Ticked ID'),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  DataTable(
+                                    columns: const [
+                                      DataColumn(label: HeadingText('Scan')),
+                                    ],
+                                    rows: List.generate(
+                                      state.inventoryDetail.length,
+                                      (index) {
+                                        final data =
+                                            state.inventoryDetail[index];
+                                        final bool isAccepted =
+                                            data["isAccepted"] ?? false;
+                                        return DataRow(
+                                          cells: [
+                                            DataCell(
+                                              IconButton(
+                                                style: IconButton.styleFrom(
+                                                  backgroundColor: isAccepted
+                                                      ? ColorsConst.iconGrey
+                                                      : ColorsConst.violet,
+                                                  minimumSize: const Size(
+                                                    40.0,
+                                                    40.0,
+                                                  ),
+                                                ),
+                                                icon: const Icon(
+                                                  Icons.qr_code_rounded,
+                                                  color: ColorsConst.white,
+                                                ),
+                                                onPressed: isAccepted
+                                                    ? notifier
+                                                          .showPickedUpMessage
+                                                    : () => notifier
+                                                          .goToScanerPage(
+                                                            id: id,
+                                                          ),
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      },
                                     ),
-                                    DataColumn(label: _HeadingText('Project')),
-                                    DataColumn(label: _HeadingText('School')),
-                                    DataColumn(label: _HeadingText('Assist')),
-                                    DataColumn(
-                                      label: _HeadingText('Description'),
-                                    ),
-                                    DataColumn(label: _HeadingText('Status')),
-                                    DataColumn(
-                                      label: _HeadingText('Close Date'),
-                                    ),
-                                  ],
-                                  rows: List.generate(
-                                    state.inventoryDetail.length,
-                                    (index) {
-                                      final data = state.inventoryDetail[index];
-                                      return DataRow(
-                                        cells: [
-                                          DataCell(
-                                            _DataText(data['Date'] ?? ''),
+                                  ),
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: DataTable(
+                                        columns: const [
+                                          DataColumn(
+                                            label: HeadingText('Box No.'),
                                           ),
-                                          DataCell(
-                                            _DataText(data['Ticked id'] ?? ''),
+                                          DataColumn(
+                                            label: HeadingText('No. of Prints'),
                                           ),
-                                          DataCell(
-                                            _DataText(data['project'] ?? ''),
-                                          ),
-                                          DataCell(
-                                            _DataText(data['school'] ?? ''),
-                                          ),
-                                          DataCell(
-                                            _DataText(data['assist'] ?? ''),
-                                          ),
-                                          DataCell(
-                                            _DataText(
-                                              data['Description'] ?? '',
+                                          DataColumn(
+                                            label: HeadingText(
+                                              'No. of Toolkit',
                                             ),
                                           ),
-                                          DataCell(
-                                            _DataText(data['Status'] ?? ''),
+                                          DataColumn(
+                                            label: HeadingText('No. of Liquid'),
                                           ),
-                                          DataCell(
-                                            _DataText(data['close data'] ?? ''),
+                                          DataColumn(
+                                            label: HeadingText('Received By'),
                                           ),
                                         ],
-                                      );
-                                    },
+                                        rows: List.generate(
+                                          state.inventoryDetail.length,
+                                          (index) {
+                                            final data =
+                                                state.inventoryDetail[index];
+                                            return DataRow(
+                                              cells: [
+                                                DataCell(
+                                                  DataText(data['boxNo'] ?? ''),
+                                                ),
+                                                DataCell(
+                                                  DataText(
+                                                    data['noOfPrints']
+                                                            ?.toString() ??
+                                                        '',
+                                                  ),
+                                                ),
+                                                DataCell(
+                                                  DataText(
+                                                    data['toolkit']
+                                                            ?.toString() ??
+                                                        '',
+                                                  ),
+                                                ),
+                                                DataCell(
+                                                  DataText(
+                                                    data['liquidItem']
+                                                            ?.toString() ??
+                                                        '',
+                                                  ),
+                                                ),
+                                                DataCell(
+                                                  DataText(
+                                                    data['userName'] ?? '',
+                                                  ),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                     );
@@ -115,40 +165,6 @@ class StockDetailPage extends ConsumerWidget {
             loading: () => const CustomLoader(),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _HeadingText extends StatelessWidget {
-  final String text;
-  const _HeadingText(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-        fontSize: 15.0,
-        color: ColorsConst.textDarkBlack,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
-}
-
-class _DataText extends StatelessWidget {
-  final String text;
-  const _DataText(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-        fontSize: 14.0,
-        color: ColorsConst.textDarkBlack,
-        fontWeight: FontWeight.w500,
       ),
     );
   }

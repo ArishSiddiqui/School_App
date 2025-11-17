@@ -60,7 +60,7 @@ class RoomTile extends StatelessWidget {
             IconButton(
               style: IconButton.styleFrom(
                 backgroundColor: ColorsConst.lightPurple,
-                minimumSize: const Size(40.0, 40.0),
+                minimumSize: size,
               ),
               tooltip: isSynced ? null : "Upload",
               onPressed: isSynced ? onTileTap : onUploadTap,

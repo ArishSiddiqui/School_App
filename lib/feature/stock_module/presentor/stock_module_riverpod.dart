@@ -1,3 +1,4 @@
+import 'package:can_image/core/const/app_const.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/networkChecker/network_checker.dart';
@@ -12,13 +13,19 @@ class StockModuleStateNotifier extends StateNotifier<StockModuleState> {
   StockModuleStateNotifier({required this.repository})
     : super(const StockModuleState());
 
-  Future<void> goToScanerPage() async {
+  Future<void> goToScanerPage({required String id}) async {
     final code = await Head.to(AppPages.qrScanner);
     if (code != null) {
-      await _postBoxCode(code.toString());
+      await _postBoxCode(code: code.toString(), id: id);
     } else if (code != null) {
       showCustomSnackBar(message: "No QR code detected. Please try again.");
     }
+  }
+
+  void showPickedUpMessage() {
+    showCustomSnackBar(
+      message: "This box is already picked. You can’t select it again.",
+    );
   }
 
   Future<void> getAllInventory() async {
@@ -53,10 +60,11 @@ class StockModuleStateNotifier extends StateNotifier<StockModuleState> {
     );
   }
 
-  Future<void> _postBoxCode(String code) async {
+  Future<void> _postBoxCode({required String code, required String id}) async {
+    state = state.copyWith(status: ApiStatus.loading);
     final isConnected = await NetworkChecker.hasInternetConnection();
     if (isConnected) {
-      final issueResult = await repository.postBoxScanning(code);
+      final issueResult = await repository.postBoxScanning(code: code, id: id);
       await issueResult.fold(
         (failure) {
           showCustomSnackBar(
@@ -64,17 +72,25 @@ class StockModuleStateNotifier extends StateNotifier<StockModuleState> {
           );
         },
         (_) async {
-          await refreshIssue();
+          await refreshStock();
+          await refreshStockDetail(id);
         },
       );
     } else {
       showCustomSnackBar(message: 'No internet. Please check your connection.');
     }
+    state = state.copyWith(status: ApiStatus.initial);
   }
 
-  Future<void> refreshIssue() async {
+  Future<void> refreshStock() async {
     state = state.copyWith(refreshing: true);
     await getAllInventory();
+    state = state.copyWith(refreshing: false);
+  }
+
+  Future<void> refreshStockDetail(String id) async {
+    state = state.copyWith(refreshing: true);
+    await getInventoryDetail(id: id);
     state = state.copyWith(refreshing: false);
   }
 }

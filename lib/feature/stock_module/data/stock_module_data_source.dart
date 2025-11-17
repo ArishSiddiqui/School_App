@@ -9,7 +9,10 @@ import '../../../core/error/exceptions.dart';
 abstract class StockModuleDataSource {
   Future<Map<String, dynamic>> getAllInvetory();
   Future<Map<String, dynamic>> getInvetoryDetail({required String id});
-  Future<Map<String, dynamic>> postBoxScanning(String code);
+  Future<Map<String, dynamic>> postBoxScanning({
+    required String code,
+    required String id,
+  });
 }
 
 class StockModuleDataSourceImpl implements StockModuleDataSource {
@@ -55,8 +58,15 @@ class StockModuleDataSourceImpl implements StockModuleDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> postBoxScanning(String code) async {
-    var data = json.encode({"boxCode": code, "userId": userID});
+  Future<Map<String, dynamic>> postBoxScanning({
+    required String code,
+    required String id,
+  }) async {
+    var data = json.encode({
+      "boxCode": code,
+      "userId": userID,
+      "logisticId": id,
+    });
     final response = await dioClient.dio.request(
       'MobileApp/BoxScanning',
       options: Options(method: 'POST'),

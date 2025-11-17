@@ -57,11 +57,12 @@ class StockModuleRepositoryImpl implements StockModuleRepository {
   }
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> postBoxScanning(
-    String code,
-  ) async {
+  Future<Either<Failure, Map<String, dynamic>>> postBoxScanning({
+    required String code,
+    required String id,
+  }) async {
     try {
-      final response = await dataSource.postBoxScanning(code);
+      final response = await dataSource.postBoxScanning(code: code, id: id);
       return Right(response);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
