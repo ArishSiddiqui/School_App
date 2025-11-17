@@ -72,7 +72,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   initialize() async {
-    // ref.read(homeProvider.notifier).getAllMasterData();
+    ref.read(homeProvider.notifier).getAllMasterData();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await ref.read(homeProvider.notifier).uploadLogFile();
     });
